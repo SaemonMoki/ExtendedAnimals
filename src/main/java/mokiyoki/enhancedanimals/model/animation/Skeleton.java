@@ -1,0 +1,78 @@
+package mokiyoki.enhancedanimals.model.animation;
+
+import mokiyoki.enhancedanimals.model.util.WrappedModelPart;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+
+import java.util.EnumMap;
+import java.util.IdentityHashMap;
+import java.util.Map;
+import java.util.Set;
+
+public final class Skeleton {
+    private final Map<Joint, WrappedModelPart> parts = new EnumMap<>(Joint.class);
+    private final Map<Joint, PartPose> modelDefaults = new EnumMap<>(Joint.class);
+    private final Map<WrappedModelPart, Joint> jointsByPart = new IdentityHashMap<>();
+
+    public Skeleton bind(Joint joint, WrappedModelPart part) {
+        if (joint.isVirtual()) {
+            throw new IllegalArgumentException(joint + " is a virtual joint and can't be bound to a model part");
+        }
+        this.parts.put(joint, part);
+        this.modelDefaults.put(joint, part.modelPart.storePose());
+        this.jointsByPart.put(part, joint);
+        return this;
+    }
+
+    public boolean has(Joint joint) {
+        return this.parts.containsKey(joint);
+    }
+
+    public WrappedModelPart part(Joint joint) {
+        return this.parts.get(joint);
+    }
+
+    public Set<Joint> joints() {
+        return this.parts.keySet();
+    }
+
+    public Joint jointOf(WrappedModelPart part) {
+        return this.jointsByPart.get(part);
+    }
+
+    public Joint jointNamed(String modelPartName) {
+        for (Map.Entry<Joint, WrappedModelPart> entry : this.parts.entrySet()) {
+            if (entry.getValue().boxName.equals(modelPartName)) {
+                return entry.getKey();
+            }
+        }
+        for (Joint joint : Joint.values()) {
+            if (joint.name().equalsIgnoreCase(modelPartName)) {
+                return joint;
+            }
+        }
+        return null;
+    }
+
+    public void writeModelDefaults(Pose pose) {
+        for (Map.Entry<Joint, PartPose> entry : this.modelDefaults.entrySet()) {
+            Joint joint = entry.getKey();
+            PartPose p = entry.getValue();
+            pose.moveTo(joint, p.x, p.y, p.z);
+            pose.rotateTo(joint, p.xRot, p.yRot, p.zRot);
+        }
+    }
+
+    public void apply(Pose pose) {
+        for (Map.Entry<Joint, WrappedModelPart> entry : this.parts.entrySet()) {
+            Joint joint = entry.getKey();
+            ModelPart part = entry.getValue().modelPart;
+            part.x = pose.x(joint);
+            part.y = pose.y(joint);
+            part.z = pose.z(joint);
+            part.xRot = pose.xRot(joint);
+            part.yRot = pose.yRot(joint);
+            part.zRot = pose.zRot(joint);
+        }
+    }
+}

@@ -1,0 +1,70 @@
+package mokiyoki.enhancedanimals.model.animation;
+
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
+
+public final class AnimationFrame {
+    private LivingEntity entity;
+    private float seconds;
+    private float deltaSeconds;
+    private float limbSwing;
+    private float limbSwingAmount;
+    private float headYaw;
+    private float headPitch;
+    private boolean moving;
+    private boolean onGround;
+    private float horizontalSpeedSqr;
+    private float health;
+    private Enum<?> state;
+    private float secondsInState;
+    private Skeleton skeleton;
+
+    void update(LivingEntity entity, float seconds, float deltaSeconds, float limbSwing, float limbSwingAmount, float netHeadYawDegrees, float headPitchDegrees) {
+        this.entity = entity;
+        this.seconds = seconds;
+        this.deltaSeconds = deltaSeconds;
+        this.limbSwing = limbSwing;
+        this.limbSwingAmount = limbSwingAmount;
+        this.headYaw = netHeadYawDegrees * Mth.DEG_TO_RAD;
+        this.headPitch = headPitchDegrees * Mth.DEG_TO_RAD;
+        this.horizontalSpeedSqr = (float) entity.getDeltaMovement().horizontalDistanceSqr();
+        this.moving = this.horizontalSpeedSqr > 1.0E-7F || entity.xOld != entity.getX() || entity.zOld != entity.getZ();
+        this.onGround = entity.isOnGround();
+        this.health = entity.getMaxHealth() > 0.0F ? entity.getHealth() / entity.getMaxHealth() : 1.0F;
+    }
+
+    void setSkeleton(Skeleton skeleton) {
+        this.skeleton = skeleton;
+    }
+
+    void setState(Enum<?> state, float secondsInState) {
+        this.state = state;
+        this.secondsInState = secondsInState;
+    }
+
+    public LivingEntity entity() { return this.entity; }
+    public Skeleton skeleton() { return this.skeleton; }
+    public float seconds() { return this.seconds; }
+    public float deltaSeconds() { return this.deltaSeconds; }
+    public float limbSwing() { return this.limbSwing; }
+    public float limbSwingAmount() { return this.limbSwingAmount; }
+    public float headYaw() { return this.headYaw; }
+    public float headPitch() { return this.headPitch; }
+    public boolean isLooking() { return this.headYaw != 0.0F || this.headPitch != 0.0F; }
+    public boolean isMoving() { return this.moving; }
+    public boolean isOnGround() { return this.onGround; }
+    public float horizontalSpeedSqr() { return this.horizontalSpeedSqr; }
+    public float health() { return this.health; }
+    public boolean isHurt() { return this.health < 1.0F; }
+    public Enum<?> state() { return this.state; }
+    public float secondsInState() { return this.secondsInState; }
+
+    public boolean isIn(Enum<?>... states) {
+        for (Enum<?> s : states) {
+            if (s == this.state) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

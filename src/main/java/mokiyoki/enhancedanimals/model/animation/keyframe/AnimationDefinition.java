@@ -4,7 +4,6 @@ import mokiyoki.enhancedanimals.model.animation.Joint;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +12,7 @@ public record AnimationDefinition(float lengthInSeconds, boolean looping, Map<Jo
 
     public static final class Builder {
         private final float length;
-        private final Map<Joint, List<AnimationChannel>> byJoint = new EnumMap<>(Joint.class);
+        private final Map<Joint, List<AnimationChannel>> byJoint = new LinkedHashMap<>();
         private final Map<String, List<AnimationChannel>> byName = new LinkedHashMap<>();
         private boolean looping;
 

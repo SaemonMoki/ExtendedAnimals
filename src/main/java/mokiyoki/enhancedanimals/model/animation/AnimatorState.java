@@ -7,9 +7,9 @@ import java.util.Random;
 public final class AnimatorState<R extends Rig> {
     final R rig;
     final Random random;
-    final Pose rest = Pose.absolute();
-    final Pose result = Pose.absolute();
-    final Pose scratch = Pose.offsetsFrom(this.rest);
+    final Pose rest;
+    final Pose result;
+    final Pose scratch;
     final AnimationFrame frame = new AnimationFrame();
     final List<Playback> playbacks = new ArrayList<>();
     final List<Pose> smoothed = new ArrayList<>();
@@ -21,6 +21,9 @@ public final class AnimatorState<R extends Rig> {
     public AnimatorState(R rig, long seed) {
         this.rig = rig;
         this.random = new Random(seed);
+        this.rest = Pose.absolute(rig.joints());
+        this.result = Pose.absolute(rig.joints());
+        this.scratch = Pose.offsetsFrom(this.rest);
     }
 
     void resetFor(Animator<R> animator) {

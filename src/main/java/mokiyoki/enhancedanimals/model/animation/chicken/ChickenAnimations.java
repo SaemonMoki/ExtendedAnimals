@@ -6,6 +6,7 @@ import mokiyoki.enhancedanimals.model.animation.StateMachine;
 import mokiyoki.enhancedanimals.model.animation.moves.BipedWalk;
 import mokiyoki.enhancedanimals.model.animation.moves.WingFlap;
 
+import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint.*;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenStance.ASLEEP;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenStance.BROODING;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenStance.STANDING;
@@ -27,7 +28,7 @@ public final class ChickenAnimations {
         return Animator.<ChickenRig>builder("chicken")
                 .states(stances())
 
-                .layer(Layer.of("walk", BipedWalk.<ChickenRig>create().stride(0.55F).lift(0.35F).crouch(0.1F))
+                .layer(Layer.of("walk", BipedWalk.<ChickenRig>create(BODY, FOOT_TARGET_LEFT, FOOT_TARGET_RIGHT).stride(0.55F).lift(0.35F).crouch(0.1F))
                         .whileTrue((rig, frame) -> frame.isMoving() || frame.limbSwingAmount() > 0.01F)
                         .onlyIn(STANDING)
                         .fade(0.15F, 0.4F))
@@ -38,7 +39,7 @@ public final class ChickenAnimations {
                         .fade(0.4F, 0.6F)
                         .smoothed(3.0F))
 
-                .layer(Layer.of("flap", WingFlap.<ChickenRig>create())
+                .layer(Layer.of("flap", WingFlap.<ChickenRig>create(WING_LEFT, WING_RIGHT))
                         .whileTrue((rig, frame) -> !frame.isOnGround() || frame.horizontalSpeedSqr() >= 0.05F)
                         .fade(0.1F, 0.3F))
 
@@ -83,7 +84,7 @@ public final class ChickenAnimations {
                         .onlyIn(STANDING)
                         .fade(0.3F, 0.5F))
 
-                .layer(Layer.of("crowFlap", WingFlap.<ChickenRig>create())
+                .layer(Layer.of("crowFlap", WingFlap.<ChickenRig>create(WING_LEFT, WING_RIGHT))
                         .playWhen((rig, frame) -> rig.crowTick > 100)
                         .lasting(1.0F)
                         .fade(0.1F, 0.3F))

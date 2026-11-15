@@ -4,17 +4,30 @@ import mokiyoki.enhancedanimals.model.util.WrappedModelPart;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 
 public final class Skeleton {
-    private final Map<Joint, WrappedModelPart> parts = new EnumMap<>(Joint.class);
-    private final Map<Joint, PartPose> modelDefaults = new EnumMap<>(Joint.class);
+    private final Class<? extends Joint> jointType;
+    private final Map<Joint, WrappedModelPart> parts = new LinkedHashMap<>();
+    private final Map<Joint, PartPose> modelDefaults = new LinkedHashMap<>();
     private final Map<WrappedModelPart, Joint> jointsByPart = new IdentityHashMap<>();
 
+    public Skeleton(Class<? extends Joint> jointType) {
+        Joint.allOf(jointType);
+        this.jointType = jointType;
+    }
+
+    public Class<? extends Joint> jointType() {
+        return this.jointType;
+    }
+
     public Skeleton bind(Joint joint, WrappedModelPart part) {
+        if (joint.getClass() != this.jointType) {
+            throw new IllegalArgumentException(joint.getClass().getSimpleName() + "." + joint.name() + " can't be bound in a " + this.jointType.getSimpleName() + " skeleton");
+        }
         if (joint.isVirtual()) {
             throw new IllegalArgumentException(joint + " is a virtual joint and can't be bound to a model part");
         }
@@ -46,7 +59,7 @@ public final class Skeleton {
                 return entry.getKey();
             }
         }
-        for (Joint joint : Joint.values()) {
+        for (Joint joint : Joint.allOf(this.jointType)) {
             if (joint.name().equalsIgnoreCase(modelPartName)) {
                 return joint;
             }

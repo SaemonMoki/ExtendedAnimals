@@ -4,13 +4,23 @@ import com.mojang.math.Vector3f;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 public abstract class Rig {
-    private final Map<Measure, Float> measures = new EnumMap<>(Measure.class);
+    private final Class<? extends Joint> joints;
+    private final Map<Measure, Float> measures = new LinkedHashMap<>();
     private final List<DebugPoint> debugPoints = new ArrayList<>();
+
+    protected Rig(Class<? extends Joint> joints) {
+        Joint.allOf(joints);
+        this.joints = joints;
+    }
+
+    public Class<? extends Joint> joints() {
+        return this.joints;
+    }
 
     public float measure(Measure measure) {
         Float value = this.measures.get(measure);

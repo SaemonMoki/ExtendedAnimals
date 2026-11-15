@@ -1,10 +1,10 @@
 package mokiyoki.enhancedanimals.model.animation.chicken;
 
+import mokiyoki.enhancedanimals.model.animation.BodyMeasure;
 import mokiyoki.enhancedanimals.entity.EnhancedChicken;
 import mokiyoki.enhancedanimals.model.animation.AnimationFrame;
 import mokiyoki.enhancedanimals.model.animation.Channel;
 import mokiyoki.enhancedanimals.model.animation.Joint;
-import mokiyoki.enhancedanimals.model.animation.Measure;
 import mokiyoki.enhancedanimals.model.animation.Pose;
 import mokiyoki.enhancedanimals.model.animation.Rig;
 import mokiyoki.enhancedanimals.model.animation.ik.TwoBoneIK;
@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
 
 import java.util.List;
 
-import static mokiyoki.enhancedanimals.model.animation.Joint.*;
+import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint.*;
 
 public final class ChickenRig extends Rig {
     private static final float HALF_PI = Mth.HALF_PI;
@@ -38,6 +38,10 @@ public final class ChickenRig extends Rig {
     public boolean grazing;
     public int crowTick;
 
+    public ChickenRig() {
+        super(ChickenJoint.class);
+    }
+
     public void update(EnhancedChicken chicken, ChickenModelData data) {
         this.phenotype = data.getPhenotype();
         this.female = data.isFemale;
@@ -52,14 +56,14 @@ public final class ChickenRig extends Rig {
 
         ChickenPhenotype c = this.phenotype;
         float bodyRestY = 2.0F + c.bodyY;
-        setMeasure(Measure.HEIGHT, c.height);
-        setMeasure(Measure.LEG_LENGTH, shankLength());
-        setMeasure(Measure.SIT_DROP, (GROUND_Y - c.height) - bodyRestY);
-        setMeasure(Measure.BODY_ANGLE, c.bodyAngle);
-        setMeasure(Measure.NECK_ANGLE, c.neckAngle);
-        setMeasure(Measure.WING_ANGLE, c.wingAngle);
-        setMeasure(Measure.TAIL_ANGLE, c.tailAngle);
-        setMeasure(Measure.GROWTH, this.growth);
+        setMeasure(BodyMeasure.HEIGHT, c.height);
+        setMeasure(BodyMeasure.LEG_LENGTH, shankLength());
+        setMeasure(BodyMeasure.SIT_DROP, (GROUND_Y - c.height) - bodyRestY);
+        setMeasure(ChickenMeasure.BODY_ANGLE, c.bodyAngle);
+        setMeasure(ChickenMeasure.NECK_ANGLE, c.neckAngle);
+        setMeasure(ChickenMeasure.WING_ANGLE, c.wingAngle);
+        setMeasure(ChickenMeasure.TAIL_ANGLE, c.tailAngle);
+        setMeasure(BodyMeasure.GROWTH, this.growth);
     }
 
     public boolean isCrowing() {
@@ -79,7 +83,7 @@ public final class ChickenRig extends Rig {
     }
 
     public float sitDrop() {
-        return measure(Measure.SIT_DROP);
+        return measure(BodyMeasure.SIT_DROP);
     }
 
     public float broodDrop() {

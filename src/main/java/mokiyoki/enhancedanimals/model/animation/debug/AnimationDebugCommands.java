@@ -6,6 +6,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import mokiyoki.enhancedanimals.debug.AnimalLineup;
 import mokiyoki.enhancedanimals.model.animation.AnimatorRegistry;
 import mokiyoki.enhancedanimals.model.animation.Layer;
 import mokiyoki.enhancedanimals.util.Reference;
@@ -43,7 +44,7 @@ public final class AnimationDebugCommands {
 
     private static final SuggestionProvider<CommandSourceStack> LAYERS = (context, builder) -> SharedSuggestionProvider.suggest(layerNames(), builder);
     private static final SuggestionProvider<CommandSourceStack> STATES = (context, builder) -> SharedSuggestionProvider.suggest(stateNames(), builder);
-    private static final SuggestionProvider<CommandSourceStack> ANIMALS = (context, builder) -> SharedSuggestionProvider.suggest(List.of("chicken", "clear"), builder);
+    private static final SuggestionProvider<CommandSourceStack> ANIMALS = (context, builder) -> SharedSuggestionProvider.suggest(lineupChoices(), builder);
 
     private AnimationDebugCommands() {
     }
@@ -142,6 +143,12 @@ public final class AnimationDebugCommands {
     private static int reply(CommandContext<CommandSourceStack> ctx, String message) {
         ctx.getSource().sendSuccess(new TextComponent(message), false);
         return 1;
+    }
+
+    private static List<String> lineupChoices() {
+        List<String> choices = new ArrayList<>(AnimalLineup.names());
+        choices.add("clear");
+        return choices;
     }
 
     private static List<String> layerNames() {

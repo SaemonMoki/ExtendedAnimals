@@ -16,13 +16,17 @@ public final class KeyframeAnimations {
     }
 
     public static void animate(AnimationDefinition definition, Rig rig, AnimationFrame frame, float seconds, Pose pose) {
+        animate(definition, rig, frame, seconds, pose, false);
+    }
+
+    public static void animate(AnimationDefinition definition, Rig rig, AnimationFrame frame, float seconds, Pose pose, boolean mirrored) {
         float elapsed = definition.looping() ? seconds % definition.lengthInSeconds() : seconds;
         Vector3f cache = new Vector3f();
 
         for (Map.Entry<Joint, List<AnimationChannel>> entry : definition.jointAnimations().entrySet()) {
             for (AnimationChannel channel : entry.getValue()) {
                 sample(channel, rig, elapsed, cache);
-                channel.target().apply(pose, entry.getKey(), cache);
+                applyTo(pose, entry.getKey(), channel, cache, mirrored);
             }
         }
 
@@ -35,10 +39,22 @@ public final class KeyframeAnimations {
                 }
                 for (AnimationChannel channel : entry.getValue()) {
                     sample(channel, rig, elapsed, cache);
-                    channel.target().apply(pose, joint, cache);
+                    applyTo(pose, joint, channel, cache, mirrored);
                 }
             }
         }
+    }
+
+    private static void applyTo(Pose pose, Joint joint, AnimationChannel channel, Vector3f value, boolean mirrored) {
+        if (mirrored) {
+            if (channel.target() == AnimationChannel.Targets.POSITION) {
+                value.set(-value.x(), value.y(), value.z());
+            } else if (channel.target() == AnimationChannel.Targets.ROTATION) {
+                value.set(value.x(), -value.y(), -value.z());
+            }
+            joint = joint.mirrored();
+        }
+        channel.target().apply(pose, joint, value);
     }
 
     private static void sample(AnimationChannel channel, Rig rig, float elapsed, Vector3f destination) {

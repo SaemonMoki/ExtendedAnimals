@@ -1,11 +1,11 @@
 package mokiyoki.enhancedanimals.model;
 
+import mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
 import mokiyoki.enhancedanimals.entity.EnhancedChicken;
 import mokiyoki.enhancedanimals.model.animation.AnimatorState;
-import mokiyoki.enhancedanimals.model.animation.Joint;
 import mokiyoki.enhancedanimals.model.animation.ModAnimators;
 import mokiyoki.enhancedanimals.model.animation.Skeleton;
 import mokiyoki.enhancedanimals.model.animation.chicken.ChickenRig;
@@ -1299,33 +1299,33 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
 
         chickenModelParts = getModelParts();
 
-        this.skeleton = new Skeleton()
-                .bind(Joint.ROOT, theChicken)
-                .bind(Joint.BODY, theBody)
-                .bind(Joint.NECK, theNeck)
-                .bind(Joint.NECK_INNER, neck)
-                .bind(Joint.HEAD, theHead)
-                .bind(Joint.BEAK, beak)
-                .bind(Joint.JAW, jaw)
-                .bind(Joint.EARS, theEars)
-                .bind(Joint.COMB_BASE, theComb)
-                .bind(Joint.COMB, comb)
-                .bind(Joint.COMB_DUPLEX, combDuplex)
-                .bind(Joint.CREST, theCrest)
-                .bind(Joint.WING_LEFT, theWingLeft)
-                .bind(Joint.WING_RIGHT, theWingRight)
-                .bind(Joint.THIGH_LEFT, thighLeft)
-                .bind(Joint.THIGH_RIGHT, thighRight)
-                .bind(Joint.LEG_LEFT, theLegLeft)
-                .bind(Joint.LEG_RIGHT, theLegRight)
-                .bind(Joint.FOOT_LEFT, theFootLeft)
-                .bind(Joint.FOOT_RIGHT, theFootRight)
-                .bind(Joint.LEG_FEATHERS_LEFT, bootsLeft)
-                .bind(Joint.LEG_FEATHERS_RIGHT, bootsRight)
-                .bind(Joint.TAIL_BASE, theSaddle)
-                .bind(Joint.TAIL_MID, theTailCoverts)
-                .bind(Joint.TAIL, theTail)
-                .bind(Joint.TAIL_NUB, tailNub);
+        this.skeleton = new Skeleton(ChickenJoint.class)
+                .bind(ChickenJoint.ROOT, theChicken)
+                .bind(ChickenJoint.BODY, theBody)
+                .bind(ChickenJoint.NECK, theNeck)
+                .bind(ChickenJoint.NECK_INNER, neck)
+                .bind(ChickenJoint.HEAD, theHead)
+                .bind(ChickenJoint.BEAK, beak)
+                .bind(ChickenJoint.JAW, jaw)
+                .bind(ChickenJoint.EARS, theEars)
+                .bind(ChickenJoint.COMB_BASE, theComb)
+                .bind(ChickenJoint.COMB, comb)
+                .bind(ChickenJoint.COMB_DUPLEX, combDuplex)
+                .bind(ChickenJoint.CREST, theCrest)
+                .bind(ChickenJoint.WING_LEFT, theWingLeft)
+                .bind(ChickenJoint.WING_RIGHT, theWingRight)
+                .bind(ChickenJoint.THIGH_LEFT, thighLeft)
+                .bind(ChickenJoint.THIGH_RIGHT, thighRight)
+                .bind(ChickenJoint.LEG_LEFT, theLegLeft)
+                .bind(ChickenJoint.LEG_RIGHT, theLegRight)
+                .bind(ChickenJoint.FOOT_LEFT, theFootLeft)
+                .bind(ChickenJoint.FOOT_RIGHT, theFootRight)
+                .bind(ChickenJoint.LEG_FEATHERS_LEFT, bootsLeft)
+                .bind(ChickenJoint.LEG_FEATHERS_RIGHT, bootsRight)
+                .bind(ChickenJoint.TAIL_BASE, theSaddle)
+                .bind(ChickenJoint.TAIL_MID, theTailCoverts)
+                .bind(ChickenJoint.TAIL, theTail)
+                .bind(ChickenJoint.TAIL_NUB, tailNub);
     }
 
     private void resetCubes() {
@@ -1622,7 +1622,7 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
             int leglength = 0;
             AnimatorState<ChickenRig> animation = this.chickenModelData.animatorState();
             if (animation != null) {
-                if (animation.pose().y(Joint.BODY) < 8.0F + (15.5F - chicken.height)) {
+                if (animation.pose().y(ChickenJoint.BODY) < 8.0F + (15.5F - chicken.height)) {
                     if (chicken.creeper) {
                         if (chicken.hasLongLegs()) {
                             legLeftShort.show();

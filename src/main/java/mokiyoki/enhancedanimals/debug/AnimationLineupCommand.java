@@ -1,11 +1,9 @@
 package mokiyoki.enhancedanimals.debug;
 
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
 import mokiyoki.enhancedanimals.entity.EnhancedAnimalAbstract;
-import mokiyoki.enhancedanimals.entity.EnhancedChicken;
-import mokiyoki.enhancedanimals.init.ModEntities;
 import mokiyoki.enhancedanimals.util.Genes;
 import mokiyoki.enhancedanimals.util.Reference;
 import net.minecraft.commands.CommandSourceStack;
@@ -28,67 +26,67 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = Reference.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class AnimationLineupCommand {
     public static final String LINEUP_TAG = "eanimod_animation_lineup";
-    private static final double SPACING = 1.5D;
-    private static final double DISTANCE_IN_FRONT = 4.0D;
 
     private AnimationLineupCommand() {
     }
 
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal("animlineup")
-                .requires(source -> source.hasPermission(2))
-                .then(Commands.literal("chicken").executes(AnimationLineupCommand::spawnChickens))
-                .then(Commands.literal("clear").executes(AnimationLineupCommand::clear)));
+        LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal("animlineup").requires(source -> source.hasPermission(2));
+        for (AnimalLineup lineup : AnimalLineup.ALL) {
+            command.then(Commands.literal(lineup.name()).executes(ctx -> spawn(ctx, lineup)));
+        }
+        event.getDispatcher().register(command.then(Commands.literal("clear").executes(AnimationLineupCommand::clear)));
     }
 
-    private static int spawnChickens(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    private static int spawn(CommandContext<CommandSourceStack> ctx, AnimalLineup lineup) throws CommandSyntaxException {
+        List<LineupVariant> variants = lineup.variants();
+        double spacing = lineup.spacing();
+        long adultAge = lineup.adultAge();
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         ServerLevel level = ctx.getSource().getLevel();
-        List<LineupVariant> variants = ChickenLineup.VARIANTS;
 
         Vec3 forward = Vec3.directionFromRotation(0.0F, player.getYRot()).normalize();
         Vec3 sideways = new Vec3(-forward.z, 0.0D, forward.x);
-        Vec3 centre = player.position().add(forward.scale(DISTANCE_IN_FRONT));
+        Vec3 centre = player.position().add(forward.scale(2.0D + spacing * 1.5D));
         float faceThePlayer = player.getYRot() + 180.0F;
-        long adultAge = GeneticAnimalsConfig.COMMON.adultAgeChicken.get();
 
         Genes shared = null;
         for (int i = 0; i < variants.size(); i++) {
             LineupVariant variant = variants.get(i);
-            EnhancedChicken chicken = ModEntities.ENHANCED_CHICKEN.get().create(level);
-            if (chicken == null) {
+            EnhancedAnimalAbstract animal = lineup.entityType().create(level);
+            if (animal == null) {
                 continue;
             }
-            Vec3 at = centre.add(sideways.scale((i - (variants.size() - 1) / 2.0D) * SPACING));
-            chicken.moveTo(at.x, at.y, at.z, faceThePlayer, 0.0F);
-            chicken.setYHeadRot(faceThePlayer);
-            chicken.setYBodyRot(faceThePlayer);
-            chicken.finalizeSpawn(level, level.getCurrentDifficultyAt(new BlockPos(at)), MobSpawnType.COMMAND, null, null);
+            Vec3 at = centre.add(sideways.scale((i - (variants.size() - 1) / 2.0D) * spacing));
+            animal.moveTo(at.x, at.y, at.z, faceThePlayer, 0.0F);
+            animal.setYHeadRot(faceThePlayer);
+            animal.setYBodyRot(faceThePlayer);
+            animal.finalizeSpawn(level, level.getCurrentDifficultyAt(new BlockPos(at)), MobSpawnType.COMMAND, null, null);
 
             if (shared == null) {
-                shared = new Genes(chicken.getGenes());
+                shared = new Genes(animal.getGenes());
             }
             Genes genes = new Genes(shared);
             variant.genes().accept(genes);
-            chicken.setGenes(genes);
-            chicken.setIsFemale(variant.isFemale());
-            chicken.setInitialDefaults();
+            animal.setGenes(genes);
+            animal.setIsFemale(variant.isFemale());
+            animal.setInitialDefaults();
 
-            chicken.setAge(0);
-            chicken.setBirthTime(level, variant.isBaby() ? 0L : -(adultAge * 2L));
+            animal.setAge(0);
+            animal.setBirthTime(level, variant.isBaby() ? 0L : -(adultAge * 2L));
 
-            chicken.setCustomName(new TextComponent(variant.name()));
-            chicken.setCustomNameVisible(true);
-            chicken.setPersistenceRequired();
-            chicken.addTag(LINEUP_TAG);
-            if (chicken.getAttribute(Attributes.MOVEMENT_SPEED) != null) {
-                chicken.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0D);
+            animal.setCustomName(new TextComponent(variant.name()));
+            animal.setCustomNameVisible(true);
+            animal.setPersistenceRequired();
+            animal.addTag(LINEUP_TAG);
+            if (animal.getAttribute(Attributes.MOVEMENT_SPEED) != null) {
+                animal.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.0D);
             }
-            level.addFreshEntity(chicken);
+            level.addFreshEntity(animal);
         }
 
-        ctx.getSource().sendSuccess(new TextComponent("Spawned " + variants.size() + " lineup chickens. Remove them with /animdebug lineup clear"), false);
+        ctx.getSource().sendSuccess(new TextComponent("Spawned " + variants.size() + " lineup animals. Remove them with /animdebug lineup clear"), false);
         return variants.size();
     }
 

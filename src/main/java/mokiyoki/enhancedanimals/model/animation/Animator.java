@@ -39,6 +39,9 @@ public final class Animator<R extends Rig> {
 
     public Pose animate(AnimatorState<R> state, Skeleton skeleton, LivingEntity entity, float ageInTicks, float limbSwing, float limbSwingAmount, float netHeadYaw, float headPitch, boolean layersEnabled) {
         if (state.animator != this) {
+            if (skeleton.jointType() != state.rig.joints()) {
+                throw new IllegalArgumentException("Animator '" + this.name + "' got a " + skeleton.jointType().getSimpleName() + " skeleton but its rig uses " + state.rig.joints().getSimpleName());
+            }
             state.resetFor(this);
         }
 

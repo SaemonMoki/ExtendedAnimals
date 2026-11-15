@@ -14,7 +14,7 @@ public final class Layer<R extends Rig> {
     }
 
     private final String name;
-    private final Animation<R> animation;
+    private Animation<R> animation;
     private Mode mode = Mode.WHILE_TRUE;
     private Condition<R> trigger = Condition.always();
     private final List<Condition<R>> gates = new ArrayList<>();
@@ -26,6 +26,7 @@ public final class Layer<R extends Rig> {
     private float fadeOut = 0.25F;
     private Blend blend = Blend.OVERRIDE;
     private float smoothing;
+    private boolean randomSide;
 
     private Layer(String name, Animation<R> animation) {
         this.name = name;
@@ -37,7 +38,8 @@ public final class Layer<R extends Rig> {
     }
 
     public static <R extends Rig> Layer<R> clip(String name, AnimationDefinition clip) {
-        Layer<R> layer = new Layer<>(name, (rig, frame, play, pose) -> KeyframeAnimations.animate(clip, rig, frame, play.seconds(), pose));
+        Layer<R> layer = new Layer<>(name, null);
+        layer.animation = (rig, frame, play, pose) -> KeyframeAnimations.animate(clip, rig, frame, play.seconds(), pose, layer.randomSide && play.side() < 0);
         if (!clip.looping()) {
             layer.lasting(clip.lengthInSeconds());
         }
@@ -103,6 +105,11 @@ public final class Layer<R extends Rig> {
 
     public Layer<R> additive() {
         this.blend = Blend.ADDITIVE;
+        return this;
+    }
+
+    public Layer<R> randomSide() {
+        this.randomSide = true;
         return this;
     }
 

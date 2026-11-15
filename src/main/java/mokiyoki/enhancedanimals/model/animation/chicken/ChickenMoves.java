@@ -7,7 +7,7 @@ import mokiyoki.enhancedanimals.model.animation.Playback;
 import mokiyoki.enhancedanimals.model.animation.Pose;
 import net.minecraft.util.Mth;
 
-import static mokiyoki.enhancedanimals.model.animation.Joint.*;
+import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint.*;
 
 public final class ChickenMoves {
     private static final float HALF_PI = Mth.HALF_PI;

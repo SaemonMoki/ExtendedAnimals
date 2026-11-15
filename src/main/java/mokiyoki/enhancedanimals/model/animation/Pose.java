@@ -3,26 +3,43 @@ package mokiyoki.enhancedanimals.model.animation;
 import java.util.Arrays;
 
 public final class Pose {
-    private static final int SIZE = Joint.COUNT * Channel.COUNT;
-
-    private final float[] values = new float[SIZE];
-    private final boolean[] touched = new boolean[SIZE];
+    private final Class<? extends Joint> jointType;
+    private final int size;
+    private final float[] values;
+    private final boolean[] touched;
     private final Pose rest;
 
-    private Pose(Pose rest) {
+    private Pose(Class<? extends Joint> jointType, Pose rest) {
+        this.jointType = jointType;
+        this.size = Joint.allOf(jointType).size() * Channel.COUNT;
+        this.values = new float[this.size];
+        this.touched = new boolean[this.size];
         this.rest = rest;
     }
 
-    public static Pose absolute() {
-        return new Pose(null);
+    public static Pose absolute(Class<? extends Joint> jointType) {
+        return new Pose(jointType, null);
     }
 
     public static Pose offsetsFrom(Pose rest) {
-        return new Pose(rest);
+        return new Pose(rest.jointType, rest);
     }
 
-    private static int index(Joint joint, Channel channel) {
+    public Class<? extends Joint> jointType() {
+        return this.jointType;
+    }
+
+    private int index(Joint joint, Channel channel) {
+        if (joint.getClass() != this.jointType) {
+            throw new IllegalArgumentException(joint.getClass().getSimpleName() + "." + joint.name() + " can't be used in a " + this.jointType.getSimpleName() + " pose");
+        }
         return joint.ordinal() * Channel.COUNT + channel.ordinal();
+    }
+
+    private void checkSameType(Pose other) {
+        if (other.jointType != this.jointType) {
+            throw new IllegalArgumentException("Can't mix a " + other.jointType.getSimpleName() + " pose with a " + this.jointType.getSimpleName() + " pose");
+        }
     }
 
     private float restValue(int i) {
@@ -128,12 +145,14 @@ public final class Pose {
     }
 
     public void copyFrom(Pose other) {
-        System.arraycopy(other.values, 0, this.values, 0, SIZE);
-        System.arraycopy(other.touched, 0, this.touched, 0, SIZE);
+        checkSameType(other);
+        System.arraycopy(other.values, 0, this.values, 0, this.size);
+        System.arraycopy(other.touched, 0, this.touched, 0, this.size);
     }
 
     void blendOver(Pose layerOffsets, Pose layerRest, float weight, Blend blend) {
-        for (int i = 0; i < SIZE; i++) {
+        checkSameType(layerOffsets);
+        for (int i = 0; i < this.size; i++) {
             if (layerOffsets.touched[i]) {
                 float offset = layerOffsets.values[i];
                 if (blend == Blend.ADDITIVE) {
@@ -148,7 +167,8 @@ public final class Pose {
     }
 
     void smoothTowards(Pose target, float amount) {
-        for (int i = 0; i < SIZE; i++) {
+        checkSameType(target);
+        for (int i = 0; i < this.size; i++) {
             if (target.touched[i]) {
                 if (this.touched[i]) {
                     this.values[i] += (target.values[i] - this.values[i]) * amount;

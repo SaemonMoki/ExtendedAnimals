@@ -71,7 +71,7 @@ public final class AnimationDebugOverlay {
             Rig rig = state.rig();
             StringBuilder measures = new StringBuilder("measures");
             for (Map.Entry<Measure, Float> measure : rig.measures().entrySet()) {
-                measures.append(String.format("  %s %.2f", measure.getKey().name().toLowerCase(), measure.getValue()));
+                measures.append(String.format("  %s %.2f", measure.getKey().displayName(), measure.getValue()));
             }
             lines.add(new Line(measures.toString(), GREY));
             for (String extra : rig.describe()) {

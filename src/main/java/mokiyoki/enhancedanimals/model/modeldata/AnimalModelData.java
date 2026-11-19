@@ -2,7 +2,7 @@ package mokiyoki.enhancedanimals.model.modeldata;
 
 import com.google.common.collect.Maps;
 import com.mojang.math.Vector3f;
-import mokiyoki.enhancedanimals.model.animation.AnimatorState;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
 
 import java.util.Map;
 
@@ -27,7 +27,7 @@ public class AnimalModelData {
     public int tailSwishTimer = 0;
     public int sleepDelay = -1;
 
-    public AnimatorState<?> animatorState() {
+    public AnimationInstance<?> animationInstance() {
         return null;
     }
 }

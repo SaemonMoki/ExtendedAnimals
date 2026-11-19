@@ -3,8 +3,8 @@ package mokiyoki.enhancedanimals.model.animation.debug;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Matrix4f;
 import mokiyoki.enhancedanimals.model.animation.Joint;
-import mokiyoki.enhancedanimals.model.animation.Rig;
-import mokiyoki.enhancedanimals.model.animation.Skeleton;
+import mokiyoki.enhancedanimals.model.animation.AnimalRig;
+import mokiyoki.enhancedanimals.model.animation.ModelPartLinks;
 import mokiyoki.enhancedanimals.model.util.WrappedModelPart;
 
 import java.util.ArrayDeque;
@@ -18,17 +18,17 @@ public final class SkeletonRecorder {
     private static final Map<Integer, Recording> RECORDINGS = new HashMap<>();
     private static final Deque<Joint> PARENTS = new ArrayDeque<>();
     private static Recording current;
-    private static Skeleton currentSkeleton;
+    private static ModelPartLinks currentSkeleton;
 
     private SkeletonRecorder() {
     }
 
-    public static void begin(int entityId, Skeleton skeleton, Rig rig) {
+    public static void begin(int entityId, ModelPartLinks partLinks, AnimalRig body) {
         if (!AnimationDebug.isRecordingSkeletons()) {
             return;
         }
-        current = new Recording(new ArrayList<>(), new ArrayList<>(rig.debugPoints()));
-        currentSkeleton = skeleton;
+        current = new Recording(new ArrayList<>(), new ArrayList<>(body.debugPoints()));
+        currentSkeleton = partLinks;
         PARENTS.clear();
         RECORDINGS.put(entityId, current);
     }
@@ -69,7 +69,7 @@ public final class SkeletonRecorder {
     public record JointSnapshot(Joint joint, Joint parent, Matrix4f matrix) {
     }
 
-    public record Recording(List<JointSnapshot> joints, List<Rig.DebugPoint> points) {
+    public record Recording(List<JointSnapshot> joints, List<AnimalRig.DebugPoint> points) {
         public JointSnapshot find(Joint joint) {
             for (JointSnapshot snapshot : this.joints) {
                 if (snapshot.joint() == joint) {

@@ -9,13 +9,13 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 
-public final class Skeleton {
+public final class ModelPartLinks {
     private final Class<? extends Joint> jointType;
     private final Map<Joint, WrappedModelPart> parts = new LinkedHashMap<>();
     private final Map<Joint, PartPose> modelDefaults = new LinkedHashMap<>();
     private final Map<WrappedModelPart, Joint> jointsByPart = new IdentityHashMap<>();
 
-    public Skeleton(Class<? extends Joint> jointType) {
+    public ModelPartLinks(Class<? extends Joint> jointType) {
         Joint.allOf(jointType);
         this.jointType = jointType;
     }
@@ -24,7 +24,7 @@ public final class Skeleton {
         return this.jointType;
     }
 
-    public Skeleton bind(Joint joint, WrappedModelPart part) {
+    public ModelPartLinks bind(Joint joint, WrappedModelPart part) {
         if (joint.getClass() != this.jointType) {
             throw new IllegalArgumentException(joint.getClass().getSimpleName() + "." + joint.name() + " can't be bound in a " + this.jointType.getSimpleName() + " skeleton");
         }

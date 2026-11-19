@@ -1,6 +1,6 @@
 package mokiyoki.enhancedanimals.model.animation;
 
-public enum BodyMeasure implements Measure {
+public enum CommonMeasurement implements Measurement {
     HEIGHT,
     LEG_LENGTH,
     SIT_DROP,

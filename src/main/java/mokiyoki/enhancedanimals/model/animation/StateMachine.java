@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-public final class StateMachine<R extends Rig> {
+public final class StateMachine<R extends AnimalRig> {
     private final Enum<?> initial;
     private final List<Transition<R>> transitions;
 
@@ -16,7 +16,7 @@ public final class StateMachine<R extends Rig> {
         this.transitions = transitions;
     }
 
-    public static <R extends Rig, S extends Enum<S>> Builder<R, S> startIn(S initial) {
+    public static <R extends AnimalRig, S extends Enum<S>> Builder<R, S> startIn(S initial) {
         return new Builder<>(initial);
     }
 
@@ -32,7 +32,7 @@ public final class StateMachine<R extends Rig> {
         return new Runtime(random);
     }
 
-    record Transition<R extends Rig>(Set<? extends Enum<?>> from, Enum<?> to, Condition<R> condition, float minDelay, float maxDelay) {
+    record Transition<R extends AnimalRig>(Set<? extends Enum<?>> from, Enum<?> to, Condition<R> condition, float minDelay, float maxDelay) {
         boolean appliesFrom(Enum<?> state) {
             return this.from == null ? state != this.to : this.from.contains(state);
         }
@@ -68,12 +68,12 @@ public final class StateMachine<R extends Rig> {
             }
         }
 
-        void update(R rig, AnimationFrame frame, float deltaSeconds) {
+        void update(R body, AnimalStatus status, float deltaSeconds) {
             this.secondsInState += deltaSeconds;
             List<Transition<R>> all = StateMachine.this.transitions;
             for (int i = 0; i < all.size(); i++) {
                 Transition<R> t = all.get(i);
-                if (!t.appliesFrom(this.current) || !t.condition().test(rig, frame)) {
+                if (!t.appliesFrom(this.current) || !t.condition().test(body, status)) {
                     this.heldFor[i] = 0.0F;
                     this.requiredHold[i] = -1.0F;
                     continue;
@@ -99,7 +99,7 @@ public final class StateMachine<R extends Rig> {
         }
     }
 
-    public static final class Builder<R extends Rig, S extends Enum<S>> {
+    public static final class Builder<R extends AnimalRig, S extends Enum<S>> {
         private final S initial;
         private final List<Transition<R>> transitions = new ArrayList<>();
         private Set<S> pendingFrom;

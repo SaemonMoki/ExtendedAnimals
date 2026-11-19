@@ -1,18 +1,18 @@
 package mokiyoki.enhancedanimals.model.animation.moves;
 
-import mokiyoki.enhancedanimals.model.animation.Animation;
-import mokiyoki.enhancedanimals.model.animation.AnimationFrame;
+import mokiyoki.enhancedanimals.model.animation.Move;
+import mokiyoki.enhancedanimals.model.animation.AnimalStatus;
 import mokiyoki.enhancedanimals.model.animation.Joint;
-import mokiyoki.enhancedanimals.model.animation.BodyMeasure;
-import mokiyoki.enhancedanimals.model.animation.Playback;
+import mokiyoki.enhancedanimals.model.animation.CommonMeasurement;
+import mokiyoki.enhancedanimals.model.animation.PlayProgress;
 import mokiyoki.enhancedanimals.model.animation.Pose;
-import mokiyoki.enhancedanimals.model.animation.Rig;
+import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import net.minecraft.util.Mth;
 
-public final class BipedWalk<R extends Rig> implements Animation<R> {
+public final class BipedWalk<R extends AnimalRig> implements Move<R> {
     private static final float VANILLA_CADENCE = 0.6662F;
 
-    private final Joint body;
+    private final Joint bodyJoint;
     private final Joint leftFootTarget;
     private final Joint rightFootTarget;
     private float stride = 0.55F;
@@ -20,14 +20,14 @@ public final class BipedWalk<R extends Rig> implements Animation<R> {
     private float bodyBob = 0.08F;
     private float crouch = 0.1F;
 
-    private BipedWalk(Joint body, Joint leftFootTarget, Joint rightFootTarget) {
-        this.body = body;
+    private BipedWalk(Joint bodyJoint, Joint leftFootTarget, Joint rightFootTarget) {
+        this.bodyJoint = bodyJoint;
         this.leftFootTarget = leftFootTarget;
         this.rightFootTarget = rightFootTarget;
     }
 
-    public static <R extends Rig> BipedWalk<R> create(Joint body, Joint leftFootTarget, Joint rightFootTarget) {
-        return new BipedWalk<>(body, leftFootTarget, rightFootTarget);
+    public static <R extends AnimalRig> BipedWalk<R> create(Joint bodyJoint, Joint leftFootTarget, Joint rightFootTarget) {
+        return new BipedWalk<>(bodyJoint, leftFootTarget, rightFootTarget);
     }
 
     public BipedWalk<R> stride(float fractionOfLegLength) {
@@ -51,15 +51,15 @@ public final class BipedWalk<R extends Rig> implements Animation<R> {
     }
 
     @Override
-    public void animate(R rig, AnimationFrame frame, Playback play, Pose pose) {
-        float amount = Math.min(1.0F, frame.limbSwingAmount());
-        float leg = rig.measure(BodyMeasure.LEG_LENGTH);
-        float phase = frame.limbSwing() * VANILLA_CADENCE;
+    public void animate(R body, AnimalStatus status, PlayProgress play, Pose pose) {
+        float amount = Math.min(1.0F, status.limbSwingAmount());
+        float leg = body.measurement(CommonMeasurement.LEG_LENGTH);
+        float phase = status.limbSwing() * VANILLA_CADENCE;
 
         step(pose, this.rightFootTarget, phase, leg, amount);
         step(pose, this.leftFootTarget, phase + Mth.PI, leg, amount);
 
-        pose.moveY(this.body, (this.crouch + this.bodyBob * Math.abs(Mth.cos(phase))) * leg * amount);
+        pose.moveY(this.bodyJoint, (this.crouch + this.bodyBob * Math.abs(Mth.cos(phase))) * leg * amount);
     }
 
     private void step(Pose pose, Joint footTarget, float phase, float leg, float amount) {

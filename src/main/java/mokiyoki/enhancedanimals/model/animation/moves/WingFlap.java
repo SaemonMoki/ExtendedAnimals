@@ -1,14 +1,14 @@
 package mokiyoki.enhancedanimals.model.animation.moves;
 
-import mokiyoki.enhancedanimals.model.animation.Animation;
-import mokiyoki.enhancedanimals.model.animation.AnimationFrame;
+import mokiyoki.enhancedanimals.model.animation.Move;
+import mokiyoki.enhancedanimals.model.animation.AnimalStatus;
 import mokiyoki.enhancedanimals.model.animation.Joint;
-import mokiyoki.enhancedanimals.model.animation.Playback;
+import mokiyoki.enhancedanimals.model.animation.PlayProgress;
 import mokiyoki.enhancedanimals.model.animation.Pose;
-import mokiyoki.enhancedanimals.model.animation.Rig;
+import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import net.minecraft.util.Mth;
 
-public final class WingFlap<R extends Rig> implements Animation<R> {
+public final class WingFlap<R extends AnimalRig> implements Move<R> {
     private final Joint leftWing;
     private final Joint rightWing;
     private float beatsPerSecond = 3.2F;
@@ -20,7 +20,7 @@ public final class WingFlap<R extends Rig> implements Animation<R> {
         this.rightWing = rightWing;
     }
 
-    public static <R extends Rig> WingFlap<R> create(Joint leftWing, Joint rightWing) {
+    public static <R extends AnimalRig> WingFlap<R> create(Joint leftWing, Joint rightWing) {
         return new WingFlap<>(leftWing, rightWing);
     }
 
@@ -40,7 +40,7 @@ public final class WingFlap<R extends Rig> implements Animation<R> {
     }
 
     @Override
-    public void animate(R rig, AnimationFrame frame, Playback play, Pose pose) {
+    public void animate(R body, AnimalStatus status, PlayProgress play, Pose pose) {
         float beat = Mth.cos(play.seconds() * this.beatsPerSecond * Mth.TWO_PI) + 1.0F;
         float open = this.spread * beat;
         float lift = -Math.min(open, this.maxLift);

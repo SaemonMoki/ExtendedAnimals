@@ -1,6 +1,6 @@
 package mokiyoki.enhancedanimals.model.animation.chicken;
 
-public enum ChickenStance {
+public enum ChickenState {
     STANDING,
     ASLEEP,
     BROODING

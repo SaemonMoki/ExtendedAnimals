@@ -1,6 +1,6 @@
 package mokiyoki.enhancedanimals.model.animation.cow;
 
-public enum CowStance {
+public enum CowState {
     STANDING,
     ASLEEP
 }

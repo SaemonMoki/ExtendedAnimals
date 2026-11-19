@@ -1,6 +1,6 @@
 package mokiyoki.enhancedanimals.model.animation;
 
-public interface Measure {
+public interface Measurement {
     String name();
 
     default String displayName() {

@@ -1,52 +1,63 @@
 package mokiyoki.enhancedanimals.model.animation.cow;
 
-import mokiyoki.enhancedanimals.model.animation.BodyMeasure;
-import mokiyoki.enhancedanimals.model.animation.keyframe.AnimationChannel;
-import mokiyoki.enhancedanimals.model.animation.keyframe.AnimationDefinition;
+import com.mojang.math.Vector3f;
+import mokiyoki.enhancedanimals.model.animation.CommonMeasurement;
+import mokiyoki.enhancedanimals.model.animation.keyframe.KeyframeTrack;
+import mokiyoki.enhancedanimals.model.animation.keyframe.KeyframeClip;
 import mokiyoki.enhancedanimals.model.animation.keyframe.Keyframe;
 
-import static mokiyoki.enhancedanimals.model.animation.keyframe.AnimationChannel.Interpolations.CATMULLROM;
-import static mokiyoki.enhancedanimals.model.animation.keyframe.AnimationChannel.Interpolations.LINEAR;
-import static mokiyoki.enhancedanimals.model.animation.keyframe.AnimationChannel.Interpolations.SMOOTH;
-import static mokiyoki.enhancedanimals.model.animation.keyframe.KeyframeAnimations.degreeVec;
-import static mokiyoki.enhancedanimals.model.animation.keyframe.KeyframeAnimations.posVec;
+import static mokiyoki.enhancedanimals.model.animation.keyframe.KeyframeTrack.Interpolations.CATMULLROM;
+import static mokiyoki.enhancedanimals.model.animation.keyframe.KeyframeTrack.Interpolations.LINEAR;
+import static mokiyoki.enhancedanimals.model.animation.keyframe.KeyframeTrack.Interpolations.SMOOTH;
+import static mokiyoki.enhancedanimals.model.animation.keyframe.ClipPlayer.degreeVec;
+import static mokiyoki.enhancedanimals.model.animation.keyframe.ClipPlayer.posVec;
 
 public final class CowClips {
     private CowClips() {
     }
 
-    public static AnimationDefinition lieDown() {
-        return AnimationDefinition.Builder.withLength(3.0F)
-                .addAnimation(CowJoint.ROOT, new AnimationChannel(AnimationChannel.Targets.POSITION,
-                        new Keyframe(0.0F, posVec(0.0F, 0.0F, 0.0F), LINEAR),
-                        new Keyframe(1.2F, rig -> posVec(0.0F, -rig.measure(BodyMeasure.SIT_DROP) * 0.4F, 0.0F), SMOOTH),
-                        new Keyframe(3.0F, rig -> posVec(0.0F, -rig.measure(BodyMeasure.SIT_DROP), 0.0F), SMOOTH)))
-                .addAnimation(CowJoint.FOOT_TARGET_FRONT_LEFT, tuck(0.0F, 1.2F, 0.45F))
-                .addAnimation(CowJoint.FOOT_TARGET_FRONT_RIGHT, tuck(0.1F, 1.3F, 0.45F))
-                .addAnimation(CowJoint.FOOT_TARGET_BACK_LEFT, tuck(1.2F, 3.0F, -0.45F))
-                .addAnimation(CowJoint.FOOT_TARGET_BACK_RIGHT, tuck(1.3F, 3.0F, -0.45F))
+    private static final float[] SETTLE_TIMES = {0.0F, 0.15F, 0.3F, 0.5F, 0.75F, 1.0F, 1.5F, 2.0F};
+    private static final float SETTLE_TIME_CONSTANT = 0.325F;
+
+    public static KeyframeClip lieDown() {
+        return KeyframeClip.Builder.withLength(2.0F)
+                .addTrack(CowJoint.ROOT, settle(KeyframeTrack.Targets.POSITION, body -> posVec(0.0F, -body.measurement(CommonMeasurement.SIT_DROP), 0.0F)))
+                .addTrack(CowJoint.UPPER_LEG_FRONT_LEFT, settle(KeyframeTrack.Targets.ROTATION, body -> degreeVec(90.0F, 0.0F, 0.0F)))
+                .addTrack(CowJoint.UPPER_LEG_FRONT_RIGHT, settle(KeyframeTrack.Targets.ROTATION, body -> degreeVec(90.0F, 0.0F, 0.0F)))
+                .addTrack(CowJoint.UPPER_LEG_BACK_LEFT, settle(KeyframeTrack.Targets.ROTATION, body -> degreeVec(-90.0F, 0.0F, 0.0F)))
+                .addTrack(CowJoint.UPPER_LEG_BACK_RIGHT, settle(KeyframeTrack.Targets.ROTATION, body -> degreeVec(-90.0F, 0.0F, 0.0F)))
+                .addTrack(CowJoint.UPPER_LEG_FRONT_LEFT, settle(KeyframeTrack.Targets.POSITION, body -> posVec(0.0F, -3.0F, 0.0F)))
+                .addTrack(CowJoint.UPPER_LEG_FRONT_RIGHT, settle(KeyframeTrack.Targets.POSITION, body -> posVec(0.0F, -3.0F, 0.0F)))
+                .addTrack(CowJoint.UPPER_LEG_BACK_LEFT, settle(KeyframeTrack.Targets.POSITION, body -> posVec(0.0F, 0.0F, 3.0F)))
+                .addTrack(CowJoint.UPPER_LEG_BACK_RIGHT, settle(KeyframeTrack.Targets.POSITION, body -> posVec(0.0F, 0.0F, 3.0F)))
                 .build();
     }
 
-    private static AnimationChannel tuck(float start, float end, float legLengthsBack) {
-        float middle = (start + end) * 0.5F;
-        return new AnimationChannel(AnimationChannel.Targets.POSITION,
-                new Keyframe(start, posVec(0.0F, 0.0F, 0.0F), LINEAR),
-                new Keyframe(middle, rig -> posVec(0.0F, rig.measure(BodyMeasure.LEG_LENGTH) * 0.15F, rig.measure(BodyMeasure.LEG_LENGTH) * legLengthsBack * 0.5F), SMOOTH),
-                new Keyframe(end, rig -> posVec(0.0F, 0.0F, rig.measure(BodyMeasure.LEG_LENGTH) * legLengthsBack), SMOOTH));
+    private static KeyframeTrack settle(KeyframeTrack.Target target, Keyframe.Value end) {
+        Keyframe[] frames = new Keyframe[SETTLE_TIMES.length];
+        for (int i = 0; i < SETTLE_TIMES.length; i++) {
+            float time = SETTLE_TIMES[i];
+            float reached = i == SETTLE_TIMES.length - 1 ? 1.0F : 1.0F - (float) Math.exp(-time / SETTLE_TIME_CONSTANT);
+            frames[i] = new Keyframe(time, body -> {
+                Vector3f value = end.resolve(body).copy();
+                value.mul(reached);
+                return value;
+            }, LINEAR);
+        }
+        return new KeyframeTrack(target, frames);
     }
 
-    public static AnimationDefinition tailSwish() {
-        return AnimationDefinition.Builder.withLength(1.6F)
-                .addAnimation(CowJoint.TAIL_BASE, swish(31.4F, -78.5F, 47.1F))
-                .addAnimation(CowJoint.TAIL_MID, swish(3.9F, -31.4F, 70.7F))
-                .addAnimation(CowJoint.TAIL, swish(23.6F, -39.3F, 70.7F))
-                .addAnimation(CowJoint.TAIL_TIP, swish(27.5F, -35.3F, 51.0F))
+    public static KeyframeClip tailSwish() {
+        return KeyframeClip.Builder.withLength(1.6F)
+                .addTrack(CowJoint.TAIL_BASE, swish(31.4F, -78.5F, 47.1F))
+                .addTrack(CowJoint.TAIL_MID, swish(3.9F, -31.4F, 70.7F))
+                .addTrack(CowJoint.TAIL, swish(23.6F, -39.3F, 70.7F))
+                .addTrack(CowJoint.TAIL_TIP, swish(27.5F, -35.3F, 51.0F))
                 .build();
     }
 
-    private static AnimationChannel swish(float windUp, float flick, float followThrough) {
-        return new AnimationChannel(AnimationChannel.Targets.ROTATION,
+    private static KeyframeTrack swish(float windUp, float flick, float followThrough) {
+        return new KeyframeTrack(KeyframeTrack.Targets.ROTATION,
                 new Keyframe(0.0F, degreeVec(0.0F, 0.0F, 0.0F), LINEAR),
                 new Keyframe(0.25F, degreeVec(0.0F, 0.0F, windUp), CATMULLROM),
                 new Keyframe(0.75F, degreeVec(0.0F, 0.0F, flick), CATMULLROM),

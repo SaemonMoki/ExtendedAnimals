@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
 import com.mojang.math.Vector4f;
-import mokiyoki.enhancedanimals.model.animation.Rig;
+import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import mokiyoki.enhancedanimals.util.Reference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -47,7 +47,7 @@ public final class AnimationDebugRenderer {
                 line(lines, origin, transform(snapshot.matrix(), 0.0F, AXIS_LENGTH, 0.0F), 60, 255, 60);
                 line(lines, origin, transform(snapshot.matrix(), 0.0F, 0.0F, AXIS_LENGTH), 60, 120, 255);
             }
-            for (Rig.DebugPoint point : recording.points()) {
+            for (AnimalRig.DebugPoint point : recording.points()) {
                 SkeletonRecorder.JointSnapshot space = recording.find(point.space());
                 if (space == null) {
                     continue;

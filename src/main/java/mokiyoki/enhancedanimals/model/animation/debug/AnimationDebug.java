@@ -3,12 +3,14 @@ package mokiyoki.enhancedanimals.model.animation.debug;
 import java.util.List;
 
 public final class AnimationDebug {
+    public static final float FAKE_WALK_SWING_AMOUNT = 0.6F;
+
     private static boolean showSkeleton;
     private static boolean showLabels;
     private static boolean showPanel;
     private static boolean paused;
     private static float speed = 1.0F;
-    private static String forcedLayer;
+    private static String forcedRule;
     private static String forcedState;
 
     private AnimationDebug() {
@@ -19,7 +21,11 @@ public final class AnimationDebug {
     }
 
     public static boolean isForced(String layerName) {
-        return forcedLayer != null && forcedLayer.equals(layerName);
+        return forcedRule != null && forcedRule.equals(layerName);
+    }
+
+    public static boolean wantsFakeWalk() {
+        return forcedRule != null && forcedRule.toLowerCase().contains("walk");
     }
 
     public static Enum<?> forcedState(List<Enum<?>> states) {
@@ -39,7 +45,7 @@ public final class AnimationDebug {
     public static boolean showPanel() { return showPanel; }
     public static boolean isPaused() { return paused; }
     public static float speed() { return speed; }
-    public static String forcedLayer() { return forcedLayer; }
+    public static String forcedRule() { return forcedRule; }
     public static String forcedStateName() { return forcedState; }
 
     public static boolean isRecordingSkeletons() {
@@ -51,7 +57,7 @@ public final class AnimationDebug {
     public static void setShowPanel(boolean value) { showPanel = value; }
     public static void setPaused(boolean value) { paused = value; }
     public static void setSpeed(float value) { speed = Math.max(0.0F, value); }
-    public static void forceLayer(String layerName) { forcedLayer = layerName; }
+    public static void forceRule(String layerName) { forcedRule = layerName; }
     public static void forceState(String stateName) { forcedState = stateName; }
 
     public static void resetAll() {
@@ -60,7 +66,7 @@ public final class AnimationDebug {
         showPanel = false;
         paused = false;
         speed = 1.0F;
-        forcedLayer = null;
+        forcedRule = null;
         forcedState = null;
     }
 }

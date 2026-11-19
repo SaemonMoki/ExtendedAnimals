@@ -3,7 +3,7 @@ package mokiyoki.enhancedanimals.model.animation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
-public final class AnimationFrame {
+public final class AnimalStatus {
     private LivingEntity entity;
     private float seconds;
     private float deltaSeconds;
@@ -17,7 +17,7 @@ public final class AnimationFrame {
     private float health;
     private Enum<?> state;
     private float secondsInState;
-    private Skeleton skeleton;
+    private ModelPartLinks partLinks;
 
     void update(LivingEntity entity, float seconds, float deltaSeconds, float limbSwing, float limbSwingAmount, float netHeadYawDegrees, float headPitchDegrees) {
         this.entity = entity;
@@ -33,8 +33,8 @@ public final class AnimationFrame {
         this.health = entity.getMaxHealth() > 0.0F ? entity.getHealth() / entity.getMaxHealth() : 1.0F;
     }
 
-    void setSkeleton(Skeleton skeleton) {
-        this.skeleton = skeleton;
+    void setSkeleton(ModelPartLinks partLinks) {
+        this.partLinks = partLinks;
     }
 
     void setState(Enum<?> state, float secondsInState) {
@@ -43,7 +43,7 @@ public final class AnimationFrame {
     }
 
     public LivingEntity entity() { return this.entity; }
-    public Skeleton skeleton() { return this.skeleton; }
+    public ModelPartLinks partLinks() { return this.partLinks; }
     public float seconds() { return this.seconds; }
     public float deltaSeconds() { return this.deltaSeconds; }
     public float limbSwing() { return this.limbSwing; }

@@ -1,12 +1,12 @@
 package mokiyoki.enhancedanimals.model.animation.chicken;
 
-import mokiyoki.enhancedanimals.model.animation.BodyMeasure;
+import mokiyoki.enhancedanimals.model.animation.CommonMeasurement;
 import mokiyoki.enhancedanimals.entity.EnhancedChicken;
-import mokiyoki.enhancedanimals.model.animation.AnimationFrame;
-import mokiyoki.enhancedanimals.model.animation.Channel;
+import mokiyoki.enhancedanimals.model.animation.AnimalStatus;
+import mokiyoki.enhancedanimals.model.animation.Motion;
 import mokiyoki.enhancedanimals.model.animation.Joint;
 import mokiyoki.enhancedanimals.model.animation.Pose;
-import mokiyoki.enhancedanimals.model.animation.Rig;
+import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import mokiyoki.enhancedanimals.model.animation.ik.TwoBoneIK;
 import mokiyoki.enhancedanimals.model.modeldata.ChickenModelData;
 import mokiyoki.enhancedanimals.model.modeldata.ChickenPhenotype;
@@ -19,7 +19,7 @@ import java.util.List;
 
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint.*;
 
-public final class ChickenRig extends Rig {
+public final class ChickenRig extends AnimalRig {
     private static final float HALF_PI = Mth.HALF_PI;
     private static final float GROUND_Y = 24.5F;
 
@@ -36,6 +36,7 @@ public final class ChickenRig extends Rig {
     public boolean brooding;
     public boolean preening;
     public boolean grazing;
+    public boolean peckingSeeds;
     public int crowTick;
 
     public ChickenRig() {
@@ -52,18 +53,19 @@ public final class ChickenRig extends Rig {
         this.brooding = data.isBrooding();
         this.preening = chicken.preening;
         this.grazing = chicken.isGrazing();
+        this.peckingSeeds = chicken.isPeckingSeeds();
         this.crowTick = chicken.crowTick;
 
         ChickenPhenotype c = this.phenotype;
         float bodyRestY = 2.0F + c.bodyY;
-        setMeasure(BodyMeasure.HEIGHT, c.height);
-        setMeasure(BodyMeasure.LEG_LENGTH, shankLength());
-        setMeasure(BodyMeasure.SIT_DROP, (GROUND_Y - c.height) - bodyRestY);
-        setMeasure(ChickenMeasure.BODY_ANGLE, c.bodyAngle);
-        setMeasure(ChickenMeasure.NECK_ANGLE, c.neckAngle);
-        setMeasure(ChickenMeasure.WING_ANGLE, c.wingAngle);
-        setMeasure(ChickenMeasure.TAIL_ANGLE, c.tailAngle);
-        setMeasure(BodyMeasure.GROWTH, this.growth);
+        setMeasurement(CommonMeasurement.HEIGHT, c.height);
+        setMeasurement(CommonMeasurement.LEG_LENGTH, shankLength());
+        setMeasurement(CommonMeasurement.SIT_DROP, (GROUND_Y - c.height) - bodyRestY);
+        setMeasurement(ChickenMeasurement.BODY_ANGLE, c.bodyAngle);
+        setMeasurement(ChickenMeasurement.NECK_ANGLE, c.neckAngle);
+        setMeasurement(ChickenMeasurement.WING_ANGLE, c.wingAngle);
+        setMeasurement(ChickenMeasurement.TAIL_ANGLE, c.tailAngle);
+        setMeasurement(CommonMeasurement.GROWTH, this.growth);
     }
 
     public boolean isCrowing() {
@@ -83,7 +85,7 @@ public final class ChickenRig extends Rig {
     }
 
     public float sitDrop() {
-        return measure(BodyMeasure.SIT_DROP);
+        return measurement(CommonMeasurement.SIT_DROP);
     }
 
     public float broodDrop() {
@@ -220,15 +222,15 @@ public final class ChickenRig extends Rig {
     }
 
     @Override
-    public void constrain(Pose pose, Pose rest, AnimationFrame frame) {
+    public void fitLegsToGround(Pose pose, Pose rest, AnimalStatus status) {
         float bodyPitch = pose.xRot(BODY);
-        pose.set(BODY, Channel.Z, pose.z(BODY) + (bodyPitch - rest.xRot(BODY)));
-        pose.set(HEAD, Channel.Z, headZFor(bodyPitch) + (pose.z(HEAD) - rest.z(HEAD)));
+        pose.set(BODY, Motion.MOVE_Z, pose.z(BODY) + (bodyPitch - rest.xRot(BODY)));
+        pose.set(HEAD, Motion.MOVE_Z, headZFor(bodyPitch) + (pose.z(HEAD) - rest.z(HEAD)));
 
-        pose.set(NECK_INNER, Channel.Y_ROT, pose.xRot(NECK) < 0.0F ? -pose.yRot(NECK) : 0.0F);
+        pose.set(NECK_INNER, Motion.ROTATE_Y, pose.xRot(NECK) < 0.0F ? -pose.yRot(NECK) : 0.0F);
 
         pose.rotateTo(COMB_DUPLEX, pose.xRot(COMB), -pose.yRot(COMB), -pose.zRot(COMB));
-        pose.set(TAIL_NUB, Channel.Y, (pose.z(TAIL_BASE) - 1.0F) * 0.4F);
+        pose.set(TAIL_NUB, Motion.MOVE_Y, (pose.z(TAIL_BASE) - 1.0F) * 0.4F);
 
         solveLeg(pose, rest, LEG_LEFT, FOOT_LEFT, THIGH_LEFT, FOOT_TARGET_LEFT, -1.5F, this.leftLeg);
         solveLeg(pose, rest, LEG_RIGHT, FOOT_RIGHT, THIGH_RIGHT, FOOT_TARGET_RIGHT, 1.5F, this.rightLeg);
@@ -247,23 +249,23 @@ public final class ChickenRig extends Rig {
         TwoBoneIK.solve(hipY, hipZ, targetY, targetZ, femur, shank, TwoBoneIK.Bend.KNEE_BACKWARD, result);
 
         float legOffset = pose.xRot(leg) - rest.xRot(leg);
-        pose.set(leg, Channel.Y, result.kneeY);
-        pose.set(leg, Channel.Z, result.kneeZ);
-        pose.set(leg, Channel.X_ROT, rest.xRot(leg) + result.lowerAngle + legOffset);
+        pose.set(leg, Motion.MOVE_Y, result.kneeY);
+        pose.set(leg, Motion.MOVE_Z, result.kneeZ);
+        pose.set(leg, Motion.ROTATE_X, rest.xRot(leg) + result.lowerAngle + legOffset);
 
         float thighOffset = pose.xRot(thigh) - rest.xRot(thigh);
-        pose.set(thigh, Channel.X_ROT, rest.xRot(thigh) + (result.upperAngle * 0.6F) + (result.lowerAngle * 0.4F) + thighOffset);
-        pose.set(thigh, Channel.Y, rest.y(thigh) - Math.max(0.0F, bodyDrop) * 0.25F + (pose.y(thigh) - rest.y(thigh)));
+        pose.set(thigh, Motion.ROTATE_X, rest.xRot(thigh) + (result.upperAngle * 0.6F) + (result.lowerAngle * 0.4F) + thighOffset);
+        pose.set(thigh, Motion.MOVE_Y, rest.y(thigh) - Math.max(0.0F, bodyDrop) * 0.25F + (pose.y(thigh) - rest.y(thigh)));
 
         float footOffset = pose.xRot(foot) - rest.xRot(foot);
-        pose.set(foot, Channel.X_ROT, rest.xRot(foot) - result.lowerAngle - legOffset + pose.xRot(target) + footOffset);
+        pose.set(foot, Motion.ROTATE_X, rest.xRot(foot) - result.lowerAngle - legOffset + pose.xRot(target) + footOffset);
 
         markDebugPoint(ROOT, sideX, targetY, targetZ);
         markDebugPoint(ROOT, sideX, hipY, hipZ);
     }
 
     @Override
-    public List<String> describe() {
+    public List<String> debugInfoLines() {
         ChickenPhenotype c = this.phenotype;
         String legs = c.creeper ? (c.hasLongLegs() ? "short (creeper, long)" : "stubby (creeper)") : (c.hasLongLegs() ? "long" : "medium");
         return List.of(

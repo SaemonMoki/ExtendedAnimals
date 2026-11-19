@@ -1,6 +1,7 @@
 package mokiyoki.enhancedanimals.util.handlers;
 
 import mokiyoki.enhancedanimals.EnhancedAnimals;
+import mokiyoki.enhancedanimals.ai.brain.chicken.TossedSeeds;
 import mokiyoki.enhancedanimals.blocks.SparseGrassBlock;
 import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
 import mokiyoki.enhancedanimals.entity.EnhancedAnimalAbstract;
@@ -85,6 +86,8 @@ import net.minecraftforge.common.util.LogicalSidedProvider;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.EntityLeaveWorldEvent;
+import net.minecraftforge.event.entity.item.ItemTossEvent;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -123,6 +126,14 @@ import static mokiyoki.enhancedanimals.init.ModEntities.ENHANCED_TURTLE;
  */
 //@Mod.EventBusSubscriber(bus=Mod.EventBusSubscriber.Bus.MOD)
 public class EventSubscriber {
+    @SubscribeEvent
+    public void onItemTossed(ItemTossEvent event) {
+        ItemEntity tossed = event.getEntityItem();
+        if (!tossed.level.isClientSide && TossedSeeds.isSeeds(tossed.getItem())) {
+            TossedSeeds.alertChickensNear(tossed);
+        }
+    }
+
     @SubscribeEvent(priority = EventPriority.NORMAL)
     public void editMobs(EntityJoinWorldEvent event) {
         Entity entity = event.getEntity();

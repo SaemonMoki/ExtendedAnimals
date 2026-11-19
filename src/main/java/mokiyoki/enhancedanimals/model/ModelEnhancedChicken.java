@@ -5,11 +5,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
 import mokiyoki.enhancedanimals.entity.EnhancedChicken;
-import mokiyoki.enhancedanimals.model.animation.AnimatorState;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
 import mokiyoki.enhancedanimals.model.animation.ModAnimators;
-import mokiyoki.enhancedanimals.model.animation.Skeleton;
+import mokiyoki.enhancedanimals.model.animation.ModelPartLinks;
 import mokiyoki.enhancedanimals.model.animation.chicken.ChickenRig;
-import mokiyoki.enhancedanimals.model.animation.chicken.ChickenStance;
+import mokiyoki.enhancedanimals.model.animation.chicken.ChickenState;
 import mokiyoki.enhancedanimals.model.animation.debug.SkeletonRecorder;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.ChickenModelData;
@@ -164,7 +164,7 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
     private static WrappedModelPart tailFeathers;
 
     private ChickenModelData chickenModelData;
-    private final Skeleton skeleton;
+    private final ModelPartLinks partLinks;
     private int renderingEntityId = -1;
     private static Map<String, WrappedModelPart> chickenModelParts = new HashMap<>();
     private static final float earMaxGrowth = GeneticAnimalsConfig.COMMON.adultAgeChicken.get();
@@ -1299,7 +1299,7 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
 
         chickenModelParts = getModelParts();
 
-        this.skeleton = new Skeleton(ChickenJoint.class)
+        this.partLinks = new ModelPartLinks(ChickenJoint.class)
                 .bind(ChickenJoint.ROOT, theChicken)
                 .bind(ChickenJoint.BODY, theBody)
                 .bind(ChickenJoint.NECK, theNeck)
@@ -1620,9 +1620,9 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
              *      Legs
              */
             int leglength = 0;
-            AnimatorState<ChickenRig> animation = this.chickenModelData.animatorState();
-            if (animation != null) {
-                if (animation.pose().y(ChickenJoint.BODY) < 8.0F + (15.5F - chicken.height)) {
+            AnimationInstance<ChickenRig> instance = this.chickenModelData.animationInstance();
+            if (instance != null) {
+                if (instance.pose().y(ChickenJoint.BODY) < 8.0F + (15.5F - chicken.height)) {
                     if (chicken.creeper) {
                         if (chicken.hasLongLegs()) {
                             legLeftShort.show();
@@ -1899,8 +1899,8 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
             poseStack.scale(finalChickenSize, finalChickenSize, finalChickenSize);
             poseStack.translate(0.0F, -1.5F + 1.5F / finalChickenSize, 0.0F);
 
-            if (animation != null) {
-                SkeletonRecorder.begin(this.renderingEntityId, this.skeleton, animation.rig());
+            if (instance != null) {
+                SkeletonRecorder.begin(this.renderingEntityId, this.partLinks, instance.body());
             }
             gaRender(theChicken, mapOfScale, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
             SkeletonRecorder.end();
@@ -1916,18 +1916,18 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
             return;
         }
 
-        AnimatorState<ChickenRig> animation = this.chickenModelData.animatorState();
-        if (animation == null) {
-            animation = new AnimatorState<>(new ChickenRig(), entityIn.getUUID().getLeastSignificantBits());
-            this.chickenModelData.setAnimatorState(animation);
+        AnimationInstance<ChickenRig> instance = this.chickenModelData.animationInstance();
+        if (instance == null) {
+            instance = new AnimationInstance<>(new ChickenRig(), entityIn.getUUID().getLeastSignificantBits());
+            this.chickenModelData.setAnimationInstance(instance);
         }
 
-        ChickenRig rig = animation.rig();
-        rig.update(entityIn, this.chickenModelData);
-        ModAnimators.CHICKEN.get().animate(animation, this.skeleton, entityIn, ageInTicks, limbSwing, limbSwingAmount, netHeadYaw, headPitch, !rig.noAi);
+        ChickenRig body = instance.body();
+        body.update(entityIn, this.chickenModelData);
+        ModAnimators.CHICKEN.get().animate(instance, this.partLinks, entityIn, ageInTicks, limbSwing, limbSwingAmount, netHeadYaw, headPitch, !body.noAi);
 
-        boolean settlingToSleep = rig.sleeping && !animation.frame().isMoving();
-        this.chickenModelData.sleepDelay = settlingToSleep ? (animation.state() == ChickenStance.STANDING ? 1 : 0) : -1;
+        boolean settlingToSleep = body.sleeping && !instance.status().isMoving();
+        this.chickenModelData.sleepDelay = settlingToSleep ? (instance.state() == ChickenState.STANDING ? 1 : 0) : -1;
         this.renderingEntityId = entityIn.getId();
     }
 

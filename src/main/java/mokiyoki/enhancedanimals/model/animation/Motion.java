@@ -1,12 +1,12 @@
 package mokiyoki.enhancedanimals.model.animation;
 
-public enum Channel {
-    X,
-    Y,
-    Z,
-    X_ROT,
-    Y_ROT,
-    Z_ROT;
+public enum Motion {
+    MOVE_X,
+    MOVE_Y,
+    MOVE_Z,
+    ROTATE_X,
+    ROTATE_Y,
+    ROTATE_Z;
 
     public static final int COUNT = values().length;
 

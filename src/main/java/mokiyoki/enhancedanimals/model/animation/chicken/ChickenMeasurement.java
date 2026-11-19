@@ -1,8 +1,8 @@
 package mokiyoki.enhancedanimals.model.animation.chicken;
 
-import mokiyoki.enhancedanimals.model.animation.Measure;
+import mokiyoki.enhancedanimals.model.animation.Measurement;
 
-public enum ChickenMeasure implements Measure {
+public enum ChickenMeasurement implements Measurement {
     BODY_ANGLE,
     NECK_ANGLE,
     WING_ANGLE,

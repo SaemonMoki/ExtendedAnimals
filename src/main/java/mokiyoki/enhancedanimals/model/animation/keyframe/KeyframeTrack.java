@@ -5,7 +5,7 @@ import mokiyoki.enhancedanimals.model.animation.AnimMath;
 import mokiyoki.enhancedanimals.model.animation.Joint;
 import mokiyoki.enhancedanimals.model.animation.Pose;
 
-public record AnimationChannel(Target target, Keyframe... keyframes) {
+public record KeyframeTrack(Target target, Keyframe... keyframes) {
 
     @FunctionalInterface
     public interface Target {

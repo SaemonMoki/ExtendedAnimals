@@ -8,12 +8,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public abstract class Rig {
+public abstract class AnimalRig {
     private final Class<? extends Joint> joints;
-    private final Map<Measure, Float> measures = new LinkedHashMap<>();
+    private final Map<Measurement, Float> measurements = new LinkedHashMap<>();
     private final List<DebugPoint> debugPoints = new ArrayList<>();
 
-    protected Rig(Class<? extends Joint> joints) {
+    protected AnimalRig(Class<? extends Joint> joints) {
         Joint.allOf(joints);
         this.joints = joints;
     }
@@ -22,25 +22,25 @@ public abstract class Rig {
         return this.joints;
     }
 
-    public float measure(Measure measure) {
-        Float value = this.measures.get(measure);
+    public float measurement(Measurement measure) {
+        Float value = this.measurements.get(measure);
         return value == null ? 0.0F : value;
     }
 
-    protected void setMeasure(Measure measure, float value) {
-        this.measures.put(measure, value);
+    protected void setMeasurement(Measurement measure, float value) {
+        this.measurements.put(measure, value);
     }
 
-    public Map<Measure, Float> measures() {
-        return Collections.unmodifiableMap(this.measures);
+    public Map<Measurement, Float> measurements() {
+        return Collections.unmodifiableMap(this.measurements);
     }
 
     public abstract void buildRestPose(Pose rest);
 
-    public void constrain(Pose pose, Pose rest, AnimationFrame frame) {
+    public void fitLegsToGround(Pose pose, Pose rest, AnimalStatus status) {
     }
 
-    public List<String> describe() {
+    public List<String> debugInfoLines() {
         return Collections.emptyList();
     }
 

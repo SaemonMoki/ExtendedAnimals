@@ -1,8 +1,8 @@
 package mokiyoki.enhancedanimals.model.animation.cow;
 
-import mokiyoki.enhancedanimals.model.animation.AnimationFrame;
-import mokiyoki.enhancedanimals.model.animation.Channel;
-import mokiyoki.enhancedanimals.model.animation.Playback;
+import mokiyoki.enhancedanimals.model.animation.AnimalStatus;
+import mokiyoki.enhancedanimals.model.animation.Motion;
+import mokiyoki.enhancedanimals.model.animation.PlayProgress;
 import mokiyoki.enhancedanimals.model.animation.Pose;
 import net.minecraft.util.Mth;
 
@@ -14,9 +14,9 @@ public final class CowMoves {
     private CowMoves() {
     }
 
-    public static void lookAround(CowRig rig, AnimationFrame frame, Playback play, Pose pose) {
-        float pitch = frame.headPitch();
-        float yaw = frame.headYaw();
+    public static void lookAround(CowRig body, AnimalStatus status, PlayProgress play, Pose pose) {
+        float pitch = status.headPitch();
+        float yaw = status.headYaw();
         float neckX = Math.min((pitch * 0.65F) - 0.2F, 0.0F);
         float neckY = yaw * 0.65F;
         float headY = Mth.clamp(yaw - neckY, -HALF_PI * 0.75F, HALF_PI * 0.75F);
@@ -26,15 +26,15 @@ public final class CowMoves {
         pose.rotateYTo(HUMP, (neckY + headY) * 0.5F);
     }
 
-    public static void walkTail(CowRig rig, AnimationFrame frame, Playback play, Pose pose) {
-        float sway = Mth.cos(frame.limbSwing() * 0.6662F) * Math.min(1.0F, frame.limbSwingAmount());
+    public static void walkTail(CowRig body, AnimalStatus status, PlayProgress play, Pose pose) {
+        float sway = Mth.cos(status.limbSwing() * 0.6662F) * Math.min(1.0F, status.limbSwingAmount());
         pose.rotateZ(TAIL_BASE, HALF_PI * 0.3F * sway);
         pose.rotateZ(TAIL_MID, HALF_PI * 0.2F * sway);
         pose.rotateZ(TAIL, HALF_PI * 0.1F * sway);
         pose.rotateZ(TAIL_TIP, HALF_PI * 0.2F * sway);
     }
 
-    public static void graze(CowRig rig, AnimationFrame frame, Playback play, Pose pose) {
+    public static void graze(CowRig body, AnimalStatus status, PlayProgress play, Pose pose) {
         float down = play.ramp(2.0F, 0.8F);
         boolean chewing = play.seconds() > 2.8F;
         boolean bite = Mth.cos(play.seconds() * 10.0F) > 0.0F;
@@ -44,26 +44,26 @@ public final class CowMoves {
         float jawX = !chewing ? -HALF_PI * 0.1F : bite ? -HALF_PI * 0.2F : -HALF_PI * 0.05F;
 
         pose.rotateYTo(NECK, 0.0F).rotateYTo(HEAD, 0.0F).rotateYTo(HUMP, 0.0F);
-        pose.towards(NECK, Channel.X_ROT, neckX, down);
-        pose.towards(HEAD, Channel.X_ROT, headX, down);
-        pose.towards(JAW, Channel.X_ROT, jawX, down);
+        pose.blendTowards(NECK, Motion.ROTATE_X, neckX, down);
+        pose.blendTowards(HEAD, Motion.ROTATE_X, headX, down);
+        pose.blendTowards(JAW, Motion.ROTATE_X, jawX, down);
     }
 
-    public static void twitchEar(CowRig rig, AnimationFrame frame, Playback play, Pose pose) {
+    public static void twitchEar(CowRig body, AnimalStatus status, PlayProgress play, Pose pose) {
         float flick = Mth.cos(play.seconds() * 16.0F) > 0.0F ? -1.0F : 0.5F;
-        if (play.side() > 0) {
+        if (play.chosenSide() > 0) {
             pose.rotateX(EAR_LEFT, HALF_PI * 0.5F * flick);
             pose.rotateY(EAR_LEFT, HALF_PI * 0.25F * flick);
-            pose.holdRotation(EAR_RIGHT);
+            pose.takeOverRotation(EAR_RIGHT);
         } else {
             pose.rotateX(EAR_RIGHT, HALF_PI * 0.5F * flick);
             pose.rotateY(EAR_RIGHT, -HALF_PI * 0.25F * flick);
-            pose.holdRotation(EAR_LEFT);
+            pose.takeOverRotation(EAR_LEFT);
         }
     }
 
-    public static void restHead(CowRig rig, AnimationFrame frame, Playback play, Pose pose) {
-        int side = play.side();
+    public static void restHead(CowRig body, AnimalStatus status, PlayProgress play, Pose pose) {
+        int side = play.chosenSide();
         pose.rotateTo(NECK, 0.6F, side * 0.75F, side * 0.1F);
         pose.rotateTo(HEAD, 0.3F, side * 0.5F, side * 0.3F);
         pose.rotateYTo(HUMP, 0.0F);

@@ -1,13 +1,13 @@
 package mokiyoki.enhancedanimals.model.modeldata;
 
-import mokiyoki.enhancedanimals.model.animation.AnimatorState;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
 import mokiyoki.enhancedanimals.model.animation.chicken.ChickenRig;
 
 public class ChickenModelData extends AnimalModelData {
     public boolean isFemale = true;
     public float extraGrowth = 0.0F;
     public int brooding = 0;
-    private AnimatorState<ChickenRig> animatorState;
+    private AnimationInstance<ChickenRig> animationInstance;
 
     public ChickenPhenotype getPhenotype() {
         return (ChickenPhenotype) this.phenotype;
@@ -17,11 +17,11 @@ public class ChickenModelData extends AnimalModelData {
     }
 
     @Override
-    public AnimatorState<ChickenRig> animatorState() {
-        return this.animatorState;
+    public AnimationInstance<ChickenRig> animationInstance() {
+        return this.animationInstance;
     }
 
-    public void setAnimatorState(AnimatorState<ChickenRig> animatorState) {
-        this.animatorState = animatorState;
+    public void setAnimationInstance(AnimationInstance<ChickenRig> animationInstance) {
+        this.animationInstance = animationInstance;
     }
 }

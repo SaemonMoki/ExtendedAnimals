@@ -12,6 +12,10 @@ public enum CowJoint implements Joint {
     EAR_LEFT,
     EAR_RIGHT,
     HORNS,
+    SHOULDER_FRONT_LEFT,
+    SHOULDER_FRONT_RIGHT,
+    HIP_BACK_LEFT,
+    HIP_BACK_RIGHT,
     UPPER_LEG_FRONT_LEFT,
     UPPER_LEG_FRONT_RIGHT,
     UPPER_LEG_BACK_LEFT,
@@ -28,7 +32,8 @@ public enum CowJoint implements Joint {
     FOOT_TARGET_FRONT_LEFT(true),
     FOOT_TARGET_FRONT_RIGHT(true),
     FOOT_TARGET_BACK_LEFT(true),
-    FOOT_TARGET_BACK_RIGHT(true);
+    FOOT_TARGET_BACK_RIGHT(true),
+    KNEE_BEND(true);
 
     private final boolean virtual;
 

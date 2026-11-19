@@ -3,14 +3,14 @@ package mokiyoki.enhancedanimals.model.animation;
 import java.util.HashMap;
 import java.util.Map;
 
-final class JointMirrors {
+final class OppositeSide {
     private static final Map<Joint, Joint> MIRRORS = new HashMap<>();
 
-    private JointMirrors() {
+    private OppositeSide() {
     }
 
     static Joint of(Joint joint) {
-        return MIRRORS.computeIfAbsent(joint, JointMirrors::find);
+        return MIRRORS.computeIfAbsent(joint, OppositeSide::find);
     }
 
     private static Joint find(Joint joint) {

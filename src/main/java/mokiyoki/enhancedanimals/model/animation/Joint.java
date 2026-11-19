@@ -13,8 +13,8 @@ public interface Joint {
         return name().toLowerCase();
     }
 
-    default Joint mirrored() {
-        return JointMirrors.of(this);
+    default Joint oppositeSide() {
+        return OppositeSide.of(this);
     }
 
     static List<Joint> allOf(Class<? extends Joint> type) {

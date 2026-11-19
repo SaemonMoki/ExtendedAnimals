@@ -1,12 +1,14 @@
 package mokiyoki.enhancedanimals.model.animation.cow;
 
-import mokiyoki.enhancedanimals.model.animation.BodyMeasure;
+import mokiyoki.enhancedanimals.model.animation.AnimMath;
+import mokiyoki.enhancedanimals.model.animation.CommonMeasurement;
 import mokiyoki.enhancedanimals.entity.EnhancedCow;
-import mokiyoki.enhancedanimals.model.animation.AnimationFrame;
-import mokiyoki.enhancedanimals.model.animation.Channel;
+import mokiyoki.enhancedanimals.model.animation.AnimalStatus;
+import mokiyoki.enhancedanimals.model.animation.Motion;
 import mokiyoki.enhancedanimals.model.animation.Joint;
 import mokiyoki.enhancedanimals.model.animation.Pose;
-import mokiyoki.enhancedanimals.model.animation.Rig;
+import mokiyoki.enhancedanimals.model.animation.AnimalRig;
+import mokiyoki.enhancedanimals.model.animation.ik.StraightLeg;
 import mokiyoki.enhancedanimals.model.animation.ik.TwoBoneIK;
 import mokiyoki.enhancedanimals.model.modeldata.CowModelData;
 import mokiyoki.enhancedanimals.model.modeldata.CowPhenotype;
@@ -16,10 +18,14 @@ import java.util.List;
 
 import static mokiyoki.enhancedanimals.model.animation.cow.CowJoint.*;
 
-public final class CowRig extends Rig {
+public final class CowRig extends AnimalRig {
     private static final float HALF_PI = Mth.HALF_PI;
     private static final float GROUND_Y = 24.0F;
     private static final float LYING_ROOT_Y = 20.5F;
+    private static final float SHOULDER_HEIGHT = 8.0F;
+    private static final float HIP_HEIGHT = 5.0F;
+    private static final float SHOULDER_LIFT_SHARE = 0.6F;
+    private static final float HIP_LIFT_SHARE = 0.4F;
 
     private final TwoBoneIK.Result frontLeft = new TwoBoneIK.Result();
     private final TwoBoneIK.Result frontRight = new TwoBoneIK.Result();
@@ -30,6 +36,7 @@ public final class CowRig extends Rig {
     public float growth;
     public float hornGrowth;
     public boolean noAi;
+    private float lastKneeBend;
 
     public boolean sleeping;
     public boolean grazing;
@@ -46,10 +53,10 @@ public final class CowRig extends Rig {
         this.sleeping = data.sleeping;
         this.grazing = cow.isGrazing();
 
-        setMeasure(BodyMeasure.HEIGHT, standingRootY());
-        setMeasure(BodyMeasure.LEG_LENGTH, upperLegLength() + lowerLegLength());
-        setMeasure(BodyMeasure.SIT_DROP, LYING_ROOT_Y - standingRootY());
-        setMeasure(BodyMeasure.GROWTH, this.growth);
+        setMeasurement(CommonMeasurement.HEIGHT, standingRootY());
+        setMeasurement(CommonMeasurement.LEG_LENGTH, upperLegLength() + lowerLegLength());
+        setMeasurement(CommonMeasurement.SIT_DROP, LYING_ROOT_Y - standingRootY());
+        setMeasurement(CommonMeasurement.GROWTH, this.growth);
     }
 
     public float standingRootY() {
@@ -62,6 +69,26 @@ public final class CowRig extends Rig {
 
     public float lowerLegLength() {
         return this.phenotype.dwarf ? 4.0F : 5.0F;
+    }
+
+    public static void bendKnees(Pose pose, float amount) {
+        pose.moveXTo(KNEE_BEND, amount);
+    }
+
+    public static float kneeBend(Pose pose) {
+        return AnimMath.clamp01(pose.x(KNEE_BEND));
+    }
+
+    public float legPivotHeight(Joint pivot) {
+        return isShoulder(pivot) ? SHOULDER_HEIGHT : HIP_HEIGHT;
+    }
+
+    public float pivotLiftShare(Joint pivot) {
+        return isShoulder(pivot) ? SHOULDER_LIFT_SHARE : HIP_LIFT_SHARE;
+    }
+
+    private static boolean isShoulder(Joint pivot) {
+        return pivot == SHOULDER_FRONT_LEFT || pivot == SHOULDER_FRONT_RIGHT;
     }
 
     public float earDroop() {
@@ -83,6 +110,15 @@ public final class CowRig extends Rig {
         rest.rotateZTo(EAR_RIGHT, -earDroop());
         rest.moveYTo(HORNS, c.hornType.getPlacement()).moveZTo(HORNS, 0.01F);
 
+        rest.moveTo(SHOULDER_FRONT_LEFT, 3.0F, -SHOULDER_HEIGHT, -10.0F);
+        rest.moveTo(SHOULDER_FRONT_RIGHT, -3.0F, -SHOULDER_HEIGHT, -10.0F);
+        rest.moveTo(HIP_BACK_LEFT, 3.0F, -HIP_HEIGHT, 9.0F);
+        rest.moveTo(HIP_BACK_RIGHT, -3.0F, -HIP_HEIGHT, 9.0F);
+        rest.moveTo(UPPER_LEG_FRONT_LEFT, 0.0F, SHOULDER_HEIGHT, 0.0F);
+        rest.moveTo(UPPER_LEG_FRONT_RIGHT, 0.0F, SHOULDER_HEIGHT, 0.0F);
+        rest.moveTo(UPPER_LEG_BACK_LEFT, 0.0F, HIP_HEIGHT, 0.0F);
+        rest.moveTo(UPPER_LEG_BACK_RIGHT, 0.0F, HIP_HEIGHT, 0.0F);
+
         for (Joint lower : List.of(LOWER_LEG_FRONT_LEFT, LOWER_LEG_FRONT_RIGHT, LOWER_LEG_BACK_LEFT, LOWER_LEG_BACK_RIGHT)) {
             rest.moveYTo(lower, upperLegLength());
         }
@@ -93,40 +129,64 @@ public final class CowRig extends Rig {
     }
 
     @Override
-    public void constrain(Pose pose, Pose rest, AnimationFrame frame) {
-        solveLeg(pose, rest, UPPER_LEG_FRONT_LEFT, LOWER_LEG_FRONT_LEFT, FOOT_TARGET_FRONT_LEFT, TwoBoneIK.Bend.KNEE_FORWARD, this.frontLeft);
-        solveLeg(pose, rest, UPPER_LEG_FRONT_RIGHT, LOWER_LEG_FRONT_RIGHT, FOOT_TARGET_FRONT_RIGHT, TwoBoneIK.Bend.KNEE_FORWARD, this.frontRight);
-        solveLeg(pose, rest, UPPER_LEG_BACK_LEFT, LOWER_LEG_BACK_LEFT, FOOT_TARGET_BACK_LEFT, TwoBoneIK.Bend.KNEE_BACKWARD, this.backLeft);
-        solveLeg(pose, rest, UPPER_LEG_BACK_RIGHT, LOWER_LEG_BACK_RIGHT, FOOT_TARGET_BACK_RIGHT, TwoBoneIK.Bend.KNEE_BACKWARD, this.backRight);
+    public void fitLegsToGround(Pose pose, Pose rest, AnimalStatus status) {
+        solveLeg(pose, rest, SHOULDER_FRONT_LEFT, UPPER_LEG_FRONT_LEFT, LOWER_LEG_FRONT_LEFT, FOOT_TARGET_FRONT_LEFT, TwoBoneIK.Bend.KNEE_FORWARD, this.frontLeft);
+        solveLeg(pose, rest, SHOULDER_FRONT_RIGHT, UPPER_LEG_FRONT_RIGHT, LOWER_LEG_FRONT_RIGHT, FOOT_TARGET_FRONT_RIGHT, TwoBoneIK.Bend.KNEE_FORWARD, this.frontRight);
+        solveLeg(pose, rest, HIP_BACK_LEFT, UPPER_LEG_BACK_LEFT, LOWER_LEG_BACK_LEFT, FOOT_TARGET_BACK_LEFT, TwoBoneIK.Bend.KNEE_BACKWARD, this.backLeft);
+        solveLeg(pose, rest, HIP_BACK_RIGHT, UPPER_LEG_BACK_RIGHT, LOWER_LEG_BACK_RIGHT, FOOT_TARGET_BACK_RIGHT, TwoBoneIK.Bend.KNEE_BACKWARD, this.backRight);
     }
 
-    private void solveLeg(Pose pose, Pose rest, Joint upper, Joint lower, Joint target, TwoBoneIK.Bend bend, TwoBoneIK.Result result) {
+    private void solveLeg(Pose pose, Pose rest, Joint pivot, Joint upper, Joint lower, Joint target, TwoBoneIK.Bend bend, TwoBoneIK.Result result) {
         float upperLength = upperLegLength();
         float lowerLength = lowerLegLength();
-        float rootDrop = pose.y(ROOT) - rest.y(ROOT);
+        float pivotHeight = legPivotHeight(pivot);
 
-        float hipY = pose.y(upper);
-        float hipZ = pose.z(upper);
-        float targetY = rest.y(upper) + upperLength + lowerLength - rootDrop + pose.y(target);
-        float targetZ = rest.z(upper) + pose.z(target);
+        float pitch = pose.xRot(ROOT);
+        float cos = Mth.cos(pitch);
+        float sin = Mth.sin(pitch);
 
-        TwoBoneIK.solve(hipY, hipZ, targetY, targetZ, upperLength, lowerLength, bend, result);
+        float hoofLift = Math.max(0.0F, -pose.y(target));
+        float pivotY = pose.y(pivot) - hoofLift * pivotLiftShare(pivot);
+        pose.set(pivot, Motion.MOVE_Y, pivotY);
+        float pivotZ = pose.z(pivot);
+        float groundY = GROUND_Y - pose.y(ROOT) + pose.y(target);
+        float groundZ = pivotY * sin + pivotZ * cos + pose.z(target);
+        float targetY = groundY * cos + groundZ * sin;
+        float targetZ = groundZ * cos - groundY * sin;
 
-        float upperOffset = pose.xRot(upper) - rest.xRot(upper);
-        float lowerOffset = pose.xRot(lower) - rest.xRot(lower);
-        pose.set(upper, Channel.X_ROT, result.upperAngle + upperOffset);
-        pose.set(lower, Channel.X_ROT, (result.lowerAngle - result.upperAngle) + lowerOffset);
+        float kneeBend = kneeBend(pose);
+        this.lastKneeBend = kneeBend;
+        float pivotAngle = StraightLeg.angleTowards(pivotY, pivotZ, targetY, targetZ, pivotHeight + upperLength + lowerLength);
+        float upperAngle = 0.0F;
+        float kneeAngle = 0.0F;
+        result.fold = 0.0F;
+        if (kneeBend > 0.0F) {
+            float legTopY = pivotY + pivotHeight * Mth.cos(pivotAngle);
+            float legTopZ = pivotZ + pivotHeight * Mth.sin(pivotAngle);
+            TwoBoneIK.solve(legTopY, legTopZ, targetY, targetZ, upperLength, lowerLength, bend, result);
+            upperAngle = (result.upperAngle - pivotAngle) * kneeBend;
+            kneeAngle = (result.lowerAngle - result.upperAngle) * kneeBend;
+            result.fold *= kneeBend;
+        }
 
-        float sideX = rest.x(upper) + (rest.x(upper) > 0.0F ? 1.5F : -1.5F);
+        addToRestedRotation(pose, rest, pivot, pivotAngle);
+        addToRestedRotation(pose, rest, upper, upperAngle);
+        addToRestedRotation(pose, rest, lower, kneeAngle);
+
+        float sideX = pose.x(pivot) + (pose.x(pivot) > 0.0F ? 1.5F : -1.5F);
         markDebugPoint(ROOT, sideX, targetY, targetZ);
-        markDebugPoint(ROOT, sideX, hipY, hipZ);
+        markDebugPoint(ROOT, sideX, pivotY, pivotZ);
+    }
+
+    private static void addToRestedRotation(Pose pose, Pose rest, Joint joint, float angle) {
+        pose.set(joint, Motion.ROTATE_X, angle + pose.xRot(joint) - rest.xRot(joint));
     }
 
     @Override
-    public List<String> describe() {
+    public List<String> debugInfoLines() {
         CowPhenotype c = this.phenotype;
         return List.of(
-                String.format("legs %s  upper %.0f lower %.0f  fold FL%.2f FR%.2f BL%.2f BR%.2f", c.dwarf ? "dwarf" : "normal", upperLegLength(), lowerLegLength(),
+                String.format("legs %s  upper %.0f lower %.0f  knee bend %.2f  fold FL%.2f FR%.2f BL%.2f BR%.2f", c.dwarf ? "dwarf" : "normal", upperLegLength(), lowerLegLength(), this.lastKneeBend,
                         this.frontLeft.fold, this.frontRight.fold, this.backLeft.fold, this.backRight.fold),
                 String.format("horns %s L%d R%d growth %.2f  hump %d  ears %.1f (%s)", c.hornType, c.leftHornLength, c.rightHornLength, this.hornGrowth, c.hump,
                         c.earSize, c.averageEars ? "average" : "floppy"),

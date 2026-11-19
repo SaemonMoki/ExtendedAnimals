@@ -8,20 +8,20 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public final class Animator<R extends Rig> {
+public final class Animator<R extends AnimalRig> {
     private static final float MAX_STEP_SECONDS = 0.25F;
 
     private final String name;
     private final StateMachine<R> states;
-    private final List<Layer<R>> layers;
+    private final List<AnimationRule<R>> rules;
 
-    private Animator(String name, StateMachine<R> states, List<Layer<R>> layers) {
+    private Animator(String name, StateMachine<R> states, List<AnimationRule<R>> rules) {
         this.name = name;
         this.states = states;
-        this.layers = layers;
+        this.rules = rules;
     }
 
-    public static <R extends Rig> Builder<R> builder(String name) {
+    public static <R extends AnimalRig> Builder<R> builder(String name) {
         return new Builder<>(name);
     }
 
@@ -33,14 +33,14 @@ public final class Animator<R extends Rig> {
         return this.states;
     }
 
-    public List<Layer<R>> layers() {
-        return this.layers;
+    public List<AnimationRule<R>> rules() {
+        return this.rules;
     }
 
-    public Pose animate(AnimatorState<R> state, Skeleton skeleton, LivingEntity entity, float ageInTicks, float limbSwing, float limbSwingAmount, float netHeadYaw, float headPitch, boolean layersEnabled) {
+    public Pose animate(AnimationInstance<R> state, ModelPartLinks partLinks, LivingEntity entity, float ageInTicks, float limbSwing, float limbSwingAmount, float netHeadYaw, float headPitch, boolean layersEnabled) {
         if (state.animator != this) {
-            if (skeleton.jointType() != state.rig.joints()) {
-                throw new IllegalArgumentException("Animator '" + this.name + "' got a " + skeleton.jointType().getSimpleName() + " skeleton but its rig uses " + state.rig.joints().getSimpleName());
+            if (partLinks.jointType() != state.body.joints()) {
+                throw new IllegalArgumentException("Animator '" + this.name + "' got a " + partLinks.jointType().getSimpleName() + " part links but its body uses " + state.body.joints().getSimpleName());
             }
             state.resetFor(this);
         }
@@ -50,66 +50,72 @@ public final class Animator<R extends Rig> {
         deltaSeconds *= AnimationDebug.timeScale();
         state.clock += deltaSeconds;
 
-        R rig = state.rig;
-        AnimationFrame frame = state.frame;
-        frame.update(entity, state.clock, deltaSeconds, limbSwing, limbSwingAmount, netHeadYaw, headPitch);
-        frame.setSkeleton(skeleton);
+        if (AnimationDebug.wantsFakeWalk() && limbSwingAmount < 0.01F) {
+            state.fakeLimbSwing += deltaSeconds * 20.0F * AnimationDebug.FAKE_WALK_SWING_AMOUNT;
+            limbSwing = state.fakeLimbSwing;
+            limbSwingAmount = AnimationDebug.FAKE_WALK_SWING_AMOUNT;
+        }
+
+        R body = state.body;
+        AnimalStatus status = state.status;
+        status.update(entity, state.clock, deltaSeconds, limbSwing, limbSwingAmount, netHeadYaw, headPitch);
+        status.setSkeleton(partLinks);
 
         if (state.machine != null) {
             Enum<?> forced = AnimationDebug.forcedState(this.states.states());
             if (forced != null) {
                 state.machine.force(forced);
             }
-            state.machine.update(rig, frame, deltaSeconds);
-            frame.setState(state.machine.current(), state.machine.secondsInState());
+            state.machine.update(body, status, deltaSeconds);
+            status.setState(state.machine.current(), state.machine.secondsInState());
         }
 
-        rig.clearDebugPoints();
+        body.clearDebugPoints();
         state.rest.clear();
-        skeleton.writeModelDefaults(state.rest);
-        rig.buildRestPose(state.rest);
+        partLinks.writeModelDefaults(state.rest);
+        body.buildRestPose(state.rest);
         state.result.copyFrom(state.rest);
 
         if (layersEnabled) {
-            for (int i = 0; i < this.layers.size(); i++) {
-                Layer<R> layer = this.layers.get(i);
-                Playback play = state.playbacks.get(i);
-                updatePlayback(layer, play, rig, frame, deltaSeconds);
+            for (int i = 0; i < this.rules.size(); i++) {
+                AnimationRule<R> rule = this.rules.get(i);
+                PlayProgress play = state.progress.get(i);
+                updatePlayback(rule, play, body, status, deltaSeconds);
                 float weight = play.weight();
                 if (weight <= 0.0F) {
                     state.smoothed.set(i, null);
                     continue;
                 }
                 state.scratch.clear();
-                layer.animation().animate(rig, frame, play, state.scratch);
+                rule.move().animate(body, status, play, state.scratch);
                 Pose source = state.scratch;
-                if (layer.smoothing() > 0.0F) {
+                if (rule.smoothing() > 0.0F) {
                     Pose smooth = state.smoothed.get(i);
                     if (smooth == null) {
-                        smooth = Pose.offsetsFrom(state.rest);
+                        smooth = Pose.changesFrom(state.rest);
                         smooth.copyFrom(state.scratch);
                         state.smoothed.set(i, smooth);
                     } else {
-                        smooth.smoothTowards(state.scratch, AnimMath.smoothingFactor(layer.smoothing(), deltaSeconds));
+                        smooth.smoothTowards(state.scratch, AnimMath.smoothingFactor(rule.smoothing(), deltaSeconds));
                     }
                     source = smooth;
                 }
-                state.result.blendOver(source, state.rest, weight, layer.blend());
+                state.result.blendOver(source, state.rest, weight, rule.mixMode());
             }
         }
 
-        rig.constrain(state.result, state.rest, frame);
-        skeleton.apply(state.result);
+        body.fitLegsToGround(state.result, state.rest, status);
+        partLinks.apply(state.result);
         return state.result;
     }
 
-    private void updatePlayback(Layer<R> layer, Playback play, R rig, AnimationFrame frame, float deltaSeconds) {
-        boolean forced = AnimationDebug.isForced(layer.name());
-        boolean gates = forced || layer.gatesOpen(rig, frame);
+    private void updatePlayback(AnimationRule<R> rule, PlayProgress play, R body, AnimalStatus status, float deltaSeconds) {
+        boolean forced = AnimationDebug.isForced(rule.name());
+        boolean gates = forced || rule.gatesOpen(body, status);
 
-        switch (layer.mode()) {
-            case WHILE_TRUE -> {
-                boolean active = gates && (forced || layer.triggered(rig, frame));
+        switch (rule.mode()) {
+            case PLAY_WHILE -> {
+                boolean active = gates && (forced || rule.triggered(body, status));
                 if (active && !play.isPlaying()) {
                     if (play.rawWeight() <= 0.0F) {
                         play.start(Float.POSITIVE_INFINITY);
@@ -120,22 +126,22 @@ public final class Animator<R extends Rig> {
                     play.stop();
                 }
             }
-            case PLAY_WHEN -> {
+            case START_WHEN -> {
                 if (!play.isPlaying()) {
-                    if (gates && (forced || layer.triggered(rig, frame))) {
-                        startWithLength(layer, play);
+                    if (gates && (forced || rule.triggered(body, status))) {
+                        startWithLength(rule, play);
                     }
-                } else if (!gates || play.isFinished() || (Float.isInfinite(play.length()) && !layer.triggered(rig, frame))) {
+                } else if (!gates || play.isFinished() || (Float.isInfinite(play.length()) && !rule.triggered(body, status))) {
                     play.stop();
                 }
             }
-            case EVERY -> {
+            case START_EVERY -> {
                 if (!play.isPlaying()) {
                     if (play.nextScheduledStart() < 0.0F) {
-                        play.scheduleNextStart(frame.seconds() + AnimMath.lerp(layer.everyMin(), layer.everyMax(), play.random().nextFloat()));
+                        play.scheduleNextStart(status.seconds() + AnimMath.lerp(rule.everyMin(), rule.everyMax(), play.random().nextFloat()));
                     }
-                    if (gates && (forced || frame.seconds() >= play.nextScheduledStart())) {
-                        startWithLength(layer, play);
+                    if (gates && (forced || status.seconds() >= play.nextScheduledStart())) {
+                        startWithLength(rule, play);
                         play.scheduleNextStart(-1.0F);
                     }
                 } else if (!gates || play.isFinished()) {
@@ -147,9 +153,9 @@ public final class Animator<R extends Rig> {
         float target = play.isPlaying() ? 1.0F : 0.0F;
         float raw = play.rawWeight();
         if (raw < target) {
-            raw = layer.fadeInSeconds() <= 0.0F ? 1.0F : Math.min(1.0F, raw + deltaSeconds / layer.fadeInSeconds());
+            raw = rule.fadeInSeconds() <= 0.0F ? 1.0F : Math.min(1.0F, raw + deltaSeconds / rule.fadeInSeconds());
         } else if (raw > target) {
-            raw = layer.fadeOutSeconds() <= 0.0F ? 0.0F : Math.max(0.0F, raw - deltaSeconds / layer.fadeOutSeconds());
+            raw = rule.fadeOutSeconds() <= 0.0F ? 0.0F : Math.max(0.0F, raw - deltaSeconds / rule.fadeOutSeconds());
         }
         play.setWeight(raw);
 
@@ -158,15 +164,15 @@ public final class Animator<R extends Rig> {
         }
     }
 
-    private void startWithLength(Layer<R> layer, Playback play) {
+    private void startWithLength(AnimationRule<R> rule, PlayProgress play) {
         play.start(Float.POSITIVE_INFINITY);
-        play.setLength(layer.rollLength(play.roll()));
+        play.setLength(rule.rollLength(play.randomValue()));
     }
 
-    public static final class Builder<R extends Rig> {
+    public static final class Builder<R extends AnimalRig> {
         private final String name;
         private StateMachine<R> states;
-        private final List<Layer<R>> layers = new ArrayList<>();
+        private final List<AnimationRule<R>> rules = new ArrayList<>();
 
         private Builder(String name) {
             this.name = name;
@@ -177,18 +183,18 @@ public final class Animator<R extends Rig> {
             return this;
         }
 
-        public Builder<R> layer(Layer<R> layer) {
-            for (Layer<R> existing : this.layers) {
-                if (existing.name().equals(layer.name())) {
-                    throw new IllegalArgumentException("Two layers are both named '" + layer.name() + "' in animator " + this.name);
+        public Builder<R> rule(AnimationRule<R> rule) {
+            for (AnimationRule<R> existing : this.rules) {
+                if (existing.name().equals(rule.name())) {
+                    throw new IllegalArgumentException("Two rules are both named '" + rule.name() + "' in animator " + this.name);
                 }
             }
-            this.layers.add(layer);
+            this.rules.add(rule);
             return this;
         }
 
         public Animator<R> build() {
-            return new Animator<>(this.name, this.states, Collections.unmodifiableList(new ArrayList<>(this.layers)));
+            return new Animator<>(this.name, this.states, Collections.unmodifiableList(new ArrayList<>(this.rules)));
         }
     }
 }

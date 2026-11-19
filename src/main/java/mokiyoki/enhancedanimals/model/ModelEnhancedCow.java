@@ -8,11 +8,11 @@ import mokiyoki.enhancedanimals.entity.EnhancedCow;
 import mokiyoki.enhancedanimals.entity.EnhancedMoobloom;
 import mokiyoki.enhancedanimals.entity.EnhancedMooshroom;
 import mokiyoki.enhancedanimals.entity.EntityState;
-import mokiyoki.enhancedanimals.model.animation.AnimatorState;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
 import mokiyoki.enhancedanimals.model.animation.ModAnimators;
-import mokiyoki.enhancedanimals.model.animation.Skeleton;
+import mokiyoki.enhancedanimals.model.animation.ModelPartLinks;
 import mokiyoki.enhancedanimals.model.animation.cow.CowRig;
-import mokiyoki.enhancedanimals.model.animation.cow.CowStance;
+import mokiyoki.enhancedanimals.model.animation.cow.CowState;
 import mokiyoki.enhancedanimals.model.animation.debug.SkeletonRecorder;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.CowModelData;
@@ -49,6 +49,10 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
     protected WrappedModelPart theNeck;
     protected WrappedModelPart theHump;
     protected WrappedModelPart theBody;
+    protected WrappedModelPart theShoulderFrontLeft;
+    protected WrappedModelPart theShoulderFrontRight;
+    protected WrappedModelPart theHipBackLeft;
+    protected WrappedModelPart theHipBackRight;
     protected WrappedModelPart theLegFrontLeft;
     protected WrappedModelPart theLegFrontRight;
     protected WrappedModelPart theLegBackLeft;
@@ -130,7 +134,7 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
     private WrappedModelPart bridleNose[] = new WrappedModelPart[2];
 
     private CowModelData cowModelData;
-    private final Skeleton skeleton;
+    private final ModelPartLinks partLinks;
     private int renderingEntityId = -1;
 
     public static LayerDefinition createBodyLayer() {
@@ -146,10 +150,14 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
         PartDefinition bHornNub = bHead.addOrReplaceChild("bHornNub", CubeListBuilder.create(), PartPose.offset(0.0F, -1.0F, -0.5F));
         PartDefinition bHornLeft = bHornNub.addOrReplaceChild("bHornL", CubeListBuilder.create(), PartPose.offsetAndRotation(1.0F, 0.5F, -2.5F, Mth.HALF_PI, -Mth.HALF_PI, 0.0F));
         PartDefinition bHornRight = bHornNub.addOrReplaceChild("bHornR", CubeListBuilder.create(), PartPose.offsetAndRotation(-1.0F, 0.5F, -2.5F, Mth.HALF_PI, Mth.HALF_PI, 0.0F));
-        PartDefinition bLegFrontLeft = bCow.addOrReplaceChild("bLegFL", CubeListBuilder.create(), PartPose.offset(3.0F, 0.0F, -10.0F));
-        PartDefinition bLegFrontRight = bCow.addOrReplaceChild("bLegFR", CubeListBuilder.create(), PartPose.offset(-3.0F, 0.0F, -10.0F));
-        PartDefinition bLegBackLeft = bCow.addOrReplaceChild("bLegBL", CubeListBuilder.create(), PartPose.offset(3.0F, 0.0F, 6.0F));
-        PartDefinition bLegBackRight = bCow.addOrReplaceChild("bLegBR", CubeListBuilder.create(), PartPose.offset(-3.0F, 0.0F, 6.0F));
+        bCow.addOrReplaceChild("bShoulderFL", CubeListBuilder.create(), PartPose.offset(3.0F, -8.0F, -10.0F));
+        bCow.addOrReplaceChild("bShoulderFR", CubeListBuilder.create(), PartPose.offset(-3.0F, -8.0F, -10.0F));
+        bCow.addOrReplaceChild("bHipBL", CubeListBuilder.create(), PartPose.offset(3.0F, -5.0F, 9.0F));
+        bCow.addOrReplaceChild("bHipBR", CubeListBuilder.create(), PartPose.offset(-3.0F, -5.0F, 9.0F));
+        PartDefinition bLegFrontLeft = bCow.addOrReplaceChild("bLegFL", CubeListBuilder.create(), PartPose.offset(0.0F, 8.0F, 0.0F));
+        PartDefinition bLegFrontRight = bCow.addOrReplaceChild("bLegFR", CubeListBuilder.create(), PartPose.offset(0.0F, 8.0F, 0.0F));
+        PartDefinition bLegBackLeft = bCow.addOrReplaceChild("bLegBL", CubeListBuilder.create(), PartPose.offset(0.0F, 5.0F, 0.0F));
+        PartDefinition bLegBackRight = bCow.addOrReplaceChild("bLegBR", CubeListBuilder.create(), PartPose.offset(0.0F, 5.0F, 0.0F));
             bCow.addOrReplaceChild("bLegBFL", CubeListBuilder.create(), PartPose.offset(0.0F, 5.0F, 0.0F));
             bCow.addOrReplaceChild("bLegBFR", CubeListBuilder.create(), PartPose.offset(0.0F, 5.0F, 0.0F));
             bCow.addOrReplaceChild("bLegBBL", CubeListBuilder.create(), PartPose.offset(0.0F, 5.0F, 0.0F));
@@ -643,6 +651,10 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
         this.theHornNub = new WrappedModelPart(bHornNub, "bHornNub");
         this.theHornLeft = new WrappedModelPart(bHornLeft, "bHornL");
         this.theHornRight = new WrappedModelPart(bHornRight, "bHornR");
+        this.theShoulderFrontLeft = new WrappedModelPart("bShoulderFL", bCow);
+        this.theShoulderFrontRight = new WrappedModelPart("bShoulderFR", bCow);
+        this.theHipBackLeft = new WrappedModelPart("bHipBL", bCow);
+        this.theHipBackRight = new WrappedModelPart("bHipBR", bCow);
         this.theLegFrontLeft = new WrappedModelPart(bLegFL, "bLegFL");
         this.theLegFrontRight = new WrappedModelPart(bLegFR, "bLegFR");
         this.theLegBackLeft = new WrappedModelPart(bLegBL, "bLegBL");
@@ -733,10 +745,14 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
         this.theHead.addChild(this.theHornNub);
         this.theHornNub.addChild(this.theHornLeft);
         this.theHornNub.addChild(this.theHornRight);
-        this.theCow.addChild(this.theLegFrontLeft);
-        this.theCow.addChild(this.theLegFrontRight);
-        this.theCow.addChild(this.theLegBackLeft);
-        this.theCow.addChild(this.theLegBackRight);
+        this.theCow.addChild(this.theShoulderFrontLeft);
+        this.theCow.addChild(this.theShoulderFrontRight);
+        this.theCow.addChild(this.theHipBackLeft);
+        this.theCow.addChild(this.theHipBackRight);
+        this.theShoulderFrontLeft.addChild(this.theLegFrontLeft);
+        this.theShoulderFrontRight.addChild(this.theLegFrontRight);
+        this.theHipBackLeft.addChild(this.theLegBackLeft);
+        this.theHipBackRight.addChild(this.theLegBackRight);
         this.theLegFrontLeft.addChild(this.theLegBottomFrontLeft);
         this.theLegFrontRight.addChild(this.theLegBottomFrontRight);
         this.theLegBackLeft.addChild(this.theLegBottomBackLeft);
@@ -890,7 +906,7 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
         this.stirrupNarrowLeft.addChild(this.stirrup);
         this.stirrupNarrowRight.addChild(this.stirrup);
 
-        this.skeleton = new Skeleton(CowJoint.class)
+        this.partLinks = new ModelPartLinks(CowJoint.class)
                 .bind(CowJoint.ROOT, this.theCow)
                 .bind(CowJoint.BODY, this.theBody)
                 .bind(CowJoint.HUMP, this.theHump)
@@ -900,6 +916,10 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
                 .bind(CowJoint.EAR_LEFT, this.theEarLeft)
                 .bind(CowJoint.EAR_RIGHT, this.theEarRight)
                 .bind(CowJoint.HORNS, this.theHornNub)
+                .bind(CowJoint.SHOULDER_FRONT_LEFT, this.theShoulderFrontLeft)
+                .bind(CowJoint.SHOULDER_FRONT_RIGHT, this.theShoulderFrontRight)
+                .bind(CowJoint.HIP_BACK_LEFT, this.theHipBackLeft)
+                .bind(CowJoint.HIP_BACK_RIGHT, this.theHipBackRight)
                 .bind(CowJoint.UPPER_LEG_FRONT_LEFT, this.theLegFrontLeft)
                 .bind(CowJoint.UPPER_LEG_FRONT_RIGHT, this.theLegFrontRight)
                 .bind(CowJoint.UPPER_LEG_BACK_LEFT, this.theLegBackLeft)
@@ -1138,9 +1158,9 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
             poseStack.scale(width, finalCowSize, length);
             poseStack.translate(0.0F, (-1.35F + (1.35F / finalCowSize)) - d, 0.0F);
 
-            AnimatorState<CowRig> animation = this.cowModelData.animatorState();
-            if (animation != null) {
-                SkeletonRecorder.begin(this.renderingEntityId, this.skeleton, animation.rig());
+            AnimationInstance<CowRig> instance = this.cowModelData.animationInstance();
+            if (instance != null) {
+                SkeletonRecorder.begin(this.renderingEntityId, this.partLinks, instance.body());
             }
             gaRender(this.theCow, mapOfScale, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
             SkeletonRecorder.end();
@@ -1156,18 +1176,18 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
             return;
         }
 
-        AnimatorState<CowRig> animation = this.cowModelData.animatorState();
-        if (animation == null) {
-            animation = new AnimatorState<>(new CowRig(), entityIn.getUUID().getLeastSignificantBits());
-            this.cowModelData.setAnimatorState(animation);
+        AnimationInstance<CowRig> instance = this.cowModelData.animationInstance();
+        if (instance == null) {
+            instance = new AnimationInstance<>(new CowRig(), entityIn.getUUID().getLeastSignificantBits());
+            this.cowModelData.setAnimationInstance(instance);
         }
 
-        CowRig rig = animation.rig();
-        rig.update(entityIn, this.cowModelData);
-        ModAnimators.COW.get().animate(animation, this.skeleton, entityIn, ageInTicks, limbSwing, limbSwingAmount, netHeadYaw, headPitch, !rig.noAi);
+        CowRig body = instance.body();
+        body.update(entityIn, this.cowModelData);
+        ModAnimators.COW.get().animate(instance, this.partLinks, entityIn, ageInTicks, limbSwing, limbSwingAmount, netHeadYaw, headPitch, !body.noAi);
 
-        boolean settlingToSleep = rig.sleeping && !animation.frame().isMoving();
-        this.cowModelData.sleepDelay = settlingToSleep ? (animation.state() == CowStance.STANDING ? 1 : 0) : -1;
+        boolean settlingToSleep = body.sleeping && !instance.status().isMoving();
+        this.cowModelData.sleepDelay = settlingToSleep ? (instance.state() == CowState.STANDING ? 1 : 0) : -1;
         this.renderingEntityId = entityIn.getId();
 
         if (this.cowModelData.saddle != SaddleType.NONE) {

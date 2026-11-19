@@ -2,7 +2,7 @@ package mokiyoki.enhancedanimals.model.animation;
 
 import java.util.Random;
 
-public final class Playback {
+public final class PlayProgress {
     private final Random random;
     private boolean playing;
     private float seconds;
@@ -14,7 +14,7 @@ public final class Playback {
     private boolean alternateOn;
     private float alternateSwitchAt = -1.0F;
 
-    Playback(Random random) {
+    PlayProgress(Random random) {
         this.random = random;
     }
 
@@ -88,15 +88,15 @@ public final class Playback {
         return AnimMath.smoothstep(this.weight);
     }
 
-    public int side() {
+    public int chosenSide() {
         return this.side;
     }
 
-    public float roll() {
+    public float randomValue() {
         return this.roll;
     }
 
-    public int pick(int options) {
+    public int randomChoice(int options) {
         return Math.min((int) (this.roll * options), options - 1);
     }
 
@@ -111,7 +111,7 @@ public final class Playback {
         return AnimMath.smoothstep((this.seconds - startSeconds) / durationSeconds);
     }
 
-    public float envelope(float fadeInSeconds, float fadeOutSeconds) {
+    public float fadeInOut(float fadeInSeconds, float fadeOutSeconds) {
         float in = fadeInSeconds <= 0.0F ? 1.0F : AnimMath.smoothstep(this.seconds / fadeInSeconds);
         if (Float.isInfinite(this.length) || fadeOutSeconds <= 0.0F) {
             return in;
@@ -120,7 +120,7 @@ public final class Playback {
         return Math.min(in, out);
     }
 
-    public boolean alternate(float onMinSeconds, float onMaxSeconds, float offMinSeconds, float offMaxSeconds) {
+    public boolean switchOnAndOffRandomly(float onMinSeconds, float onMaxSeconds, float offMinSeconds, float offMaxSeconds) {
         if (this.alternateSwitchAt < 0.0F) {
             this.alternateOn = true;
             this.alternateSwitchAt = this.seconds + AnimMath.lerp(onMinSeconds, onMaxSeconds, this.random.nextFloat());

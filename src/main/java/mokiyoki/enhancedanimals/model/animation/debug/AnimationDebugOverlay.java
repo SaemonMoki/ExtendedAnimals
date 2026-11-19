@@ -2,9 +2,9 @@ package mokiyoki.enhancedanimals.model.animation.debug;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import mokiyoki.enhancedanimals.entity.EnhancedAnimalAbstract;
-import mokiyoki.enhancedanimals.model.animation.AnimatorState;
-import mokiyoki.enhancedanimals.model.animation.Measure;
-import mokiyoki.enhancedanimals.model.animation.Rig;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
+import mokiyoki.enhancedanimals.model.animation.Measurement;
+import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -47,12 +47,12 @@ public final class AnimationDebugOverlay {
 
         List<Line> lines = new ArrayList<>();
         lines.add(new Line("Animation debug", YELLOW));
-        lines.add(new Line(String.format("speed x%.2f%s   forced layer: %s   forced state: %s",
+        lines.add(new Line(String.format("speed x%.2f%s   forced rule: %s   forced state: %s",
                 AnimationDebug.speed(), AnimationDebug.isPaused() ? " (paused)" : "",
-                orNone(AnimationDebug.forcedLayer()), orNone(AnimationDebug.forcedStateName())), GREY));
+                orNone(AnimationDebug.forcedRule()), orNone(AnimationDebug.forcedStateName())), GREY));
 
         Entity entity = targetId == -1 ? null : minecraft.level.getEntity(targetId);
-        AnimatorState<?> state = entity instanceof EnhancedAnimalAbstract animal ? stateOf(animal) : null;
+        AnimationInstance<?> state = entity instanceof EnhancedAnimalAbstract animal ? stateOf(animal) : null;
         if (state == null || state.animator() == null) {
             lines.add(new Line("Look at an animated animal to inspect it", WHITE));
         } else {
@@ -60,21 +60,21 @@ public final class AnimationDebugOverlay {
             if (state.state() != null) {
                 lines.add(new Line(String.format("state %s  (%.1fs)", state.state().name(), state.secondsInState()), WHITE));
             }
-            lines.add(new Line("layers  (weight, time, mode)", GREY));
-            for (AnimatorState.LayerStatus layer : state.layerStatuses()) {
-                String time = layer.playing() || layer.weight() > 0.0F
-                        ? (Float.isInfinite(layer.length()) ? String.format("%.1fs", layer.seconds()) : String.format("%.1f/%.1fs", layer.seconds(), layer.length()))
+            lines.add(new Line("rules  (weight, time, mode)", GREY));
+            for (AnimationInstance.RuleStatus rule : state.ruleStatuses()) {
+                String time = rule.playing() || rule.weight() > 0.0F
+                        ? (Float.isInfinite(rule.length()) ? String.format("%.1fs", rule.seconds()) : String.format("%.1f/%.1fs", rule.seconds(), rule.length()))
                         : "";
-                lines.add(new Line(String.format(" %s %-11s %4.2f  %-9s %s", layer.weight() > 0.0F ? ">" : " ", layer.name(), layer.weight(), time, layer.mode()),
-                        layer.weight() > 0.0F ? GREEN : GREY));
+                lines.add(new Line(String.format(" %s %-11s %4.2f  %-9s %s", rule.weight() > 0.0F ? ">" : " ", rule.name(), rule.weight(), time, rule.mode()),
+                        rule.weight() > 0.0F ? GREEN : GREY));
             }
-            Rig rig = state.rig();
-            StringBuilder measures = new StringBuilder("measures");
-            for (Map.Entry<Measure, Float> measure : rig.measures().entrySet()) {
-                measures.append(String.format("  %s %.2f", measure.getKey().displayName(), measure.getValue()));
+            AnimalRig body = state.body();
+            StringBuilder measurements = new StringBuilder("measurements");
+            for (Map.Entry<Measurement, Float> measure : body.measurements().entrySet()) {
+                measurements.append(String.format("  %s %.2f", measure.getKey().displayName(), measure.getValue()));
             }
-            lines.add(new Line(measures.toString(), GREY));
-            for (String extra : rig.describe()) {
+            lines.add(new Line(measurements.toString(), GREY));
+            for (String extra : body.debugInfoLines()) {
                 lines.add(new Line(extra, GREY));
             }
         }
@@ -103,9 +103,9 @@ public final class AnimationDebugOverlay {
         }
     }
 
-    private static AnimatorState<?> stateOf(EnhancedAnimalAbstract animal) {
+    private static AnimationInstance<?> stateOf(EnhancedAnimalAbstract animal) {
         AnimalModelData data = animal.getModelData();
-        return data == null ? null : data.animatorState();
+        return data == null ? null : data.animationInstance();
     }
 
     private static String orNone(String value) {

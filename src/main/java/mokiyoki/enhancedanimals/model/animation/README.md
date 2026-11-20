@@ -297,7 +297,7 @@ Used by cows, mooshrooms and mooblooms.
 
 | Rule | Plays | Moves |
 |---|---|---|
-| `walk` | while moving, standing | `QuadrupedWalk` in a four-beat `WALK` gait: hooves stride and lift, body lowers slightly and pitches nose-down while front hooves are up (`bodyPitch`). Legs follow the hooves, straight unless a rule bends the knees. |
+| `walk` | while moving, standing | `QuadrupedWalk` in a four-beat `WALK` gait: hooves stride and lift, body lowers slightly and pitches nose-down while front hooves are up (`bodyPitch`), and rolls so each side rises while its legs swing and dips while they bear weight (`bodyRoll`). Legs follow the hooves, straight unless a rule bends the knees. |
 | `walkTail` | while moving | Tail sways with the stride. |
 | `look` | while the head has a look target | Neck and head share the turn, the hump follows. |
 | `graze` | when grazing (4.5 s) | Head goes down 2 s in, then chews. |
@@ -311,7 +311,7 @@ Used by cows, mooshrooms and mooblooms.
 `SHOULDER_FRONT_LEFT/RIGHT`, `HIP_BACK_LEFT/RIGHT`, `UPPER_LEG_FRONT_LEFT` … `UPPER_LEG_BACK_RIGHT`, `LOWER_LEG_FRONT_LEFT` … `LOWER_LEG_BACK_RIGHT`,
 `TAIL_ROOT`, `TAIL_BASE`, `TAIL_MID`, `TAIL`, `TAIL_TIP`, the four foot targets, and `KNEE_BEND`.
 Legs hang from `ROOT`, not `BODY`, so move `ROOT` to raise or lower the whole cow.
-Each upper leg hangs from a pivot inside the body: shoulders 8 px up, hips 5 px up (`SHOULDER_HEIGHT`, `HIP_HEIGHT` in `CowRig`). Walking swings the pivot, so the top of the leg rolls forward with each step and back as the leg swings back. A higher pivot rolls more. While a hoof is lifted its pivot rises with it (`SHOULDER_LIFT_SHARE` 0.6, `HIP_LIFT_SHARE` 0.4), so the shoulder rolls up as the leg swings through and the hoof clears the ground. Leg fitting accounts for `ROOT` pitch, so tilting `ROOT` keeps the hooves on the ground.
+Each upper leg hangs from a pivot inside the body: shoulders 8 px up, hips 5 px up (`SHOULDER_HEIGHT`, `HIP_HEIGHT` in `CowRig`). The pivot doesn't rotate. Walking slides it along the body with the hoof, so the top of the leg rolls forward as the hoof reaches forward and back as it pushes back, while the leg itself swings from its own top. How far it slides is a share of the hoof's stride offset (`SHOULDER_SLIDE_SHARE` 0.5, `HIP_SLIDE_SHARE` 0.35). While a hoof is lifted its pivot rises with it (`SHOULDER_LIFT_SHARE` 0.6, `HIP_LIFT_SHARE` 0.4), so the shoulder rolls up as the leg swings through and the hoof clears the ground. Leg fitting accounts for `ROOT` pitch and roll, so tilting `ROOT` keeps the hooves on the ground and the legs hanging straight down.
 Legs stay straight by default and swing from the hip (`StraightLeg`). Any rule can bend the knees with `CowRig.bendKnees(pose, amount)`: 0 is straight, 1 is the full two-part leg IK (front knees bend forward, back hocks bend backward). `KNEE_BEND` is a virtual joint, so it fades in and out with the rule like anything else. In a clip, use a `POSITION` track on `KNEE_BEND` with the amount as x. The debug panel shows the current amount.
 
 **Measurements** (`CommonMeasurement` only): `HEIGHT` (standing `ROOT` y), `LEG_LENGTH` (10, or 8 for dwarfs), `SIT_DROP` (how far `ROOT` drops to lie down), `GROWTH`.

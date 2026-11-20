@@ -41,6 +41,7 @@ public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
     private float crouch = 0.04F;
     private float bodyBob = 0.03F;
     private float bodyPitch = 0.0F;
+    private float bodyRoll = 0.0F;
 
     private QuadrupedWalk(Joint bodyJoint, Joint frontLeft, Joint frontRight, Joint backLeft, Joint backRight) {
         this.bodyJoint = bodyJoint;
@@ -84,6 +85,11 @@ public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
         return this;
     }
 
+    public QuadrupedWalk<R> bodyRoll(float radians) {
+        this.bodyRoll = radians;
+        return this;
+    }
+
     @Override
     public void animate(R body, AnimalStatus status, PlayProgress play, Pose pose) {
         float amount = Math.min(1.0F, status.limbSwingAmount());
@@ -97,6 +103,10 @@ public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
 
         pose.moveY(this.bodyJoint, (this.crouch + this.bodyBob * Math.abs(Mth.sin(phase * 2.0F))) * leg * amount);
         pose.rotateX(this.bodyJoint, this.bodyPitch * (frontLifted - backLifted) * 0.5F * amount);
+
+        float leftUp = Mth.sin(phase + this.gait.frontLeft * Mth.TWO_PI) + Mth.sin(phase + this.gait.backLeft * Mth.TWO_PI);
+        float rightUp = Mth.sin(phase + this.gait.frontRight * Mth.TWO_PI) + Mth.sin(phase + this.gait.backRight * Mth.TWO_PI);
+        pose.rotateZ(this.bodyJoint, this.bodyRoll * Mth.clamp((leftUp - rightUp) * 0.35F, -1.0F, 1.0F) * amount);
     }
 
     private float step(Pose pose, Joint footTarget, float phase, float leg, float amount) {

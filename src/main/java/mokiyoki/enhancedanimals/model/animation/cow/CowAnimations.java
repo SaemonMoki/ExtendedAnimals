@@ -24,7 +24,7 @@ public final class CowAnimations {
         return Animator.<CowRig>builder("cow")
                 .states(states())
 
-                .rule(AnimationRule.of("walk", QuadrupedWalk.<CowRig>create(ROOT, FOOT_TARGET_FRONT_LEFT, FOOT_TARGET_FRONT_RIGHT, FOOT_TARGET_BACK_LEFT, FOOT_TARGET_BACK_RIGHT).gait(QuadrupedWalk.Gait.WALK).stride(0.45F).lift(0.25F).bodyPitch(0.05F))
+                .rule(AnimationRule.of("walk", QuadrupedWalk.<CowRig>create(ROOT, FOOT_TARGET_FRONT_LEFT, FOOT_TARGET_FRONT_RIGHT, FOOT_TARGET_BACK_LEFT, FOOT_TARGET_BACK_RIGHT).gait(QuadrupedWalk.Gait.WALK).stride(0.45F).lift(0.25F).bodyPitch(0.05F).bodyRoll(0.07F))
                         .playWhile((body, status) -> status.isMoving() || status.limbSwingAmount() > 0.01F)
                         .allowOnlyIn(STANDING)
                         .fade(0.15F, 0.4F))

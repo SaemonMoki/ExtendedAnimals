@@ -26,6 +26,8 @@ public final class CowRig extends AnimalRig {
     private static final float HIP_HEIGHT = 5.0F;
     private static final float SHOULDER_LIFT_SHARE = 0.6F;
     private static final float HIP_LIFT_SHARE = 0.4F;
+    private static final float SHOULDER_SLIDE_SHARE = 0.5F;
+    private static final float HIP_SLIDE_SHARE = 0.35F;
 
     private final TwoBoneIK.Result frontLeft = new TwoBoneIK.Result();
     private final TwoBoneIK.Result frontRight = new TwoBoneIK.Result();
@@ -87,6 +89,10 @@ public final class CowRig extends AnimalRig {
         return isShoulder(pivot) ? SHOULDER_LIFT_SHARE : HIP_LIFT_SHARE;
     }
 
+    public float pivotSlideShare(Joint pivot) {
+        return isShoulder(pivot) ? SHOULDER_SLIDE_SHARE : HIP_SLIDE_SHARE;
+    }
+
     private static boolean isShoulder(Joint pivot) {
         return pivot == SHOULDER_FRONT_LEFT || pivot == SHOULDER_FRONT_RIGHT;
     }
@@ -141,6 +147,7 @@ public final class CowRig extends AnimalRig {
         float lowerLength = lowerLegLength();
         float pivotHeight = legPivotHeight(pivot);
 
+        float roll = pose.zRot(ROOT);
         float pitch = pose.xRot(ROOT);
         float cos = Mth.cos(pitch);
         float sin = Mth.sin(pitch);
@@ -149,33 +156,36 @@ public final class CowRig extends AnimalRig {
         float pivotY = pose.y(pivot) - hoofLift * pivotLiftShare(pivot);
         pose.set(pivot, Motion.MOVE_Y, pivotY);
         float pivotZ = pose.z(pivot);
-        float groundY = GROUND_Y - pose.y(ROOT) + pose.y(target);
+        float groundY = GROUND_Y - pose.y(ROOT) + pose.y(target) - pose.x(pivot) * Mth.sin(roll);
         float groundZ = pivotY * sin + pivotZ * cos + pose.z(target);
         float targetY = groundY * cos + groundZ * sin;
         float targetZ = groundZ * cos - groundY * sin;
 
+        float slide = pose.z(target) * pivotSlideShare(pivot);
+        pose.set(pivot, Motion.MOVE_Z, pivotZ + slide);
+        float legTopY = pivotY + pivotHeight;
+        float legTopZ = pivotZ + slide;
+
         float kneeBend = kneeBend(pose);
         this.lastKneeBend = kneeBend;
-        float pivotAngle = StraightLeg.angleTowards(pivotY, pivotZ, targetY, targetZ, pivotHeight + upperLength + lowerLength);
-        float upperAngle = 0.0F;
+        float upperAngle = StraightLeg.angleTowards(legTopY, legTopZ, targetY, targetZ, upperLength + lowerLength);
         float kneeAngle = 0.0F;
         result.fold = 0.0F;
         if (kneeBend > 0.0F) {
-            float legTopY = pivotY + pivotHeight * Mth.cos(pivotAngle);
-            float legTopZ = pivotZ + pivotHeight * Mth.sin(pivotAngle);
             TwoBoneIK.solve(legTopY, legTopZ, targetY, targetZ, upperLength, lowerLength, bend, result);
-            upperAngle = (result.upperAngle - pivotAngle) * kneeBend;
+            upperAngle = AnimMath.lerp(upperAngle, result.upperAngle, kneeBend);
             kneeAngle = (result.lowerAngle - result.upperAngle) * kneeBend;
             result.fold *= kneeBend;
         }
 
-        addToRestedRotation(pose, rest, pivot, pivotAngle);
+        addToRestedRotation(pose, rest, pivot, 0.0F);
+        pose.set(pivot, Motion.ROTATE_Z, rest.zRot(pivot) - roll);
         addToRestedRotation(pose, rest, upper, upperAngle);
         addToRestedRotation(pose, rest, lower, kneeAngle);
 
         float sideX = pose.x(pivot) + (pose.x(pivot) > 0.0F ? 1.5F : -1.5F);
         markDebugPoint(ROOT, sideX, targetY, targetZ);
-        markDebugPoint(ROOT, sideX, pivotY, pivotZ);
+        markDebugPoint(ROOT, sideX, legTopY, legTopZ);
     }
 
     private static void addToRestedRotation(Pose pose, Pose rest, Joint joint, float angle) {

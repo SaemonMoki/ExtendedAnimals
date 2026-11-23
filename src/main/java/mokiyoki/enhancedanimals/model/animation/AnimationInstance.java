@@ -15,6 +15,7 @@ public final class AnimationInstance<R extends AnimalRig> {
     final List<Pose> smoothed = new ArrayList<>();
     Animator<R> animator;
     StateMachine<R>.Runtime machine;
+    ModelPartLinks restBuiltFor;
     float clock;
     float lastAge = Float.NaN;
     float fakeLimbSwing;
@@ -29,6 +30,7 @@ public final class AnimationInstance<R extends AnimalRig> {
 
     void resetFor(Animator<R> animator) {
         this.animator = animator;
+        this.restBuiltFor = null;
         this.progress.clear();
         this.smoothed.clear();
         for (int i = 0; i < animator.rules().size(); i++) {

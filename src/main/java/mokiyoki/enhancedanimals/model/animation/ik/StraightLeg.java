@@ -9,15 +9,16 @@ public final class StraightLeg {
     private StraightLeg() {
     }
 
-    public static float angleTowards(float hipY, float hipZ, float targetY, float targetZ, float length) {
-        float dy = targetY - hipY;
-        float dz = targetZ - hipZ;
-        float aim = (dy * dy + dz * dz) > 0.0001F ? (float) Math.atan2(dz, dy) : 0.0F;
-        if (dy * dy + dz * dz >= length * length) {
+    public static float angleTowards(float rootY, float rootZ, float targetY, float targetZ, float legLength) {
+        float offsetY = targetY - rootY;
+        float offsetZ = targetZ - rootZ;
+        float distanceSqr = offsetY * offsetY + offsetZ * offsetZ;
+        float aim = distanceSqr > 0.0001F ? (float) Math.atan2(offsetZ, offsetY) : 0.0F;
+        if (distanceSqr >= legLength * legLength) {
             return aim;
         }
-        float tiltToTargetHeight = (float) Math.acos(Mth.clamp(dy / length, -1.0F, 1.0F)) * Math.signum(dz);
-        float sideCertainty = AnimMath.smoothstep(Math.abs(dz) / (length * SIDE_BLEND_FRACTION));
+        float tiltToTargetHeight = (float) Math.acos(Mth.clamp(offsetY / legLength, -1.0F, 1.0F)) * Math.signum(offsetZ);
+        float sideCertainty = AnimMath.smoothstep(Math.abs(offsetZ) / (legLength * SIDE_BLEND_FRACTION));
         return AnimMath.lerp(aim, tiltToTargetHeight, sideCertainty);
     }
 }

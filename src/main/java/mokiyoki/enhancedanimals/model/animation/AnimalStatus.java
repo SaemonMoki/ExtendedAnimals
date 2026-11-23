@@ -4,6 +4,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
 public final class AnimalStatus {
+    private static final float VANILLA_WALK_CADENCE = 0.6662F;
+
     private LivingEntity entity;
     private float seconds;
     private float deltaSeconds;
@@ -33,7 +35,7 @@ public final class AnimalStatus {
         this.health = entity.getMaxHealth() > 0.0F ? entity.getHealth() / entity.getMaxHealth() : 1.0F;
     }
 
-    void setSkeleton(ModelPartLinks partLinks) {
+    void setPartLinks(ModelPartLinks partLinks) {
         this.partLinks = partLinks;
     }
 
@@ -48,6 +50,8 @@ public final class AnimalStatus {
     public float deltaSeconds() { return this.deltaSeconds; }
     public float limbSwing() { return this.limbSwing; }
     public float limbSwingAmount() { return this.limbSwingAmount; }
+    public float walkPhase() { return this.limbSwing * VANILLA_WALK_CADENCE; }
+    public float walkAmount() { return Math.min(1.0F, this.limbSwingAmount); }
     public float headYaw() { return this.headYaw; }
     public float headPitch() { return this.headPitch; }
     public boolean isLooking() { return this.headYaw != 0.0F || this.headPitch != 0.0F; }

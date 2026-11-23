@@ -6,10 +6,10 @@ import mokiyoki.enhancedanimals.model.animation.PlayProgress;
 import mokiyoki.enhancedanimals.model.animation.Pose;
 import net.minecraft.util.Mth;
 
+import static net.minecraft.util.Mth.HALF_PI;
 import static mokiyoki.enhancedanimals.model.animation.cow.CowJoint.*;
 
 public final class CowMoves {
-    private static final float HALF_PI = Mth.HALF_PI;
 
     private CowMoves() {
     }
@@ -27,7 +27,7 @@ public final class CowMoves {
     }
 
     public static void walkTail(CowRig body, AnimalStatus status, PlayProgress play, Pose pose) {
-        float sway = Mth.cos(status.limbSwing() * 0.6662F) * Math.min(1.0F, status.limbSwingAmount());
+        float sway = Mth.cos(status.walkPhase()) * status.walkAmount();
         pose.rotateZ(TAIL_BASE, HALF_PI * 0.3F * sway);
         pose.rotateZ(TAIL_MID, HALF_PI * 0.2F * sway);
         pose.rotateZ(TAIL, HALF_PI * 0.1F * sway);
@@ -44,9 +44,9 @@ public final class CowMoves {
         float jawX = !chewing ? -HALF_PI * 0.1F : bite ? -HALF_PI * 0.2F : -HALF_PI * 0.05F;
 
         pose.rotateYTo(NECK, 0.0F).rotateYTo(HEAD, 0.0F).rotateYTo(HUMP, 0.0F);
-        pose.blendTowards(NECK, Motion.ROTATE_X, neckX, down);
-        pose.blendTowards(HEAD, Motion.ROTATE_X, headX, down);
-        pose.blendTowards(JAW, Motion.ROTATE_X, jawX, down);
+        pose.lerpTowards(NECK, Motion.ROTATE_X, neckX, down);
+        pose.lerpTowards(HEAD, Motion.ROTATE_X, headX, down);
+        pose.lerpTowards(JAW, Motion.ROTATE_X, jawX, down);
     }
 
     public static void twitchEar(CowRig body, AnimalStatus status, PlayProgress play, Pose pose) {

@@ -32,23 +32,21 @@ public final class JointChain {
         return new JointChain(this.joints, normalised);
     }
 
-    public JointChain rotateX(Pose pose, float total) {
-        for (int i = 0; i < this.joints.length; i++) {
-            pose.rotateX(this.joints[i], total * this.shares[i]);
-        }
-        return this;
+    public JointChain rotateX(Pose pose, float totalAngle) {
+        return rotate(pose, Motion.ROTATE_X, totalAngle);
     }
 
-    public JointChain rotateY(Pose pose, float total) {
-        for (int i = 0; i < this.joints.length; i++) {
-            pose.rotateY(this.joints[i], total * this.shares[i]);
-        }
-        return this;
+    public JointChain rotateY(Pose pose, float totalAngle) {
+        return rotate(pose, Motion.ROTATE_Y, totalAngle);
     }
 
-    public JointChain rotateZ(Pose pose, float total) {
+    public JointChain rotateZ(Pose pose, float totalAngle) {
+        return rotate(pose, Motion.ROTATE_Z, totalAngle);
+    }
+
+    private JointChain rotate(Pose pose, Motion axis, float totalAngle) {
         for (int i = 0; i < this.joints.length; i++) {
-            pose.rotateZ(this.joints[i], total * this.shares[i]);
+            pose.add(this.joints[i], axis, totalAngle * this.shares[i]);
         }
         return this;
     }

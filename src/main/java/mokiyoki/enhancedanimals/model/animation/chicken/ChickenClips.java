@@ -20,12 +20,12 @@ public final class ChickenClips {
         return KeyframeClip.Builder.withLength(2.5F)
                 .addTrack(ChickenJoint.BODY, new KeyframeTrack(KeyframeTrack.Targets.POSITION,
                         new Keyframe(0.0F, posVec(0.0F, 0.0F, 0.0F), LINEAR),
-                        new Keyframe(1.0F, body -> posVec(0.0F, -body.measurement(CommonMeasurement.SIT_DROP) * 0.35F, 0.0F), SMOOTH),
-                        new Keyframe(2.5F, body -> posVec(0.0F, -body.measurement(CommonMeasurement.SIT_DROP), 0.0F), SMOOTH)))
+                        new Keyframe(1.0F, (body, into) -> posVec(into, 0.0F, -body.measurement(CommonMeasurement.SIT_DROP) * 0.35F, 0.0F), SMOOTH),
+                        new Keyframe(2.5F, (body, into) -> posVec(into, 0.0F, -body.measurement(CommonMeasurement.SIT_DROP), 0.0F), SMOOTH)))
                 .addTrack(ChickenJoint.BODY, new KeyframeTrack(KeyframeTrack.Targets.ROTATION,
                         new Keyframe(0.0F, degreeVec(0.0F, 0.0F, 0.0F), LINEAR),
                         new Keyframe(1.0F, degreeVec(6.0F, 0.0F, 0.0F), SMOOTH),
-                        new Keyframe(2.5F, body -> ClipPlayer.radianVec(-body.measurement(ChickenMeasurement.BODY_ANGLE), 0.0F, 0.0F), SMOOTH)))
+                        new Keyframe(2.5F, (body, into) -> ClipPlayer.radianVec(into, -body.measurement(ChickenMeasurement.BODY_ANGLE), 0.0F, 0.0F), SMOOTH)))
                 .build();
     }
 

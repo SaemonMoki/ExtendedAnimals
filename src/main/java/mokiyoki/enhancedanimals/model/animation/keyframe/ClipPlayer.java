@@ -12,53 +12,59 @@ import java.util.List;
 import java.util.Map;
 
 public final class ClipPlayer {
+    private static final Vector3f SAMPLED = new Vector3f();
+    private static final Vector3f BEFORE = new Vector3f();
+    private static final Vector3f START = new Vector3f();
+    private static final Vector3f END = new Vector3f();
+    private static final Vector3f AFTER = new Vector3f();
+
     private ClipPlayer() {
     }
 
-    public static void animate(KeyframeClip definition, AnimalRig body, AnimalStatus status, float seconds, Pose pose) {
-        animate(definition, body, status, seconds, pose, false);
+    public static void animate(KeyframeClip clip, AnimalRig body, AnimalStatus status, float seconds, Pose pose) {
+        animate(clip, body, status, seconds, pose, false);
     }
 
-    public static void animate(KeyframeClip definition, AnimalRig body, AnimalStatus status, float seconds, Pose pose, boolean mirrored) {
-        float elapsed = definition.looping() ? seconds % definition.lengthInSeconds() : seconds;
-        Vector3f cache = new Vector3f();
+    public static void animate(KeyframeClip clip, AnimalRig body, AnimalStatus status, float seconds, Pose pose, boolean mirrored) {
+        float elapsed = clip.looping() ? seconds % clip.lengthInSeconds() : seconds;
+        Vector3f sampled = SAMPLED;
 
-        for (Map.Entry<Joint, List<KeyframeTrack>> entry : definition.jointTracks().entrySet()) {
-            for (KeyframeTrack channel : entry.getValue()) {
-                sample(channel, body, elapsed, cache);
-                applyTo(pose, entry.getKey(), channel, cache, mirrored);
+        for (Map.Entry<Joint, List<KeyframeTrack>> entry : clip.jointTracks().entrySet()) {
+            for (KeyframeTrack track : entry.getValue()) {
+                sample(track, body, elapsed, sampled);
+                applyTo(pose, entry.getKey(), track, sampled, mirrored);
             }
         }
 
-        if (!definition.namedTracks().isEmpty()) {
+        if (!clip.namedTracks().isEmpty()) {
             ModelPartLinks partLinks = status.partLinks();
-            for (Map.Entry<String, List<KeyframeTrack>> entry : definition.namedTracks().entrySet()) {
+            for (Map.Entry<String, List<KeyframeTrack>> entry : clip.namedTracks().entrySet()) {
                 Joint joint = partLinks == null ? null : partLinks.jointNamed(entry.getKey());
                 if (joint == null) {
                     continue;
                 }
-                for (KeyframeTrack channel : entry.getValue()) {
-                    sample(channel, body, elapsed, cache);
-                    applyTo(pose, joint, channel, cache, mirrored);
+                for (KeyframeTrack track : entry.getValue()) {
+                    sample(track, body, elapsed, sampled);
+                    applyTo(pose, joint, track, sampled, mirrored);
                 }
             }
         }
     }
 
-    private static void applyTo(Pose pose, Joint joint, KeyframeTrack channel, Vector3f value, boolean mirrored) {
+    private static void applyTo(Pose pose, Joint joint, KeyframeTrack track, Vector3f value, boolean mirrored) {
         if (mirrored) {
-            if (channel.target() == KeyframeTrack.Targets.POSITION) {
+            if (track.target() == KeyframeTrack.Targets.POSITION) {
                 value.set(-value.x(), value.y(), value.z());
-            } else if (channel.target() == KeyframeTrack.Targets.ROTATION) {
+            } else if (track.target() == KeyframeTrack.Targets.ROTATION) {
                 value.set(value.x(), -value.y(), -value.z());
             }
             joint = joint.oppositeSide();
         }
-        channel.target().apply(pose, joint, value);
+        track.target().apply(pose, joint, value);
     }
 
-    private static void sample(KeyframeTrack channel, AnimalRig body, float elapsed, Vector3f destination) {
-        Keyframe[] keyframes = channel.keyframes();
+    private static void sample(KeyframeTrack track, AnimalRig body, float elapsed, Vector3f destination) {
+        Keyframe[] keyframes = track.keyframes();
         int count = keyframes.length;
         int next = 0;
         while (next < count && keyframes[next].timestamp() < elapsed) {
@@ -71,26 +77,41 @@ public final class ClipPlayer {
             to = count - 1;
         }
 
-        Keyframe a = keyframes[from];
-        Keyframe b = keyframes[to];
-        float t = to != from ? Mth.clamp((elapsed - a.timestamp()) / (b.timestamp() - a.timestamp()), 0.0F, 1.0F) : 0.0F;
+        Keyframe fromKeyframe = keyframes[from];
+        Keyframe toKeyframe = keyframes[to];
+        float progress = to != from ? Mth.clamp((elapsed - fromKeyframe.timestamp()) / (toKeyframe.timestamp() - fromKeyframe.timestamp()), 0.0F, 1.0F) : 0.0F;
 
-        Vector3f before = keyframes[Math.max(0, from - 1)].target().resolve(body);
-        Vector3f start = a.target().resolve(body);
-        Vector3f end = b.target().resolve(body);
-        Vector3f after = keyframes[Math.min(count - 1, to + 1)].target().resolve(body);
-        b.interpolation().apply(destination, t, before, start, end, after, 1.0F);
+        Vector3f before = keyframes[Math.max(0, from - 1)].target().resolve(body, BEFORE);
+        Vector3f start = fromKeyframe.target().resolve(body, START);
+        Vector3f end = toKeyframe.target().resolve(body, END);
+        Vector3f after = keyframes[Math.min(count - 1, to + 1)].target().resolve(body, AFTER);
+        toKeyframe.interpolation().apply(destination, progress, before, start, end, after, 1.0F);
     }
 
     public static Vector3f posVec(float x, float y, float z) {
-        return new Vector3f(x, -y, z);
+        return posVec(new Vector3f(), x, y, z);
     }
 
     public static Vector3f degreeVec(float x, float y, float z) {
-        return new Vector3f(x * Mth.DEG_TO_RAD, y * Mth.DEG_TO_RAD, z * Mth.DEG_TO_RAD);
+        return degreeVec(new Vector3f(), x, y, z);
     }
 
     public static Vector3f radianVec(float x, float y, float z) {
-        return new Vector3f(x, y, z);
+        return radianVec(new Vector3f(), x, y, z);
+    }
+
+    public static Vector3f posVec(Vector3f into, float x, float y, float z) {
+        into.set(x, -y, z);
+        return into;
+    }
+
+    public static Vector3f degreeVec(Vector3f into, float x, float y, float z) {
+        into.set(x * Mth.DEG_TO_RAD, y * Mth.DEG_TO_RAD, z * Mth.DEG_TO_RAD);
+        return into;
+    }
+
+    public static Vector3f radianVec(Vector3f into, float x, float y, float z) {
+        into.set(x, y, z);
+        return into;
     }
 }

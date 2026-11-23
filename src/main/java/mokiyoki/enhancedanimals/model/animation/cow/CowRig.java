@@ -16,10 +16,10 @@ import net.minecraft.util.Mth;
 
 import java.util.List;
 
+import static net.minecraft.util.Mth.HALF_PI;
 import static mokiyoki.enhancedanimals.model.animation.cow.CowJoint.*;
 
 public final class CowRig extends AnimalRig {
-    private static final float HALF_PI = Mth.HALF_PI;
     private static final float GROUND_Y = 24.0F;
     private static final float LYING_ROOT_Y = 20.5F;
     private static final float SHOULDER_HEIGHT = 8.0F;
@@ -48,7 +48,11 @@ public final class CowRig extends AnimalRig {
     }
 
     public void update(EnhancedCow cow, CowModelData data) {
-        this.phenotype = data.getPhenotype();
+        CowPhenotype phenotype = data.getPhenotype();
+        if (phenotype != this.phenotype) {
+            invalidateRestPose();
+        }
+        this.phenotype = phenotype;
         this.growth = data.growthAmount;
         this.hornGrowth = data.hornGrowth;
         this.noAi = cow.isNoAi();

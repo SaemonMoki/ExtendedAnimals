@@ -13,14 +13,13 @@ import mokiyoki.enhancedanimals.model.modeldata.ChickenPhenotype;
 import mokiyoki.enhancedanimals.model.modeldata.ChickenPhenotypeEnums.Comb;
 import mokiyoki.enhancedanimals.model.modeldata.ChickenPhenotypeEnums.Crested;
 import mokiyoki.enhancedanimals.model.modeldata.ChickenPhenotypeEnums.EarType;
-import net.minecraft.util.Mth;
 
 import java.util.List;
 
+import static net.minecraft.util.Mth.HALF_PI;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint.*;
 
 public final class ChickenRig extends AnimalRig {
-    private static final float HALF_PI = Mth.HALF_PI;
     private static final float GROUND_Y = 24.5F;
 
     private final TwoBoneIK.Result leftLeg = new TwoBoneIK.Result();
@@ -44,7 +43,11 @@ public final class ChickenRig extends AnimalRig {
     }
 
     public void update(EnhancedChicken chicken, ChickenModelData data) {
-        this.phenotype = data.getPhenotype();
+        ChickenPhenotype phenotype = data.getPhenotype();
+        if (phenotype != this.phenotype || data.isFemale != this.female || data.growthAmount != this.growth || data.extraGrowth != this.combGrowth) {
+            invalidateRestPose();
+        }
+        this.phenotype = phenotype;
         this.female = data.isFemale;
         this.growth = data.growthAmount;
         this.combGrowth = data.extraGrowth;
@@ -84,12 +87,8 @@ public final class ChickenRig extends AnimalRig {
         return Math.max(1.5F, shankLength() * 0.5F);
     }
 
-    public float sitDrop() {
-        return measurement(CommonMeasurement.SIT_DROP);
-    }
-
     public float broodDrop() {
-        return sitDrop() - 2.0F;
+        return measurement(CommonMeasurement.SIT_DROP) - 2.0F;
     }
 
     public float legFold() {
@@ -150,12 +149,9 @@ public final class ChickenRig extends AnimalRig {
         buildRestComb(rest, c);
     }
 
-    private static float headZFor(float bodyPitch, float neckAngle) {
-        return 0.3F + (bodyPitch < 0.0F ? ((bodyPitch * (1.0F - neckAngle)) / HALF_PI) * 1.1F : 0.0F);
-    }
-
     private float headZFor(float bodyPitch) {
-        return headZFor(bodyPitch, this.phenotype.neckAngle);
+        float neckAngle = this.phenotype.neckAngle;
+        return 0.3F + (bodyPitch < 0.0F ? ((bodyPitch * (1.0F - neckAngle)) / HALF_PI) * 1.1F : 0.0F);
     }
 
     private void buildRestComb(Pose rest, ChickenPhenotype c) {

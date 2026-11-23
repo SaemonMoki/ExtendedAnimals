@@ -37,76 +37,80 @@ public final class Animator<R extends AnimalRig> {
         return this.rules;
     }
 
-    public Pose animate(AnimationInstance<R> state, ModelPartLinks partLinks, LivingEntity entity, float ageInTicks, float limbSwing, float limbSwingAmount, float netHeadYaw, float headPitch, boolean layersEnabled) {
-        if (state.animator != this) {
-            if (partLinks.jointType() != state.body.joints()) {
-                throw new IllegalArgumentException("Animator '" + this.name + "' got a " + partLinks.jointType().getSimpleName() + " part links but its body uses " + state.body.joints().getSimpleName());
+    public Pose animate(AnimationInstance<R> instance, ModelPartLinks partLinks, LivingEntity entity, float ageInTicks, float limbSwing, float limbSwingAmount, float netHeadYaw, float headPitch, boolean layersEnabled) {
+        if (instance.animator != this) {
+            if (partLinks.jointType() != instance.body.joints()) {
+                throw new IllegalArgumentException("Animator '" + this.name + "' got a " + partLinks.jointType().getSimpleName() + " part links but its body uses " + instance.body.joints().getSimpleName());
             }
-            state.resetFor(this);
+            instance.resetFor(this);
         }
 
-        float deltaSeconds = Float.isNaN(state.lastAge) ? 0.0F : Mth.clamp((ageInTicks - state.lastAge) / 20.0F, 0.0F, MAX_STEP_SECONDS);
-        state.lastAge = ageInTicks;
+        float deltaSeconds = Float.isNaN(instance.lastAge) ? 0.0F : Mth.clamp((ageInTicks - instance.lastAge) / 20.0F, 0.0F, MAX_STEP_SECONDS);
+        instance.lastAge = ageInTicks;
         deltaSeconds *= AnimationDebug.timeScale();
-        state.clock += deltaSeconds;
+        instance.clock += deltaSeconds;
 
         if (AnimationDebug.wantsFakeWalk() && limbSwingAmount < 0.01F) {
-            state.fakeLimbSwing += deltaSeconds * 20.0F * AnimationDebug.FAKE_WALK_SWING_AMOUNT;
-            limbSwing = state.fakeLimbSwing;
+            instance.fakeLimbSwing += deltaSeconds * 20.0F * AnimationDebug.FAKE_WALK_SWING_AMOUNT;
+            limbSwing = instance.fakeLimbSwing;
             limbSwingAmount = AnimationDebug.FAKE_WALK_SWING_AMOUNT;
         }
 
-        R body = state.body;
-        AnimalStatus status = state.status;
-        status.update(entity, state.clock, deltaSeconds, limbSwing, limbSwingAmount, netHeadYaw, headPitch);
-        status.setSkeleton(partLinks);
+        R body = instance.body;
+        AnimalStatus status = instance.status;
+        status.update(entity, instance.clock, deltaSeconds, limbSwing, limbSwingAmount, netHeadYaw, headPitch);
+        status.setPartLinks(partLinks);
 
-        if (state.machine != null) {
+        if (instance.machine != null) {
             Enum<?> forced = AnimationDebug.forcedState(this.states.states());
             if (forced != null) {
-                state.machine.force(forced);
+                instance.machine.force(forced);
             }
-            state.machine.update(body, status, deltaSeconds);
-            status.setState(state.machine.current(), state.machine.secondsInState());
+            instance.machine.update(body, status, deltaSeconds);
+            status.setState(instance.machine.current(), instance.machine.secondsInState());
         }
 
         body.clearDebugPoints();
-        state.rest.clear();
-        partLinks.writeModelDefaults(state.rest);
-        body.buildRestPose(state.rest);
-        state.result.copyFrom(state.rest);
+        if (body.isRestPoseOutdated() || instance.restBuiltFor != partLinks) {
+            instance.rest.clear();
+            partLinks.writeModelDefaults(instance.rest);
+            body.buildRestPose(instance.rest);
+            instance.restBuiltFor = partLinks;
+            body.restPoseBuilt();
+        }
+        instance.result.copyFrom(instance.rest);
 
         if (layersEnabled) {
             for (int i = 0; i < this.rules.size(); i++) {
                 AnimationRule<R> rule = this.rules.get(i);
-                PlayProgress play = state.progress.get(i);
+                PlayProgress play = instance.progress.get(i);
                 updatePlayback(rule, play, body, status, deltaSeconds);
                 float weight = play.weight();
                 if (weight <= 0.0F) {
-                    state.smoothed.set(i, null);
+                    instance.smoothed.set(i, null);
                     continue;
                 }
-                state.scratch.clear();
-                rule.move().animate(body, status, play, state.scratch);
-                Pose source = state.scratch;
+                instance.scratch.clear();
+                rule.move().animate(body, status, play, instance.scratch);
+                Pose source = instance.scratch;
                 if (rule.smoothing() > 0.0F) {
-                    Pose smooth = state.smoothed.get(i);
+                    Pose smooth = instance.smoothed.get(i);
                     if (smooth == null) {
-                        smooth = Pose.changesFrom(state.rest);
-                        smooth.copyFrom(state.scratch);
-                        state.smoothed.set(i, smooth);
+                        smooth = Pose.changesFrom(instance.rest);
+                        smooth.copyFrom(instance.scratch);
+                        instance.smoothed.set(i, smooth);
                     } else {
-                        smooth.smoothTowards(state.scratch, AnimMath.smoothingFactor(rule.smoothing(), deltaSeconds));
+                        smooth.smoothTowards(instance.scratch, AnimMath.smoothingFactor(rule.smoothing(), deltaSeconds));
                     }
                     source = smooth;
                 }
-                state.result.blendOver(source, state.rest, weight, rule.mixMode());
+                instance.result.blendOver(source, instance.rest, weight, rule.mixMode());
             }
         }
 
-        body.fitLegsToGround(state.result, state.rest, status);
-        partLinks.apply(state.result);
-        return state.result;
+        body.fitLegsToGround(instance.result, instance.rest, status);
+        partLinks.apply(instance.result);
+        return instance.result;
     }
 
     private void updatePlayback(AnimationRule<R> rule, PlayProgress play, R body, AnimalStatus status, float deltaSeconds) {
@@ -138,7 +142,7 @@ public final class Animator<R extends AnimalRig> {
             case START_EVERY -> {
                 if (!play.isPlaying()) {
                     if (play.nextScheduledStart() < 0.0F) {
-                        play.scheduleNextStart(status.seconds() + AnimMath.lerp(rule.everyMin(), rule.everyMax(), play.random().nextFloat()));
+                        play.scheduleNextStart(status.seconds() + Mth.randomBetween(play.random(), rule.everyMin(), rule.everyMax()));
                     }
                     if (gates && (forced || status.seconds() >= play.nextScheduledStart())) {
                         startWithLength(rule, play);

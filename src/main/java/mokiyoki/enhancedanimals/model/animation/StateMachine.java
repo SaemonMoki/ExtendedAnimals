@@ -1,5 +1,7 @@
 package mokiyoki.enhancedanimals.model.animation;
 
+import net.minecraft.util.Mth;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -72,18 +74,18 @@ public final class StateMachine<R extends AnimalRig> {
             this.secondsInState += deltaSeconds;
             List<Transition<R>> all = StateMachine.this.transitions;
             for (int i = 0; i < all.size(); i++) {
-                Transition<R> t = all.get(i);
-                if (!t.appliesFrom(this.current) || !t.condition().test(body, status)) {
+                Transition<R> transition = all.get(i);
+                if (!transition.appliesFrom(this.current) || !transition.condition().test(body, status)) {
                     this.heldFor[i] = 0.0F;
                     this.requiredHold[i] = -1.0F;
                     continue;
                 }
                 if (this.requiredHold[i] < 0.0F) {
-                    this.requiredHold[i] = AnimMath.lerp(t.minDelay(), t.maxDelay(), this.random.nextFloat());
+                    this.requiredHold[i] = Mth.randomBetween(this.random, transition.minDelay(), transition.maxDelay());
                 }
                 this.heldFor[i] += deltaSeconds;
                 if (this.heldFor[i] >= this.requiredHold[i]) {
-                    enter(t.to());
+                    enter(transition.to());
                     return;
                 }
             }

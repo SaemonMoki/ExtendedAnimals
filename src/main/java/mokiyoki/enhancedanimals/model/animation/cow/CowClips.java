@@ -1,6 +1,5 @@
 package mokiyoki.enhancedanimals.model.animation.cow;
 
-import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.model.animation.CommonMeasurement;
 import mokiyoki.enhancedanimals.model.animation.keyframe.KeyframeTrack;
 import mokiyoki.enhancedanimals.model.animation.keyframe.KeyframeClip;
@@ -21,15 +20,15 @@ public final class CowClips {
 
     public static KeyframeClip lieDown() {
         return KeyframeClip.Builder.withLength(2.0F)
-                .addTrack(CowJoint.ROOT, settle(KeyframeTrack.Targets.POSITION, body -> posVec(0.0F, -body.measurement(CommonMeasurement.SIT_DROP), 0.0F)))
-                .addTrack(CowJoint.UPPER_LEG_FRONT_LEFT, settle(KeyframeTrack.Targets.ROTATION, body -> degreeVec(90.0F, 0.0F, 0.0F)))
-                .addTrack(CowJoint.UPPER_LEG_FRONT_RIGHT, settle(KeyframeTrack.Targets.ROTATION, body -> degreeVec(90.0F, 0.0F, 0.0F)))
-                .addTrack(CowJoint.UPPER_LEG_BACK_LEFT, settle(KeyframeTrack.Targets.ROTATION, body -> degreeVec(-90.0F, 0.0F, 0.0F)))
-                .addTrack(CowJoint.UPPER_LEG_BACK_RIGHT, settle(KeyframeTrack.Targets.ROTATION, body -> degreeVec(-90.0F, 0.0F, 0.0F)))
-                .addTrack(CowJoint.UPPER_LEG_FRONT_LEFT, settle(KeyframeTrack.Targets.POSITION, body -> posVec(0.0F, -3.0F, 0.0F)))
-                .addTrack(CowJoint.UPPER_LEG_FRONT_RIGHT, settle(KeyframeTrack.Targets.POSITION, body -> posVec(0.0F, -3.0F, 0.0F)))
-                .addTrack(CowJoint.UPPER_LEG_BACK_LEFT, settle(KeyframeTrack.Targets.POSITION, body -> posVec(0.0F, 0.0F, 3.0F)))
-                .addTrack(CowJoint.UPPER_LEG_BACK_RIGHT, settle(KeyframeTrack.Targets.POSITION, body -> posVec(0.0F, 0.0F, 3.0F)))
+                .addTrack(CowJoint.ROOT, settle(KeyframeTrack.Targets.POSITION, (body, into) -> posVec(into, 0.0F, -body.measurement(CommonMeasurement.SIT_DROP), 0.0F)))
+                .addTrack(CowJoint.UPPER_LEG_FRONT_LEFT, settle(KeyframeTrack.Targets.ROTATION, Keyframe.Value.constant(degreeVec(90.0F, 0.0F, 0.0F))))
+                .addTrack(CowJoint.UPPER_LEG_FRONT_RIGHT, settle(KeyframeTrack.Targets.ROTATION, Keyframe.Value.constant(degreeVec(90.0F, 0.0F, 0.0F))))
+                .addTrack(CowJoint.UPPER_LEG_BACK_LEFT, settle(KeyframeTrack.Targets.ROTATION, Keyframe.Value.constant(degreeVec(-90.0F, 0.0F, 0.0F))))
+                .addTrack(CowJoint.UPPER_LEG_BACK_RIGHT, settle(KeyframeTrack.Targets.ROTATION, Keyframe.Value.constant(degreeVec(-90.0F, 0.0F, 0.0F))))
+                .addTrack(CowJoint.UPPER_LEG_FRONT_LEFT, settle(KeyframeTrack.Targets.POSITION, Keyframe.Value.constant(posVec(0.0F, -3.0F, 0.0F))))
+                .addTrack(CowJoint.UPPER_LEG_FRONT_RIGHT, settle(KeyframeTrack.Targets.POSITION, Keyframe.Value.constant(posVec(0.0F, -3.0F, 0.0F))))
+                .addTrack(CowJoint.UPPER_LEG_BACK_LEFT, settle(KeyframeTrack.Targets.POSITION, Keyframe.Value.constant(posVec(0.0F, 0.0F, 3.0F))))
+                .addTrack(CowJoint.UPPER_LEG_BACK_RIGHT, settle(KeyframeTrack.Targets.POSITION, Keyframe.Value.constant(posVec(0.0F, 0.0F, 3.0F))))
                 .build();
     }
 
@@ -38,10 +37,10 @@ public final class CowClips {
         for (int i = 0; i < SETTLE_TIMES.length; i++) {
             float time = SETTLE_TIMES[i];
             float reached = i == SETTLE_TIMES.length - 1 ? 1.0F : 1.0F - (float) Math.exp(-time / SETTLE_TIME_CONSTANT);
-            frames[i] = new Keyframe(time, body -> {
-                Vector3f value = end.resolve(body).copy();
-                value.mul(reached);
-                return value;
+            frames[i] = new Keyframe(time, (body, into) -> {
+                end.resolve(body, into);
+                into.mul(reached);
+                return into;
             }, LINEAR);
         }
         return new KeyframeTrack(target, frames);

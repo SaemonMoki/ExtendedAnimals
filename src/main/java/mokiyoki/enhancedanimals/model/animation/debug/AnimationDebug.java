@@ -20,8 +20,8 @@ public final class AnimationDebug {
         return paused ? 0.0F : speed;
     }
 
-    public static boolean isForced(String layerName) {
-        return forcedRule != null && forcedRule.equals(layerName);
+    public static boolean isForced(String ruleName) {
+        return forcedRule != null && forcedRule.equals(ruleName);
     }
 
     public static boolean wantsFakeWalk() {
@@ -57,7 +57,7 @@ public final class AnimationDebug {
     public static void setShowPanel(boolean value) { showPanel = value; }
     public static void setPaused(boolean value) { paused = value; }
     public static void setSpeed(float value) { speed = Math.max(0.0F, value); }
-    public static void forceRule(String layerName) { forcedRule = layerName; }
+    public static void forceRule(String ruleName) { forcedRule = ruleName; }
     public static void forceState(String stateName) { forcedState = stateName; }
 
     public static void resetAll() {

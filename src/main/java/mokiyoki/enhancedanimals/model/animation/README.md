@@ -33,7 +33,7 @@ works on a bantam, a creeper-legged hen and an upright game bird without any `if
 |---|---|---|
 | `Joint` | A name for a body part, such as `NECK` or `WING_LEFT`. Moves only ever talk about joints. Each animal has its own enum of joints. | `Joint.java` (base), `chicken/ChickenJoint.java`, `cow/CowJoint.java` |
 | `ModelPartLinks` | Says which model part each joint is, and copies the finished pose onto them. Built once in the model constructor. | `ModelPartLinks.java` |
-| `AnimalRig` | One animal's body: rest pose, measurements, leg fitting. One per entity. | `AnimalBody.java` (base), `chicken/ChickenBody.java`, `cow/CowBody.java` |
+| `AnimalRig` | One animal's body: rest pose, measurements, leg fitting. One per entity. | `AnimalRig.java` (base), `chicken/ChickenRig.java`, `cow/CowRig.java` |
 | `Measurement` | A number worked out from the genes that any move can read. Shared ones are in `CommonMeasurement` (`LEG_LENGTH`, `SIT_DROP` …), and an animal can add its own. | `Measurement.java` (base), `CommonMeasurement.java`, `chicken/ChickenMeasurement.java` |
 | `Pose` | Position and rotation of every joint. Moves write into one. | `Pose.java` |
 | `Motion` | One of the six things a joint can do: `MOVE_X/Y/Z`, `ROTATE_X/Y/Z`. | `Motion.java` |
@@ -133,7 +133,7 @@ public static void wingStretch(ChickenBody body, AnimalStatus status, PlayProgre
 |---|---|
 | `move`, `moveX/Y/Z`, `rotate`, `rotateX/Y/Z` | Add to the joint (relative). |
 | `moveTo`, `moveXTo…`, `rotateTo`, `rotateXTo…` | Set the joint to an exact value. |
-| `blendTowards(joint, motion, target, amount)` | Go `amount` (0 to 1) of the way to an exact value. Ideal with `play.ramp`. |
+| `lerpTowards(joint, motion, target, fraction)` | Go `fraction` (0 to 1) of the way to an exact value. Ideal with `play.ramp`. |
 | `takeOver(joints...)` / `takeOverRotation(joints...)` | Claim joints without moving them, so earlier rules can't move them either. |
 | `x(j)`, `xRot(j)` … | Read the joint's current value. |
 | `pose.rest()` | The rest pose, if you need to read it. |
@@ -174,10 +174,12 @@ or mirrored: `_LEFT` and `_RIGHT` joints swap (`joint.oppositeSide()`), and side
 **Keyframes that depend on the body:** any keyframe value can be a lambda that reads the body's measurements:
 
 ```java
-new Keyframe(2.5F, body -> posVec(0.0F, -body.measurement(CommonMeasurement.SIT_DROP), 0.0F), SMOOTH)
+new Keyframe(2.5F, (body, into) -> posVec(into, 0.0F, -body.measurement(CommonMeasurement.SIT_DROP), 0.0F), SMOOTH)
 ```
 
 `ChickenClips.sitDown()` and `CowClips.lieDown()` use this, so every chicken and cow lowers exactly onto the ground.
+The lambda is handed a vector (`into`) to write its result into, so playing a clip creates no new objects every frame;
+`posVec`, `degreeVec` and `radianVec` all have an `into` version for this. Fixed keyframes (`new Keyframe(t, degreeVec(...), ...)`), like a pasted Blockbench export, need no change.
 
 ---
 
@@ -196,7 +198,7 @@ Transitions are checked in order, and the first one that completes wins. Rules r
 
 1. Add a name to the animal's joint enum, e.g. `ChickenJoint`. Mark it `(true)` if it is virtual, meaning not a model part, like the foot targets.
 2. Link it in the model constructor: `.bind(ChickenJoint.MY_PART, myWrappedPart)`.
-3. If its rest position depends on genes, set it in the body's `buildRestPose`.
+3. If its rest position depends on genes, set it in the rig's `buildRestPose`.
 
 ---
 
@@ -205,9 +207,12 @@ Transitions are checked in order, and the first one that completes wins. Rules r
 1. `XJoint implements Joint`: an enum of the animal's joints, with foot targets marked `(true)`. Copy `CowJoint` and rename.
    Use the same names as other animals where the part is the same (`ROOT`, `BODY`, `NECK`, `HEAD`, `TAIL` …) so moves read alike.
    If the animal needs measurements `CommonMeasurement` doesn't have, add an `XMeasurement implements Measurement` enum too.
-2. `XBody extends AnimalBody`: a constructor calling `super(XJoint.class)`,
+2. `XRig extends AnimalRig`: a constructor calling `super(XJoint.class)`,
    an `update(entity, modelData)` that copies phenotype values and live flags and sets the measurements,
    plus `buildRestPose` (port the old "first frame" pose code here) and `fitLegsToGround` for parts that follow others and for IK.
+   The rest pose is cached: it is only rebuilt when `update` calls `invalidateRestPose()`, the model's part links change, or the animators are reloaded.
+   So in `update`, call `invalidateRestPose()` whenever any value `buildRestPose` reads has changed (`CowRig` compares the phenotype; `ChickenRig` also compares sex, growth and comb growth).
+   Debug points from `markDebugPoint` are only recorded while `/animdebug skeleton` or `labels` is on.
 3. `XState`: an enum of the animal's states.
 4. `XAnimations.build()`: a state machine plus rules. Reuse `moves/` (`BipedWalk`, `QuadrupedWalk`, `WingFlap`) and write new shared moves there.
    Shared moves are told which joints to move, e.g. `QuadrupedWalk.create(ROOT, FOOT_TARGET_FRONT_LEFT, FOOT_TARGET_FRONT_RIGHT, FOOT_TARGET_BACK_LEFT, FOOT_TARGET_BACK_RIGHT)`.

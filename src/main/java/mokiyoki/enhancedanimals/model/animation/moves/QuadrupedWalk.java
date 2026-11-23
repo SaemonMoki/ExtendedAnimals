@@ -10,12 +10,11 @@ import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import net.minecraft.util.Mth;
 
 public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
-    private static final float VANILLA_CADENCE = 0.6662F;
-
     public enum Gait {
         WALK(0.25F, 0.75F, 0.0F, 0.5F),
         TROT(0.0F, 0.5F, 0.5F, 0.0F),
-        PACE(0.0F, 0.5F, 0.0F, 0.5F);
+        PACE(0.0F, 0.5F, 0.0F, 0.5F),
+        GALLOP(0.0F, 0.5F, 0.0F, 0.5F);
 
         private final float frontLeft;
         private final float frontRight;
@@ -92,9 +91,9 @@ public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
 
     @Override
     public void animate(R body, AnimalStatus status, PlayProgress play, Pose pose) {
-        float amount = Math.min(1.0F, status.limbSwingAmount());
+        float amount = status.walkAmount();
         float leg = body.measurement(CommonMeasurement.LEG_LENGTH);
-        float phase = status.limbSwing() * VANILLA_CADENCE;
+        float phase = status.walkPhase();
 
         float frontLifted = step(pose, this.frontLeftFootTarget, phase + this.gait.frontLeft * Mth.TWO_PI, leg, amount)
                 + step(pose, this.frontRightFootTarget, phase + this.gait.frontRight * Mth.TWO_PI, leg, amount);

@@ -18,7 +18,7 @@ public final class SkeletonRecorder {
     private static final Map<Integer, Recording> RECORDINGS = new HashMap<>();
     private static final Deque<Joint> PARENTS = new ArrayDeque<>();
     private static Recording current;
-    private static ModelPartLinks currentSkeleton;
+    private static ModelPartLinks currentPartLinks;
 
     private SkeletonRecorder() {
     }
@@ -28,14 +28,14 @@ public final class SkeletonRecorder {
             return;
         }
         current = new Recording(new ArrayList<>(), new ArrayList<>(body.debugPoints()));
-        currentSkeleton = partLinks;
+        currentPartLinks = partLinks;
         PARENTS.clear();
         RECORDINGS.put(entityId, current);
     }
 
     public static void end() {
         current = null;
-        currentSkeleton = null;
+        currentPartLinks = null;
         PARENTS.clear();
     }
 
@@ -43,7 +43,7 @@ public final class SkeletonRecorder {
         if (current == null) {
             return null;
         }
-        Joint joint = currentSkeleton.jointOf(part);
+        Joint joint = currentPartLinks.jointOf(part);
         if (joint == null) {
             return null;
         }

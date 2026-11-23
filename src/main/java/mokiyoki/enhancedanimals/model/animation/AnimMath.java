@@ -10,39 +10,35 @@ public final class AnimMath {
         return Mth.clamp(value, 0.0F, 1.0F);
     }
 
-    public static float smoothstep(float t) {
-        t = clamp01(t);
-        return t * t * (3.0F - 2.0F * t);
+    public static float smoothstep(float progress) {
+        float clamped = clamp01(progress);
+        return clamped * clamped * (3.0F - 2.0F * clamped);
     }
 
-    public static float easeOut(float t) {
-        t = clamp01(t);
-        return 1.0F - (1.0F - t) * (1.0F - t);
+    public static float easeOutQuad(float progress) {
+        float remaining = 1.0F - clamp01(progress);
+        return 1.0F - remaining * remaining;
     }
 
-    public static float easeIn(float t) {
-        t = clamp01(t);
-        return t * t;
+    public static float easeInQuad(float progress) {
+        float clamped = clamp01(progress);
+        return clamped * clamped;
     }
 
-    public static float lerp(float from, float to, float t) {
-        return from + (to - from) * t;
+    public static float lerp(float from, float to, float fraction) {
+        return from + (to - from) * fraction;
     }
 
-    public static float remap(float value, float fromMin, float fromMax, float toMin, float toMax) {
-        return toMin + (toMax - toMin) * clamp01((value - fromMin) / (fromMax - fromMin));
-    }
-
-    public static float wave(float seconds, float cyclesPerSecond) {
+    public static float sineWave(float seconds, float cyclesPerSecond) {
         return Mth.sin(seconds * cyclesPerSecond * Mth.TWO_PI);
     }
 
-    public static float wave01(float seconds, float cyclesPerSecond) {
-        return 0.5F + 0.5F * wave(seconds, cyclesPerSecond);
+    public static float sineWave01(float seconds, float cyclesPerSecond) {
+        return 0.5F + 0.5F * sineWave(seconds, cyclesPerSecond);
     }
 
-    public static float approach(float current, float target, float responsiveness, float deltaSeconds) {
-        return current + (target - current) * smoothingFactor(responsiveness, deltaSeconds);
+    public static float damp(float current, float target, float responsiveness, float deltaSeconds) {
+        return lerp(current, target, smoothingFactor(responsiveness, deltaSeconds));
     }
 
     public static float smoothingFactor(float responsiveness, float deltaSeconds) {

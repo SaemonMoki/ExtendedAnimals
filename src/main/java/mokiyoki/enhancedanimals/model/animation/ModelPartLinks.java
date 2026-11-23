@@ -26,7 +26,7 @@ public final class ModelPartLinks {
 
     public ModelPartLinks bind(Joint joint, WrappedModelPart part) {
         if (joint.getClass() != this.jointType) {
-            throw new IllegalArgumentException(joint.getClass().getSimpleName() + "." + joint.name() + " can't be bound in a " + this.jointType.getSimpleName() + " skeleton");
+            throw new IllegalArgumentException(joint.getClass().getSimpleName() + "." + joint.name() + " can't be bound in " + this.jointType.getSimpleName() + " part links");
         }
         if (joint.isVirtual()) {
             throw new IllegalArgumentException(joint + " is a virtual joint and can't be bound to a model part");

@@ -10,8 +10,6 @@ import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import net.minecraft.util.Mth;
 
 public final class BipedWalk<R extends AnimalRig> implements Move<R> {
-    private static final float VANILLA_CADENCE = 0.6662F;
-
     private final Joint bodyJoint;
     private final Joint leftFootTarget;
     private final Joint rightFootTarget;
@@ -52,9 +50,9 @@ public final class BipedWalk<R extends AnimalRig> implements Move<R> {
 
     @Override
     public void animate(R body, AnimalStatus status, PlayProgress play, Pose pose) {
-        float amount = Math.min(1.0F, status.limbSwingAmount());
+        float amount = status.walkAmount();
         float leg = body.measurement(CommonMeasurement.LEG_LENGTH);
-        float phase = status.limbSwing() * VANILLA_CADENCE;
+        float phase = status.walkPhase();
 
         step(pose, this.rightFootTarget, phase, leg, amount);
         step(pose, this.leftFootTarget, phase + Mth.PI, leg, amount);

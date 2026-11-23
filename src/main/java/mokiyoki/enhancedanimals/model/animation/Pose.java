@@ -1,12 +1,12 @@
 package mokiyoki.enhancedanimals.model.animation;
 
-import java.util.Arrays;
-
 public final class Pose {
     private final Class<? extends Joint> jointType;
     private final int size;
     private final float[] values;
     private final boolean[] touched;
+    private final int[] touchedIndices;
+    private int touchedCount;
     private final Pose rest;
 
     private Pose(Class<? extends Joint> jointType, Pose rest) {
@@ -14,6 +14,7 @@ public final class Pose {
         this.size = Joint.allOf(jointType).size() * Motion.COUNT;
         this.values = new float[this.size];
         this.touched = new boolean[this.size];
+        this.touchedIndices = new int[this.size];
         this.rest = rest;
     }
 
@@ -70,17 +71,24 @@ public final class Pose {
         return this.touched[index(joint, channel)];
     }
 
+    private void markTouched(int i) {
+        if (!this.touched[i]) {
+            this.touched[i] = true;
+            this.touchedIndices[this.touchedCount++] = i;
+        }
+    }
+
     public Pose add(Joint joint, Motion channel, float amount) {
         int i = index(joint, channel);
         this.values[i] += amount;
-        this.touched[i] = true;
+        markTouched(i);
         return this;
     }
 
     public Pose set(Joint joint, Motion channel, float value) {
         int i = index(joint, channel);
         this.values[i] = value - restValue(i);
-        this.touched[i] = true;
+        markTouched(i);
         return this;
     }
 
@@ -116,15 +124,14 @@ public final class Pose {
     public Pose rotateYTo(Joint joint, float y) { return set(joint, Motion.ROTATE_Y, y); }
     public Pose rotateZTo(Joint joint, float z) { return set(joint, Motion.ROTATE_Z, z); }
 
-    public Pose blendTowards(Joint joint, Motion channel, float target, float amount) {
-        float current = get(joint, channel);
-        return set(joint, channel, current + (target - current) * amount);
+    public Pose lerpTowards(Joint joint, Motion channel, float target, float fraction) {
+        return set(joint, channel, AnimMath.lerp(get(joint, channel), target, fraction));
     }
 
     public Pose takeOver(Joint... joints) {
         for (Joint joint : joints) {
             for (Motion channel : Motion.values()) {
-                this.touched[index(joint, channel)] = true;
+                markTouched(index(joint, channel));
             }
         }
         return this;
@@ -132,53 +139,64 @@ public final class Pose {
 
     public Pose takeOverRotation(Joint... joints) {
         for (Joint joint : joints) {
-            this.touched[index(joint, Motion.ROTATE_X)] = true;
-            this.touched[index(joint, Motion.ROTATE_Y)] = true;
-            this.touched[index(joint, Motion.ROTATE_Z)] = true;
+            markTouched(index(joint, Motion.ROTATE_X));
+            markTouched(index(joint, Motion.ROTATE_Y));
+            markTouched(index(joint, Motion.ROTATE_Z));
         }
         return this;
     }
 
     public void clear() {
-        Arrays.fill(this.values, 0.0F);
-        Arrays.fill(this.touched, false);
+        for (int k = 0; k < this.touchedCount; k++) {
+            int i = this.touchedIndices[k];
+            this.values[i] = 0.0F;
+            this.touched[i] = false;
+        }
+        this.touchedCount = 0;
     }
 
     public void copyFrom(Pose other) {
         checkSameType(other);
         System.arraycopy(other.values, 0, this.values, 0, this.size);
         System.arraycopy(other.touched, 0, this.touched, 0, this.size);
+        System.arraycopy(other.touchedIndices, 0, this.touchedIndices, 0, other.touchedCount);
+        this.touchedCount = other.touchedCount;
     }
 
     void blendOver(Pose ruleOffsets, Pose ruleRest, float weight, MixMode mixMode) {
         checkSameType(ruleOffsets);
-        for (int i = 0; i < this.size; i++) {
-            if (ruleOffsets.touched[i]) {
-                float offset = ruleOffsets.values[i];
-                if (mixMode == MixMode.ADD_ON_TOP) {
-                    this.values[i] += offset * weight;
-                } else {
-                    float target = ruleRest.values[i] + offset;
-                    this.values[i] += (target - this.values[i]) * weight;
-                }
-                this.touched[i] = true;
+        for (int k = 0; k < ruleOffsets.touchedCount; k++) {
+            int i = ruleOffsets.touchedIndices[k];
+            float offset = ruleOffsets.values[i];
+            if (mixMode == MixMode.ADD_ON_TOP) {
+                this.values[i] += offset * weight;
+            } else {
+                float target = ruleRest.values[i] + offset;
+                this.values[i] = AnimMath.lerp(this.values[i], target, weight);
             }
+            markTouched(i);
         }
     }
 
-    void smoothTowards(Pose target, float amount) {
+    void smoothTowards(Pose target, float fraction) {
         checkSameType(target);
-        for (int i = 0; i < this.size; i++) {
+        int kept = 0;
+        for (int k = 0; k < this.touchedCount; k++) {
+            int i = this.touchedIndices[k];
             if (target.touched[i]) {
-                if (this.touched[i]) {
-                    this.values[i] += (target.values[i] - this.values[i]) * amount;
-                } else {
-                    this.values[i] = target.values[i];
-                    this.touched[i] = true;
-                }
+                this.values[i] = AnimMath.lerp(this.values[i], target.values[i], fraction);
+                this.touchedIndices[kept++] = i;
             } else {
                 this.values[i] = 0.0F;
                 this.touched[i] = false;
+            }
+        }
+        this.touchedCount = kept;
+        for (int k = 0; k < target.touchedCount; k++) {
+            int i = target.touchedIndices[k];
+            if (!this.touched[i]) {
+                this.values[i] = target.values[i];
+                markTouched(i);
             }
         }
     }

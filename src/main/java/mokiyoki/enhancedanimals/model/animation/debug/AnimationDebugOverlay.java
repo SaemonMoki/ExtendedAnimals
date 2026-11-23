@@ -52,23 +52,23 @@ public final class AnimationDebugOverlay {
                 orNone(AnimationDebug.forcedRule()), orNone(AnimationDebug.forcedStateName())), GREY));
 
         Entity entity = targetId == -1 ? null : minecraft.level.getEntity(targetId);
-        AnimationInstance<?> state = entity instanceof EnhancedAnimalAbstract animal ? stateOf(animal) : null;
-        if (state == null || state.animator() == null) {
+        AnimationInstance<?> instance = entity instanceof EnhancedAnimalAbstract animal ? animationOf(animal) : null;
+        if (instance == null || instance.animator() == null) {
             lines.add(new Line("Look at an animated animal to inspect it", WHITE));
         } else {
-            lines.add(new Line(String.format("%s  #%d  animator '%s'", entity.getName().getString(), entity.getId(), state.animator().name()), WHITE));
-            if (state.state() != null) {
-                lines.add(new Line(String.format("state %s  (%.1fs)", state.state().name(), state.secondsInState()), WHITE));
+            lines.add(new Line(String.format("%s  #%d  animator '%s'", entity.getName().getString(), entity.getId(), instance.animator().name()), WHITE));
+            if (instance.state() != null) {
+                lines.add(new Line(String.format("state %s  (%.1fs)", instance.state().name(), instance.secondsInState()), WHITE));
             }
             lines.add(new Line("rules  (weight, time, mode)", GREY));
-            for (AnimationInstance.RuleStatus rule : state.ruleStatuses()) {
+            for (AnimationInstance.RuleStatus rule : instance.ruleStatuses()) {
                 String time = rule.playing() || rule.weight() > 0.0F
                         ? (Float.isInfinite(rule.length()) ? String.format("%.1fs", rule.seconds()) : String.format("%.1f/%.1fs", rule.seconds(), rule.length()))
                         : "";
                 lines.add(new Line(String.format(" %s %-11s %4.2f  %-9s %s", rule.weight() > 0.0F ? ">" : " ", rule.name(), rule.weight(), time, rule.mode()),
                         rule.weight() > 0.0F ? GREEN : GREY));
             }
-            AnimalRig body = state.body();
+            AnimalRig body = instance.body();
             StringBuilder measurements = new StringBuilder("measurements");
             for (Map.Entry<Measurement, Float> measure : body.measurements().entrySet()) {
                 measurements.append(String.format("  %s %.2f", measure.getKey().displayName(), measure.getValue()));
@@ -96,14 +96,14 @@ public final class AnimationDebugOverlay {
 
     private static void updateTarget(Minecraft minecraft) {
         Entity looked = minecraft.crosshairPickEntity;
-        if (looked instanceof EnhancedAnimalAbstract animal && stateOf(animal) != null) {
+        if (looked instanceof EnhancedAnimalAbstract animal && animationOf(animal) != null) {
             targetId = looked.getId();
         } else if (minecraft.level == null || (targetId != -1 && minecraft.level.getEntity(targetId) == null)) {
             targetId = -1;
         }
     }
 
-    private static AnimationInstance<?> stateOf(EnhancedAnimalAbstract animal) {
+    private static AnimationInstance<?> animationOf(EnhancedAnimalAbstract animal) {
         AnimalModelData data = animal.getModelData();
         return data == null ? null : data.animationInstance();
     }

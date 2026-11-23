@@ -6,37 +6,37 @@ public final class TwoBoneIK {
     private TwoBoneIK() {
     }
 
-    public static Result solve(float hipY, float hipZ, float targetY, float targetZ, float upperLength, float lowerLength, Bend bend, Result out) {
-        float dy = targetY - hipY;
-        float dz = targetZ - hipZ;
-        float rawDistance = Mth.sqrt(dy * dy + dz * dz);
+    public static Result solve(float rootY, float rootZ, float targetY, float targetZ, float upperLength, float lowerLength, Bend bend, Result result) {
+        float offsetY = targetY - rootY;
+        float offsetZ = targetZ - rootZ;
+        float rawDistance = Mth.sqrt(offsetY * offsetY + offsetZ * offsetZ);
         float minReach = Math.abs(upperLength - lowerLength) + 0.001F;
         float maxReach = upperLength + lowerLength - 0.0001F;
         float distance = Mth.clamp(rawDistance, minReach, maxReach);
 
-        float towardTarget = rawDistance > 0.0001F ? (float) Math.atan2(dz, dy) : 0.0F;
+        float towardTarget = rawDistance > 0.0001F ? (float) Math.atan2(offsetZ, offsetY) : 0.0F;
         if (rawDistance >= upperLength + lowerLength) {
-            out.upperAngle = towardTarget;
-            out.lowerAngle = towardTarget;
-            out.kneeY = hipY + upperLength * Mth.cos(towardTarget);
-            out.kneeZ = hipZ + upperLength * Mth.sin(towardTarget);
-            out.fold = 0.0F;
-            out.reachable = rawDistance <= upperLength + lowerLength + 0.0001F;
-            return out;
+            result.upperAngle = towardTarget;
+            result.lowerAngle = towardTarget;
+            result.kneeY = rootY + upperLength * Mth.cos(towardTarget);
+            result.kneeZ = rootZ + upperLength * Mth.sin(towardTarget);
+            result.fold = 0.0F;
+            result.reachable = rawDistance <= upperLength + lowerLength + 0.0001F;
+            return result;
         }
-        float cosHip = (upperLength * upperLength + distance * distance - lowerLength * lowerLength) / (2.0F * upperLength * distance);
-        float hipBend = (float) Math.acos(Mth.clamp(cosHip, -1.0F, 1.0F));
+        float cosRootBend = (upperLength * upperLength + distance * distance - lowerLength * lowerLength) / (2.0F * upperLength * distance);
+        float rootBend = (float) Math.acos(Mth.clamp(cosRootBend, -1.0F, 1.0F));
 
-        out.upperAngle = towardTarget + (bend == Bend.KNEE_BACKWARD ? hipBend : -hipBend);
-        out.kneeY = hipY + upperLength * Mth.cos(out.upperAngle);
-        out.kneeZ = hipZ + upperLength * Mth.sin(out.upperAngle);
+        result.upperAngle = towardTarget + (bend == Bend.KNEE_BACKWARD ? rootBend : -rootBend);
+        result.kneeY = rootY + upperLength * Mth.cos(result.upperAngle);
+        result.kneeZ = rootZ + upperLength * Mth.sin(result.upperAngle);
 
-        float reachedY = hipY + distance * Mth.cos(towardTarget);
-        float reachedZ = hipZ + distance * Mth.sin(towardTarget);
-        out.lowerAngle = (float) Math.atan2(reachedZ - out.kneeZ, reachedY - out.kneeY);
-        out.fold = 1.0F - (distance - minReach) / Math.max(0.0001F, maxReach - minReach);
-        out.reachable = rawDistance >= minReach && rawDistance <= maxReach + 0.0001F;
-        return out;
+        float reachedY = rootY + distance * Mth.cos(towardTarget);
+        float reachedZ = rootZ + distance * Mth.sin(towardTarget);
+        result.lowerAngle = (float) Math.atan2(reachedZ - result.kneeZ, reachedY - result.kneeY);
+        result.fold = 1.0F - (distance - minReach) / Math.max(0.0001F, maxReach - minReach);
+        result.reachable = rawDistance >= minReach && rawDistance <= maxReach + 0.0001F;
+        return result;
     }
 
     public enum Bend {

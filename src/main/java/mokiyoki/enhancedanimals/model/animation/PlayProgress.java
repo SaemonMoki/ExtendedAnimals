@@ -1,5 +1,7 @@
 package mokiyoki.enhancedanimals.model.animation;
 
+import net.minecraft.util.Mth;
+
 import java.util.Random;
 
 public final class PlayProgress {
@@ -123,13 +125,13 @@ public final class PlayProgress {
     public boolean switchOnAndOffRandomly(float onMinSeconds, float onMaxSeconds, float offMinSeconds, float offMaxSeconds) {
         if (this.alternateSwitchAt < 0.0F) {
             this.alternateOn = true;
-            this.alternateSwitchAt = this.seconds + AnimMath.lerp(onMinSeconds, onMaxSeconds, this.random.nextFloat());
+            this.alternateSwitchAt = this.seconds + Mth.randomBetween(this.random, onMinSeconds, onMaxSeconds);
         }
         while (this.seconds >= this.alternateSwitchAt) {
             this.alternateOn = !this.alternateOn;
             float min = this.alternateOn ? onMinSeconds : offMinSeconds;
             float max = this.alternateOn ? onMaxSeconds : offMaxSeconds;
-            this.alternateSwitchAt += Math.max(0.05F, AnimMath.lerp(min, max, this.random.nextFloat()));
+            this.alternateSwitchAt += Math.max(0.05F, Mth.randomBetween(this.random, min, max));
         }
         return this.alternateOn;
     }

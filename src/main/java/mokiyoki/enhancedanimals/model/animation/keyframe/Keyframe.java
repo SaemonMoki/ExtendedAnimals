@@ -11,11 +11,14 @@ public record Keyframe(float timestamp, Value target, KeyframeTrack.Interpolatio
 
     @FunctionalInterface
     public interface Value {
-        Vector3f resolve(AnimalRig body);
+        Vector3f resolve(AnimalRig body, Vector3f into);
 
         static Value constant(Vector3f vector) {
             Vector3f copy = vector.copy();
-            return body -> copy;
+            return (body, into) -> {
+                into.load(copy);
+                return into;
+            };
         }
     }
 }

@@ -235,6 +235,7 @@ public abstract class EnhancedAnimalChestedAbstract extends EnhancedAnimalAbstra
         if (enhancedAnimal.isAlive()) {
             ItemStack otherCarpet = this.getEnhancedInventory().getItem(4);
             ItemStack equipedBlanket = new ItemStack(blanketItemStack.getItem(), 1).setHoverName(blanketItemStack.getHoverName());
+            equipedBlanket.setTag(blanketItemStack.getOrCreateTag());
             if (blanketItemStack.getTagElement("tradersblanket") != null) {
                 equipedBlanket.getOrCreateTagElement("eanimod_equipment").putString("blanket", "trader");
             }

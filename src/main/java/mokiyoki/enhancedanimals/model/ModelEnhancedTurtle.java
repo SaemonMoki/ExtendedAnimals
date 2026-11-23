@@ -209,13 +209,10 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
     }
 
     protected Map<String, Vector3f> saveAnimationValues(TurtlePhenotype animal) {
-        Map<String, Vector3f> map = new HashMap<>();
-        return map;
+        return new HashMap<>();
     }
 
-    private void setupInitialAnimationValues(T entityIn, TurtleModelData modelData, TurtlePhenotype turtle) {
-
-    }
+    private void setupInitialAnimationValues(T entityIn, TurtleModelData modelData, TurtlePhenotype turtle) {}
 
     @Override
     public void setupAnim(T entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {

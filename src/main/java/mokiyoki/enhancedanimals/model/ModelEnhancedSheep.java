@@ -527,8 +527,20 @@ public class ModelEnhancedSheep<T extends EnhancedSheep> extends EnhancedAnimalM
             resetCubes();
 
             super.renderToBuffer(this.sheepModelData, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-
             Map<String, List<Float>> mapOfScale = new HashMap<>();
+
+            if (sheepModelData.isWet || sheepModelData.dryness < 0.5F) {
+                red *= WET;
+                green *= WET;
+                blue *= WET;
+            } else if (sheepModelData.dryness != 1.0F) {
+                if (sheepModelData.dryness >= 0.5F) {
+                    red = sheepModelData.dryness;
+                    green = sheepModelData.dryness;
+                    blue = sheepModelData.dryness;
+                }
+            }
+
             /**
              *      Wool
              */
@@ -872,6 +884,8 @@ public class ModelEnhancedSheep<T extends EnhancedSheep> extends EnhancedAnimalM
             }
 
             articulateLegs();
+
+            handleWetness(this.sheepModelData);
 
             saveAnimationValues(this.sheepModelData, sheep);
         }

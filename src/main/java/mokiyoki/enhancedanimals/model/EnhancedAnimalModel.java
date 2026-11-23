@@ -30,6 +30,8 @@ import java.util.function.Function;
 public abstract class EnhancedAnimalModel<T extends EnhancedAnimalAbstract & LerpingModel> extends GAModel<T> {
     protected static final float PI_FRACTION = 1.0F/Mth.PI;
     protected static final float HALF_PI_FRACTION = 1.0F/Mth.HALF_PI;
+    protected static final float WET = 0.5F;
+    protected static final float DRY = 1.5F;
 
     protected WrappedModelPart eyes;
     protected WrappedModelPart chests;
@@ -133,7 +135,20 @@ public abstract class EnhancedAnimalModel<T extends EnhancedAnimalAbstract & Ler
 
     }
 
-
+    protected void handleWetness(AnimalModelData modelData) {
+        float wet = -120F;
+        if (modelData.isWet) {
+            if (modelData.dryness != wet) {
+                modelData.dryness = wet;
+            }
+        } else if (modelData.dryness != 1F) {
+            if (modelData.dryness < 0F) {
+                modelData.dryness += 0.05F;
+            } else {
+                modelData.dryness = modelData.dryness < 0.5F ? 0.5F : lerpTo(0.01F, modelData.dryness, 1.0F);
+            }
+        }
+    }
 
     protected AnimalModelData getCreateAnimalModelData(T enhancedAnimal) {
         if (enhancedAnimal.getModelData() != null) {
@@ -183,6 +198,7 @@ public abstract class EnhancedAnimalModel<T extends EnhancedAnimalAbstract & Ler
         if (animalModelData.isEating == 0 && enhancedAnimal.isGrazing()) {
             animalModelData.isEating = -1;
         }
+        animalModelData.isWet = enhancedAnimal.isWet();
         additionalUpdateModelDataInfo(animalModelData, enhancedAnimal);
     }
 

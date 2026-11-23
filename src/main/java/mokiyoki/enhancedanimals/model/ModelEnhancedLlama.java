@@ -896,6 +896,18 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
             super.renderToBuffer(this.llamaModelData, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
             Map<String, List<Float>> mapOfScale = new HashMap<>();
 
+            if (llamaModelData.isWet || llamaModelData.dryness < 0.5F) {
+                red *= WET;
+                green *= WET;
+                blue *= WET;
+            } else if (llamaModelData.dryness != 1.0F) {
+                if (llamaModelData.dryness >= 0.5F) {
+                    red = llamaModelData.dryness;
+                    green = llamaModelData.dryness;
+                    blue = llamaModelData.dryness;
+                }
+            }
+
             int maxCoatLength =this.llamaModelData.growthAmount == 1.0F ? llama.maxCoat : (int)(llama.maxCoat*this.llamaModelData.growthAmount);
 
             this.neck.show(this.llamaModelData.coatlength == -1);
@@ -1127,6 +1139,8 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
             if (this.llamaModelData.saddle != SaddleType.NONE) {
                 orientateSaddle(this.llamaModelData.coatlength >= 1 ? this.llamaModelData.coatlength / 1.825F : this.llamaModelData.coatlength, this.llamaModelData.saddle);
             }
+
+            handleWetness(this.llamaModelData);
 
             saveAnimationValues(this.llamaModelData, llama);
         }

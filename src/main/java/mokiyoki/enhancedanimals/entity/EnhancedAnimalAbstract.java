@@ -167,6 +167,8 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     private int blink = 0;
     private int earTwitchTicker = 0;
     private int earTwitch = 0;
+    private boolean isWet;
+    private float moistureWrongness;
 
     //Parent
 //    protected EnhancedAnimalAbstract parent = null;
@@ -549,6 +551,10 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
 
     public boolean isRainingInLevel() {
         return this.getLevel().getLevelData().isRaining();
+    }
+
+    public boolean isWet() {
+        return this.isWet;
     }
 
     public AIStatus getAIStatus() {
@@ -1002,6 +1008,12 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
             this.earTwitchTicker--;
         } else {
             this.earTwitchTicker++;
+        }
+
+        if (!this.isWet && this.isInWaterRainOrBubble()) {
+            this.isWet = true;
+        } else if (this.isWet && !this.isInWaterRainOrBubble()) {
+            this.isWet = false;
         }
 
     }

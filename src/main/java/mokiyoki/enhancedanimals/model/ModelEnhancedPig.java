@@ -652,8 +652,19 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
 
             resetCubes();
             super.renderToBuffer(this.pigModelData, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-
             Map<String, List<Float>> mapOfScale = new HashMap<>();
+
+            if (pigModelData.isWet || pigModelData.dryness < 0.5F) {
+                red *= WET;
+                green *= WET;
+                blue *= WET;
+            } else if (pigModelData.dryness != 1.0F) {
+                if (pigModelData.dryness >= 0.5F) {
+                    red = pigModelData.dryness;
+                    green = pigModelData.dryness;
+                    blue = pigModelData.dryness;
+                }
+            }
 
             this.waddleLeft.show(pig.hasWaddles);
             this.waddleRight.show(pig.hasWaddles);
@@ -960,6 +971,8 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
                     }
                 }
             }
+
+            handleWetness(this.pigModelData);
 
            saveAnimationValues(this.pigModelData, pig);
         }

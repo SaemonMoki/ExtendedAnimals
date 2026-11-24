@@ -50,10 +50,11 @@ public final class Animator<R extends AnimalRig> {
         deltaSeconds *= AnimationDebug.timeScale();
         instance.clock += deltaSeconds;
 
-        if (AnimationDebug.wantsFakeWalk() && limbSwingAmount < 0.01F) {
-            instance.fakeLimbSwing += deltaSeconds * 20.0F * AnimationDebug.FAKE_WALK_SWING_AMOUNT;
+        float fakeSwingAmount = AnimationDebug.fakeSwingAmount();
+        if (fakeSwingAmount > 0.0F && limbSwingAmount < 0.01F) {
+            instance.fakeLimbSwing += deltaSeconds * 20.0F * fakeSwingAmount;
             limbSwing = instance.fakeLimbSwing;
-            limbSwingAmount = AnimationDebug.FAKE_WALK_SWING_AMOUNT;
+            limbSwingAmount = fakeSwingAmount;
         }
 
         R body = instance.body;

@@ -214,7 +214,7 @@ Transitions are checked in order, and the first one that completes wins. Rules r
    So in `update`, call `invalidateRestPose()` whenever any value `buildRestPose` reads has changed (`CowRig` compares the phenotype; `ChickenRig` also compares sex, growth and comb growth).
    Debug points from `markDebugPoint` are only recorded while `/animdebug skeleton` or `labels` is on.
 3. `XState`: an enum of the animal's states.
-4. `XAnimations.build()`: a state machine plus rules. Reuse `moves/` (`BipedWalk`, `QuadrupedWalk`, `WingFlap`) and write new shared moves there.
+4. `XAnimations.build()`: a state machine plus rules. Reuse `moves/` (`BipedWalk`, `QuadrupedWalk`, `EarBounce`, `HeadBob`, `WingFlap`) and write new shared moves there.
    Shared moves are told which joints to move, e.g. `QuadrupedWalk.create(ROOT, FOOT_TARGET_FRONT_LEFT, FOOT_TARGET_FRONT_RIGHT, FOOT_TARGET_BACK_LEFT, FOOT_TARGET_BACK_RIGHT)`.
    Sheep, pigs, goats, llamas and horses can start from `CowRig`: four two-part legs with the same IK.
 5. Register it in `ModAnimators`.
@@ -243,8 +243,8 @@ All `/animdebug` commands are client-side. Run `/animdebug` on its own for the l
 | `/animdebug panel` | Shows the looked-at animal's state, every rule's weight and time, its measurements and its traits. |
 | `/animdebug speed 0.25` | Slow motion, or fast-forward with a value above 1. |
 | `/animdebug pause` / `resume` | Freezes animation time so you can inspect a pose. |
-| `/animdebug play <rule>` | Forces a rule on for every animal that has it. Tab completes. A rule with `walk` in its name (`walk`, `walkTail`) also makes standing animals walk on the spot, so the stride can be watched without moving them. Real walking is unaffected. |
-| `/animdebug state <state>` | Forces a state, e.g. `ASLEEP` (works for chickens and cows). |
+| `/animdebug play <rule>` | Forces a rule on for every animal that has it. Tab completes. A rule with `walk` in its name (`walk`, `walkTail`) also makes standing animals walk on the spot, and one with `gallop` or `run` in its name gallops on the spot, so the stride can be watched without moving them. Real walking is unaffected. |
+| `/animdebug state <state>` | Forces a state, e.g. `ASLEEP` (works for chickens and cows). Forcing `RUNNING` also gallops standing cows on the spot, with every running rule (knees, tail, ears, head). |
 | `/animdebug stop` | Releases forced rules and states. |
 | `/animdebug lineup chicken` | Spawns a row of chickens that share one genome but differ in body: long legs, creeper legs, upright, level, bantam, crested, rumpless, a rooster, a chick and so on. They don't walk away. Needs cheats. |
 | `/animdebug lineup cow` | The same for cows: a bull, a calf, dwarfs, polled, long horns, wide and narrow bodies, a hump, floppy and small ears, hairy. |
@@ -297,17 +297,26 @@ Chicken-only traits are fields on `ChickenRig` (`phenotype`, `female`, `brooding
 Used by cows, mooshrooms and mooblooms.
 
 **States** (`CowState`): `STANDING` → `ASLEEP` (after 0.5–10 s of sleeping while still), and back when it wakes or moves.
+`STANDING` → `RUNNING` once it has moved faster than 0.16 blocks per tick (`status.groundSpeed()`) for 0.15 s, and back once it has been under 0.12 for 0.25 s.
+A walking cow covers about 0.085 blocks per tick and a panicking one about 0.19, so only panicking (and anything as fast) gallops; the gap between the two speeds stops it flickering between walk and gallop.
 
 **Rules, in order (later wins):**
 
 | Rule | Plays | Moves |
 |---|---|---|
 | `walk` | while moving, standing | `QuadrupedWalk` in a four-beat `WALK` gait: hooves stride and lift, body lowers slightly and pitches nose-down while front hooves are up (`bodyPitch`), and rolls so each side rises while its legs swing and dips while they bear weight (`bodyRoll`). Legs follow the hooves, straight unless a rule bends the knees. |
+| `gallop` | while moving, in `RUNNING` | `QuadrupedWalk` in a transverse `GALLOP` gait (left hind, right hind, then left fore, right fore). The body rises once per stride and rocks front to back (`bodyPitch` -0.05: the forehand lifts while the front legs reach), and the rump is carried higher than the shoulders (`rumpLift` 0.06). It crouches 0.14 of a leg so the raised hind hooves still reach the ground; the front knees take up the rest. Full stride is reached at a limb swing of 0.7 (`fullStrideAt`), since a panicking cow's limb swing sits around 0.75. |
+| `gallopKnees` | in `RUNNING` | Turns on knee bending (`CowRig.bendKnees`) so the legs fold through the stride instead of swinging straight. |
+| `gallopTail` | in `RUNNING` | Tail lifts away from the rump and sways with the stride. |
 | `walkTail` | while moving | Tail sways with the stride. |
-| `look` | while the head has a look target | Neck and head share the turn, the hump follows. |
+| `look` | while the head has a look target, standing or running | Neck and head share the turn, the hump follows. |
 | `graze` | when grazing (4.5 s) | Head goes down 2 s in, then chews. |
 | `earTwitch` | every 1.5–31.5 s, standing | One ear flicks. |
 | `sleepEarTwitch` | every 1.5–61.5 s, asleep | The same, less often. |
+| `walkEars` | while moving, standing, added on top | `EarBounce` following the `walk` rule. The ears follow the head's slow motion a little late (`lag`, 0.08 of a stride): they sway with the body roll once per stride (`swing`) and droop and lift with the nose-down rocking, once per front footstep (`bounce`). The walk's motion is smoothed over a quarter stride first, so the quick per-footfall bob doesn't make them jitter. |
+| `walkHead` | while moving, standing, added on top | `HeadBob` following the `walk` rule: the head carries slightly lower (`dip`, 0.08 rad) and nods with the nose-down rocking once per front footstep (`nod`), a touch late (`lag`, 0.05 of a stride). Spread over the neck and head 75/25 with a `JointChain`. It is added on top after `look`, so it still bobs while the cow looks around. |
+| `gallopEars` | while moving, in `RUNNING`, added on top | `EarBounce` following the `gallop` rule, with a stronger `bounce` (3.2) since a gallop barely rolls side to side. |
+| `gallopHead` | while moving, in `RUNNING`, added on top | `HeadBob` following the `gallop` rule: carried lower (`dip` 0.15 rad) and nodding with the rocking once per stride (`nod` 2.4). |
 | `tailSwish` (clip) | every 4–30 s, standing | Tail flicks to one side (`randomlyMirrored`). |
 | `lieDown` (clip) | in `ASLEEP` | Body lowers by `SIT_DROP` while straight legs fold flat at the hip: front legs forward 90° and hips 3 px lower, back legs back 90° and hips 3 px further back. Settles quickly then eases in over 2 s. |
 | `restHead` | in `ASLEEP` | Neck and head turn to a random side. |

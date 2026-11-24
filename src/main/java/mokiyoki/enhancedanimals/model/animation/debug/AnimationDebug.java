@@ -4,6 +4,7 @@ import java.util.List;
 
 public final class AnimationDebug {
     public static final float FAKE_WALK_SWING_AMOUNT = 0.6F;
+    public static final float FAKE_RUN_SWING_AMOUNT = 0.8F;
 
     private static boolean showSkeleton;
     private static boolean showLabels;
@@ -24,8 +25,22 @@ public final class AnimationDebug {
         return forcedRule != null && forcedRule.equals(ruleName);
     }
 
-    public static boolean wantsFakeWalk() {
-        return forcedRule != null && forcedRule.toLowerCase().contains("walk");
+    public static float fakeSwingAmount() {
+        if (namesRunning(forcedRule) || namesRunning(forcedState)) {
+            return FAKE_RUN_SWING_AMOUNT;
+        }
+        if (forcedRule != null && forcedRule.toLowerCase().contains("walk")) {
+            return FAKE_WALK_SWING_AMOUNT;
+        }
+        return 0.0F;
+    }
+
+    private static boolean namesRunning(String name) {
+        if (name == null) {
+            return false;
+        }
+        String lower = name.toLowerCase();
+        return lower.contains("gallop") || lower.contains("run");
     }
 
     public static Enum<?> forcedState(List<Enum<?>> states) {

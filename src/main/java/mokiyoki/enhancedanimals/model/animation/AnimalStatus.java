@@ -16,6 +16,7 @@ public final class AnimalStatus {
     private boolean moving;
     private boolean onGround;
     private float horizontalSpeedSqr;
+    private float groundSpeed;
     private float health;
     private Enum<?> state;
     private float secondsInState;
@@ -30,6 +31,9 @@ public final class AnimalStatus {
         this.headYaw = netHeadYawDegrees * Mth.DEG_TO_RAD;
         this.headPitch = headPitchDegrees * Mth.DEG_TO_RAD;
         this.horizontalSpeedSqr = (float) entity.getDeltaMovement().horizontalDistanceSqr();
+        double movedX = entity.getX() - entity.xOld;
+        double movedZ = entity.getZ() - entity.zOld;
+        this.groundSpeed = (float) Math.sqrt(movedX * movedX + movedZ * movedZ);
         this.moving = this.horizontalSpeedSqr > 1.0E-7F || entity.xOld != entity.getX() || entity.zOld != entity.getZ();
         this.onGround = entity.isOnGround();
         this.health = entity.getMaxHealth() > 0.0F ? entity.getHealth() / entity.getMaxHealth() : 1.0F;
@@ -58,6 +62,7 @@ public final class AnimalStatus {
     public boolean isMoving() { return this.moving; }
     public boolean isOnGround() { return this.onGround; }
     public float horizontalSpeedSqr() { return this.horizontalSpeedSqr; }
+    public float groundSpeed() { return this.groundSpeed; }
     public float health() { return this.health; }
     public boolean isHurt() { return this.health < 1.0F; }
     public Enum<?> state() { return this.state; }

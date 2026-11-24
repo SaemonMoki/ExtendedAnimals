@@ -34,6 +34,15 @@ public final class CowMoves {
         pose.rotateZ(TAIL_TIP, HALF_PI * 0.2F * sway);
     }
 
+    public static void gallopTail(CowRig body, AnimalStatus status, PlayProgress play, Pose pose) {
+        float sway = Mth.cos(status.walkPhase()) * Math.min(1.0F, status.limbSwingAmount());
+        pose.rotateX(TAIL_BASE, 0.6F);
+        pose.rotateZ(TAIL_BASE, HALF_PI * 0.1F * sway);
+        pose.rotateZ(TAIL_MID, HALF_PI * 0.15F * sway);
+        pose.rotateZ(TAIL, HALF_PI * 0.15F * sway);
+        pose.rotateZ(TAIL_TIP, HALF_PI * 0.2F * sway);
+    }
+
     public static void graze(CowRig body, AnimalStatus status, PlayProgress play, Pose pose) {
         float down = play.ramp(2.0F, 0.8F);
         boolean chewing = play.seconds() > 2.8F;

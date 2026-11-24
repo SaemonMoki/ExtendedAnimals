@@ -10,22 +10,29 @@ import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import net.minecraft.util.Mth;
 
 public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
+    private static final int SMOOTHING_SAMPLES = 8;
+    private static final float SMOOTHING_WINDOW = 0.25F * Mth.TWO_PI;
+
     public enum Gait {
-        WALK(0.25F, 0.75F, 0.0F, 0.5F),
-        TROT(0.0F, 0.5F, 0.5F, 0.0F),
-        PACE(0.0F, 0.5F, 0.0F, 0.5F),
-        GALLOP(0.0F, 0.5F, 0.0F, 0.5F);
+        WALK(0.25F, 0.75F, 0.0F, 0.5F, 4, 0.0F),
+        TROT(0.0F, 0.5F, 0.5F, 0.0F, 2, 0.0F),
+        PACE(0.0F, 0.5F, 0.0F, 0.5F, 2, 0.0F),
+        GALLOP(0.05F, 0.95F, 0.5F, 0.4F, 1, 0.25F);
 
         private final float frontLeft;
         private final float frontRight;
         private final float backLeft;
         private final float backRight;
+        private final int bobsPerStride;
+        private final float highestAt;
 
-        Gait(float frontLeft, float frontRight, float backLeft, float backRight) {
+        Gait(float frontLeft, float frontRight, float backLeft, float backRight, int bobsPerStride, float highestAtFractionOfStride) {
             this.frontLeft = frontLeft;
             this.frontRight = frontRight;
             this.backLeft = backLeft;
             this.backRight = backRight;
+            this.bobsPerStride = bobsPerStride;
+            this.highestAt = highestAtFractionOfStride;
         }
     }
 
@@ -41,6 +48,10 @@ public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
     private float bodyBob = 0.03F;
     private float bodyPitch = 0.0F;
     private float bodyRoll = 0.0F;
+    private float rumpLift = 0.0F;
+    private float fullStrideAt = 1.0F;
+    private final PhaseSignal rollSignal = this::bodyRollAt;
+    private final PhaseSignal pitchSignal = this::bodyPitchAt;
 
     private QuadrupedWalk(Joint bodyJoint, Joint frontLeft, Joint frontRight, Joint backLeft, Joint backRight) {
         this.bodyJoint = bodyJoint;
@@ -89,29 +100,80 @@ public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
         return this;
     }
 
+    public QuadrupedWalk<R> rumpLift(float radians) {
+        this.rumpLift = radians;
+        return this;
+    }
+
+    public QuadrupedWalk<R> fullStrideAt(float limbSwingAmount) {
+        this.fullStrideAt = limbSwingAmount;
+        return this;
+    }
+
+    public float amount(AnimalStatus status) {
+        return Math.min(1.0F, status.limbSwingAmount() / this.fullStrideAt);
+    }
+
     @Override
     public void animate(R body, AnimalStatus status, PlayProgress play, Pose pose) {
-        float amount = status.walkAmount();
+        float amount = amount(status);
         float leg = body.measurement(CommonMeasurement.LEG_LENGTH);
         float phase = status.walkPhase();
 
-        float frontLifted = step(pose, this.frontLeftFootTarget, phase + this.gait.frontLeft * Mth.TWO_PI, leg, amount)
-                + step(pose, this.frontRightFootTarget, phase + this.gait.frontRight * Mth.TWO_PI, leg, amount);
-        float backLifted = step(pose, this.backLeftFootTarget, phase + this.gait.backLeft * Mth.TWO_PI, leg, amount)
-                + step(pose, this.backRightFootTarget, phase + this.gait.backRight * Mth.TWO_PI, leg, amount);
+        step(pose, this.frontLeftFootTarget, phase + this.gait.frontLeft * Mth.TWO_PI, leg, amount);
+        step(pose, this.frontRightFootTarget, phase + this.gait.frontRight * Mth.TWO_PI, leg, amount);
+        step(pose, this.backLeftFootTarget, phase + this.gait.backLeft * Mth.TWO_PI, leg, amount);
+        step(pose, this.backRightFootTarget, phase + this.gait.backRight * Mth.TWO_PI, leg, amount);
 
-        pose.moveY(this.bodyJoint, (this.crouch + this.bodyBob * Math.abs(Mth.sin(phase * 2.0F))) * leg * amount);
-        pose.rotateX(this.bodyJoint, this.bodyPitch * (frontLifted - backLifted) * 0.5F * amount);
-
-        float leftUp = Mth.sin(phase + this.gait.frontLeft * Mth.TWO_PI) + Mth.sin(phase + this.gait.backLeft * Mth.TWO_PI);
-        float rightUp = Mth.sin(phase + this.gait.frontRight * Mth.TWO_PI) + Mth.sin(phase + this.gait.backRight * Mth.TWO_PI);
-        pose.rotateZ(this.bodyJoint, this.bodyRoll * Mth.clamp((leftUp - rightUp) * 0.35F, -1.0F, 1.0F) * amount);
+        pose.moveY(this.bodyJoint, bodyDropAt(phase, leg) * amount);
+        pose.rotateX(this.bodyJoint, (bodyPitchAt(phase) + this.rumpLift) * amount);
+        pose.rotateZ(this.bodyJoint, bodyRollAt(phase) * amount);
     }
 
-    private float step(Pose pose, Joint footTarget, float phase, float leg, float amount) {
-        float lifted = Math.max(0.0F, Mth.sin(phase));
+    public float bodyPitchAt(float phase) {
+        float frontLifted = lifted(phase + this.gait.frontLeft * Mth.TWO_PI) + lifted(phase + this.gait.frontRight * Mth.TWO_PI);
+        float backLifted = lifted(phase + this.gait.backLeft * Mth.TWO_PI) + lifted(phase + this.gait.backRight * Mth.TWO_PI);
+        return this.bodyPitch * (frontLifted - backLifted) * 0.5F;
+    }
+
+    public float bodyDropAt(float phase, float legLength) {
+        float sinceHighest = phase - this.gait.highestAt * Mth.TWO_PI;
+        return (this.crouch + this.bodyBob * Math.abs(Mth.sin(sinceHighest * this.gait.bobsPerStride * 0.5F))) * legLength;
+    }
+
+    public float bodyRollAt(float phase) {
+        float leftUp = Mth.sin(phase + this.gait.frontLeft * Mth.TWO_PI) + Mth.sin(phase + this.gait.backLeft * Mth.TWO_PI);
+        float rightUp = Mth.sin(phase + this.gait.frontRight * Mth.TWO_PI) + Mth.sin(phase + this.gait.backRight * Mth.TWO_PI);
+        return this.bodyRoll * Mth.clamp((leftUp - rightUp) * 0.35F, -1.0F, 1.0F);
+    }
+
+    public float smoothedBodyRollAt(float phase) {
+        return smoothed(this.rollSignal, phase);
+    }
+
+    public float smoothedBodyPitchAt(float phase) {
+        return smoothed(this.pitchSignal, phase);
+    }
+
+    private static float smoothed(PhaseSignal signal, float phase) {
+        float total = 0.0F;
+        for (int i = 0; i < SMOOTHING_SAMPLES; i++) {
+            total += signal.at(phase + SMOOTHING_WINDOW * ((i + 0.5F) / SMOOTHING_SAMPLES - 0.5F));
+        }
+        return total / SMOOTHING_SAMPLES;
+    }
+
+    @FunctionalInterface
+    private interface PhaseSignal {
+        float at(float phase);
+    }
+
+    private void step(Pose pose, Joint footTarget, float phase, float leg, float amount) {
         pose.moveZ(footTarget, this.stride * leg * Mth.cos(phase) * amount);
-        pose.moveY(footTarget, -this.lift * leg * lifted * amount);
-        return lifted;
+        pose.moveY(footTarget, -this.lift * leg * lifted(phase) * amount);
+    }
+
+    private static float lifted(float legPhase) {
+        return Math.max(0.0F, Mth.sin(legPhase));
     }
 }

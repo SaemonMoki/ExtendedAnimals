@@ -234,17 +234,16 @@ public abstract class EnhancedAnimalChestedAbstract extends EnhancedAnimalAbstra
         EnhancedAnimalChestedAbstract enhancedAnimal = (EnhancedAnimalChestedAbstract) target;
         if (enhancedAnimal.isAlive()) {
             ItemStack otherCarpet = this.getEnhancedInventory().getItem(4);
-            ItemStack equipedBlanket = new ItemStack(blanketItemStack.getItem(), 1).setHoverName(blanketItemStack.getHoverName());
+            ItemStack equipedBlanket = new ItemStack(blanketItemStack.getItem(), 1);
             equipedBlanket.setTag(blanketItemStack.getOrCreateTag());
             if (blanketItemStack.getTagElement("tradersblanket") != null) {
                 equipedBlanket.getOrCreateTagElement("eanimod_equipment").putString("blanket", "trader");
             }
-            // TODO we need a better way to not end up deleting itemstack data when equipped
             this.animalInventory.setItem(4, equipedBlanket);
             this.playSound(SoundEvents.LLAMA_SWAG, 0.5F, 1.0F);
             blanketItemStack.shrink(1);
             if (!otherCarpet.isEmpty()) {
-                player.setItemInHand(hand, otherCarpet);
+                player.addItem(otherCarpet);
             }
         }
 

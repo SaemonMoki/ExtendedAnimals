@@ -5,5 +5,6 @@ public enum EnvironmentEffect {
     MUDDY,
     DRIED_MUD,
     DIRTY,
+    DUSTY,
     SNOWY
 }

@@ -1,6 +1,6 @@
 package mokiyoki.enhancedanimals.model.animation;
 
-public final class Pose {
+public class Pose {
     private final Class<? extends Joint> jointType;
     private final int size;
     private final float[] values;
@@ -31,16 +31,7 @@ public final class Pose {
     }
 
     private int index(Joint joint, Motion channel) {
-        if (joint.getClass() != this.jointType) {
-            throw new IllegalArgumentException(joint.getClass().getSimpleName() + "." + joint.name() + " can't be used in a " + this.jointType.getSimpleName() + " pose");
-        }
         return joint.ordinal() * Motion.COUNT + channel.ordinal();
-    }
-
-    private void checkSameType(Pose other) {
-        if (other.jointType != this.jointType) {
-            throw new IllegalArgumentException("Can't mix a " + other.jointType.getSimpleName() + " pose with a " + this.jointType.getSimpleName() + " pose");
-        }
     }
 
     private float restValue(int i) {
@@ -78,6 +69,7 @@ public final class Pose {
         }
     }
 
+    //adds on top of whatever is already there
     public Pose add(Joint joint, Motion channel, float amount) {
         int i = index(joint, channel);
         this.values[i] += amount;
@@ -85,6 +77,7 @@ public final class Pose {
         return this;
     }
 
+    //sets the actual value, ignoring the rest pose REMEMBER THIS IF YOU DON'T KNOW WHY THE ANIMATION IS SUDDENLY SNAPPING CRAZY
     public Pose set(Joint joint, Motion channel, float value) {
         int i = index(joint, channel);
         this.values[i] = value - restValue(i);
@@ -128,6 +121,7 @@ public final class Pose {
         return set(joint, channel, AnimMath.lerp(get(joint, channel), target, fraction));
     }
 
+    //marks joints as ours without moving them so they hold still instead of getting moved by an earlier rule
     public Pose takeOver(Joint... joints) {
         for (Joint joint : joints) {
             for (Motion channel : Motion.values()) {
@@ -156,15 +150,14 @@ public final class Pose {
     }
 
     public void copyFrom(Pose other) {
-        checkSameType(other);
         System.arraycopy(other.values, 0, this.values, 0, this.size);
         System.arraycopy(other.touched, 0, this.touched, 0, this.size);
         System.arraycopy(other.touchedIndices, 0, this.touchedIndices, 0, other.touchedCount);
         this.touchedCount = other.touchedCount;
     }
 
+    //mixes a rule's pose into this one by its weight. add on top just adds the offsets, replace fades from what's there towards the rule's pose
     void blendOver(Pose ruleOffsets, Pose ruleRest, float weight, MixMode mixMode) {
-        checkSameType(ruleOffsets);
         for (int k = 0; k < ruleOffsets.touchedCount; k++) {
             int i = ruleOffsets.touchedIndices[k];
             float offset = ruleOffsets.values[i];
@@ -179,7 +172,6 @@ public final class Pose {
     }
 
     void smoothTowards(Pose target, float fraction) {
-        checkSameType(target);
         int kept = 0;
         for (int k = 0; k < this.touchedCount; k++) {
             int i = this.touchedIndices[k];

@@ -10,17 +10,14 @@ import net.minecraft.util.Mth;
 import static net.minecraft.util.Mth.HALF_PI;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint.*;
 
-public final class ChickenMoves {
-
-    private ChickenMoves() {
-    }
+public class ChickenMoves {
 
     public static void lookAround(ChickenRig body, AnimalStatus status, PlayProgress play, Pose pose) {
         float bodyLean = -body.phenotype.bodyAngle / 1.5F;
         float neckAngle = body.phenotype.neckAngle;
         float neckShare = Math.max(0.0F, 1.0F - neckAngle);
 
-        if (play.switchOnAndOffRandomly(3.0F, 18.0F, 0.5F, 3.0F)) {
+        if (play.randomlyOnOff(3.0F, 18.0F, 0.5F, 3.0F)) {
             float pitch = status.headPitch() * 0.5F;
             float yaw = status.headYaw() * 0.5F;
             float neckX = (neckAngle * pitch) + (HALF_PI * bodyLean * neckAngle);
@@ -110,7 +107,7 @@ public final class ChickenMoves {
 
     public static void peckSeeds(ChickenRig body, AnimalStatus status, PlayProgress play, Pose pose) {
         float down = play.ramp(0.0F, 0.3F);
-        float pecks = play.switchOnAndOffRandomly(0.8F, 2.0F, 0.25F, 0.7F) ? 1.0F : 0.0F;
+        float pecks = play.randomlyOnOff(0.8F, 2.0F, 0.25F, 0.7F) ? 1.0F : 0.0F;
 
         pose.rotateYTo(NECK, 0.0F).rotateZTo(NECK, 0.0F);
         pose.rotateYTo(HEAD, 0.0F).rotateZTo(HEAD, 0.0F);

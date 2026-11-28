@@ -8,7 +8,7 @@ import mokiyoki.enhancedanimals.model.animation.PlayProgress;
 import mokiyoki.enhancedanimals.model.animation.Pose;
 import net.minecraft.util.Mth;
 
-public final class HeadBob<R extends AnimalRig> implements Move<R> {
+public class HeadBob<R extends AnimalRig> implements Move<R> {
     private final QuadrupedWalk<R> walk;
     private final JointChain neck;
     private float lag = 0.05F;
@@ -24,18 +24,18 @@ public final class HeadBob<R extends AnimalRig> implements Move<R> {
         return new HeadBob<>(walk, neck);
     }
 
-    public HeadBob<R> lag(float fractionOfStride) {
-        this.lag = fractionOfStride;
+    public HeadBob<R> lag(float lag) {
+        this.lag = lag;
         return this;
     }
 
-    public HeadBob<R> dip(float radians) {
-        this.dip = radians;
+    public HeadBob<R> dip(float dip) {
+        this.dip = dip;
         return this;
     }
 
-    public HeadBob<R> nod(float multiplierOfBodyPitch) {
-        this.nod = multiplierOfBodyPitch;
+    public HeadBob<R> nod(float nod) {
+        this.nod = nod;
         return this;
     }
 

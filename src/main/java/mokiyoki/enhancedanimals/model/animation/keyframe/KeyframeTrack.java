@@ -7,12 +7,11 @@ import mokiyoki.enhancedanimals.model.animation.Pose;
 
 public record KeyframeTrack(Target target, Keyframe... keyframes) {
 
-    @FunctionalInterface
     public interface Target {
         void apply(Pose pose, Joint joint, Vector3f value);
     }
 
-    public static final class Targets {
+    public static class Targets {
         public static final Target POSITION = (pose, joint, value) -> pose.move(joint, value.x(), value.y(), value.z());
         public static final Target ROTATION = (pose, joint, value) -> pose.rotate(joint, value.x(), value.y(), value.z());
 
@@ -20,12 +19,11 @@ public record KeyframeTrack(Target target, Keyframe... keyframes) {
         }
     }
 
-    @FunctionalInterface
     public interface Interpolation {
         Vector3f apply(Vector3f destination, float progress, Vector3f before, Vector3f from, Vector3f to, Vector3f after, float scale);
     }
 
-    public static final class Interpolations {
+    public static class Interpolations {
         public static final Interpolation LINEAR = (destination, progress, before, from, to, after, scale) -> {
             destination.set(
                     AnimMath.lerp(from.x(), to.x(), progress) * scale,

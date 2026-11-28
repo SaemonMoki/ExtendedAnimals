@@ -9,7 +9,7 @@ import mokiyoki.enhancedanimals.model.animation.Pose;
 import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import net.minecraft.util.Mth;
 
-public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
+public class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
     private static final int SMOOTHING_SAMPLES = 8;
     private static final float SMOOTHING_WINDOW = 0.25F * Mth.TWO_PI;
 
@@ -26,22 +26,23 @@ public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
         private final int bobsPerStride;
         private final float highestAt;
 
-        Gait(float frontLeft, float frontRight, float backLeft, float backRight, int bobsPerStride, float highestAtFractionOfStride) {
+        Gait(float frontLeft, float frontRight, float backLeft, float backRight, int bobsPerStride, float highestAt) {
             this.frontLeft = frontLeft;
             this.frontRight = frontRight;
             this.backLeft = backLeft;
             this.backRight = backRight;
             this.bobsPerStride = bobsPerStride;
-            this.highestAt = highestAtFractionOfStride;
+            this.highestAt = highestAt;
         }
     }
 
     private final Joint bodyJoint;
-    private final Joint frontLeftFootTarget;
-    private final Joint frontRightFootTarget;
-    private final Joint backLeftFootTarget;
-    private final Joint backRightFootTarget;
+    private final Joint frontLeftFoot;
+    private final Joint frontRightFoot;
+    private final Joint backLeftFoot;
+    private final Joint backRightFoot;
     private Gait gait = Gait.WALK;
+    //stride, lift, crouch and bodyBob are all a fraction of the leg length so they scale with the animal
     private float stride = 0.3F;
     private float lift = 0.25F;
     private float crouch = 0.04F;
@@ -50,19 +51,17 @@ public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
     private float bodyRoll = 0.0F;
     private float rumpLift = 0.0F;
     private float fullStrideAt = 1.0F;
-    private final PhaseSignal rollSignal = this::bodyRollAt;
-    private final PhaseSignal pitchSignal = this::bodyPitchAt;
 
     private QuadrupedWalk(Joint bodyJoint, Joint frontLeft, Joint frontRight, Joint backLeft, Joint backRight) {
         this.bodyJoint = bodyJoint;
-        this.frontLeftFootTarget = frontLeft;
-        this.frontRightFootTarget = frontRight;
-        this.backLeftFootTarget = backLeft;
-        this.backRightFootTarget = backRight;
+        this.frontLeftFoot = frontLeft;
+        this.frontRightFoot = frontRight;
+        this.backLeftFoot = backLeft;
+        this.backRightFoot = backRight;
     }
 
-    public static <R extends AnimalRig> QuadrupedWalk<R> create(Joint bodyJoint, Joint frontLeftFootTarget, Joint frontRightFootTarget, Joint backLeftFootTarget, Joint backRightFootTarget) {
-        return new QuadrupedWalk<>(bodyJoint, frontLeftFootTarget, frontRightFootTarget, backLeftFootTarget, backRightFootTarget);
+    public static <R extends AnimalRig> QuadrupedWalk<R> create(Joint bodyJoint, Joint frontLeftFoot, Joint frontRightFoot, Joint backLeftFoot, Joint backRightFoot) {
+        return new QuadrupedWalk<>(bodyJoint, frontLeftFoot, frontRightFoot, backLeftFoot, backRightFoot);
     }
 
     public QuadrupedWalk<R> gait(Gait gait) {
@@ -70,43 +69,43 @@ public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
         return this;
     }
 
-    public QuadrupedWalk<R> stride(float fractionOfLegLength) {
-        this.stride = fractionOfLegLength;
+    public QuadrupedWalk<R> stride(float stride) {
+        this.stride = stride;
         return this;
     }
 
-    public QuadrupedWalk<R> lift(float fractionOfLegLength) {
-        this.lift = fractionOfLegLength;
+    public QuadrupedWalk<R> lift(float lift) {
+        this.lift = lift;
         return this;
     }
 
-    public QuadrupedWalk<R> crouch(float fractionOfLegLength) {
-        this.crouch = fractionOfLegLength;
+    public QuadrupedWalk<R> crouch(float crouch) {
+        this.crouch = crouch;
         return this;
     }
 
-    public QuadrupedWalk<R> bodyBob(float fractionOfLegLength) {
-        this.bodyBob = fractionOfLegLength;
+    public QuadrupedWalk<R> bodyBob(float bodyBob) {
+        this.bodyBob = bodyBob;
         return this;
     }
 
-    public QuadrupedWalk<R> bodyPitch(float radians) {
-        this.bodyPitch = radians;
+    public QuadrupedWalk<R> bodyPitch(float bodyPitch) {
+        this.bodyPitch = bodyPitch;
         return this;
     }
 
-    public QuadrupedWalk<R> bodyRoll(float radians) {
-        this.bodyRoll = radians;
+    public QuadrupedWalk<R> bodyRoll(float bodyRoll) {
+        this.bodyRoll = bodyRoll;
         return this;
     }
 
-    public QuadrupedWalk<R> rumpLift(float radians) {
-        this.rumpLift = radians;
+    public QuadrupedWalk<R> rumpLift(float rumpLift) {
+        this.rumpLift = rumpLift;
         return this;
     }
 
-    public QuadrupedWalk<R> fullStrideAt(float limbSwingAmount) {
-        this.fullStrideAt = limbSwingAmount;
+    public QuadrupedWalk<R> fullStrideAt(float fullStrideAt) {
+        this.fullStrideAt = fullStrideAt;
         return this;
     }
 
@@ -120,10 +119,10 @@ public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
         float leg = body.measurement(CommonMeasurement.LEG_LENGTH);
         float phase = status.walkPhase();
 
-        step(pose, this.frontLeftFootTarget, phase + this.gait.frontLeft * Mth.TWO_PI, leg, amount);
-        step(pose, this.frontRightFootTarget, phase + this.gait.frontRight * Mth.TWO_PI, leg, amount);
-        step(pose, this.backLeftFootTarget, phase + this.gait.backLeft * Mth.TWO_PI, leg, amount);
-        step(pose, this.backRightFootTarget, phase + this.gait.backRight * Mth.TWO_PI, leg, amount);
+        step(pose, this.frontLeftFoot, phase + this.gait.frontLeft * Mth.TWO_PI, leg, amount);
+        step(pose, this.frontRightFoot, phase + this.gait.frontRight * Mth.TWO_PI, leg, amount);
+        step(pose, this.backLeftFoot, phase + this.gait.backLeft * Mth.TWO_PI, leg, amount);
+        step(pose, this.backRightFoot, phase + this.gait.backRight * Mth.TWO_PI, leg, amount);
 
         pose.moveY(this.bodyJoint, bodyDropAt(phase, leg) * amount);
         pose.rotateX(this.bodyJoint, (bodyPitchAt(phase) + this.rumpLift) * amount);
@@ -148,26 +147,25 @@ public final class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
     }
 
     public float smoothedBodyRollAt(float phase) {
-        return smoothed(this.rollSignal, phase);
+        return smoothed(phase, true);
     }
 
     public float smoothedBodyPitchAt(float phase) {
-        return smoothed(this.pitchSignal, phase);
+        return smoothed(phase, false);
     }
 
-    private static float smoothed(PhaseSignal signal, float phase) {
+    //fml this method
+    //its just kinda a 'softer' version of the body sway, so the head and ears move smoothly instead of jerking every step
+    private float smoothed(float phase, boolean roll) {
         float total = 0.0F;
         for (int i = 0; i < SMOOTHING_SAMPLES; i++) {
-            total += signal.at(phase + SMOOTHING_WINDOW * ((i + 0.5F) / SMOOTHING_SAMPLES - 0.5F));
+            float at = phase + SMOOTHING_WINDOW * ((i + 0.5F) / SMOOTHING_SAMPLES - 0.5F);
+            total += roll ? bodyRollAt(at) : bodyPitchAt(at);
         }
         return total / SMOOTHING_SAMPLES;
     }
 
-    @FunctionalInterface
-    private interface PhaseSignal {
-        float at(float phase);
-    }
-
+    //foot goes forward and back on a circle only lifting on the forward half
     private void step(Pose pose, Joint footTarget, float phase, float leg, float amount) {
         pose.moveZ(footTarget, this.stride * leg * Mth.cos(phase) * amount);
         pose.moveY(footTarget, -this.lift * leg * lifted(phase) * amount);

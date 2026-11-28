@@ -3,12 +3,10 @@ package mokiyoki.enhancedanimals.model.animation.ik;
 import mokiyoki.enhancedanimals.model.animation.AnimMath;
 import net.minecraft.util.Mth;
 
-public final class StraightLeg {
+public class StraightLeg {
     private static final float SIDE_BLEND_FRACTION = 0.25F;
 
-    private StraightLeg() {
-    }
-
+    //angle to point a straight leg at the target. if the target is closer than the leg is long, tilt the leg so the foot ends up at the right height instead of sinking in
     public static float angleTowards(float rootY, float rootZ, float targetY, float targetZ, float legLength) {
         float offsetY = targetY - rootY;
         float offsetZ = targetZ - rootZ;

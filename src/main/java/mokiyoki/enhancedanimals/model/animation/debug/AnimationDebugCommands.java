@@ -27,28 +27,19 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 @Mod.EventBusSubscriber(modid = Reference.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public final class AnimationDebugCommands {
+public class AnimationDebugCommands {
     private static final String[] HELP = {
-            "/animdebug skeleton [on|off]  - draw joints, bones and IK targets",
-            "/animdebug labels [on|off]    - name the joints of the animal you look at",
-            "/animdebug panel [on|off]     - show state and rule weights of the animal you look at",
-            "/animdebug speed <multiplier> - slow down or speed up every animation",
-            "/animdebug pause | resume     - freeze or unfreeze animation time",
-            "/animdebug play <rule>       - force a rule on for every animal that has it (walk and gallop rules move on the spot)",
-            "/animdebug state <state>      - force every animal into a state (running gallops on the spot)",
-            "/animdebug stop               - stop forcing rules and states",
-            "/animdebug reload             - rebuild every animator after a code hot-swap",
-            "/animdebug lineup <animal>    - spawn a row of body variants (needs cheats)",
-            "/animdebug lineup clear       - remove lineup animals",
-            "/animdebug off                - turn all debugging off"
+            "animdebug skeleton/labels/panel [on|off]",
+            "animdebug speed <x>, pause, resume",
+            "animdebug play <rule>, state <state>, stop",
+            "animdebug reload",
+            "animdebug lineup <animal>, lineup clear",
+            "animdebug off"
     };
 
     private static final SuggestionProvider<CommandSourceStack> RULES = (context, builder) -> SharedSuggestionProvider.suggest(ruleNames(), builder);
     private static final SuggestionProvider<CommandSourceStack> STATES = (context, builder) -> SharedSuggestionProvider.suggest(stateNames(), builder);
     private static final SuggestionProvider<CommandSourceStack> ANIMALS = (context, builder) -> SharedSuggestionProvider.suggest(lineupChoices(), builder);
-
-    private AnimationDebugCommands() {
-    }
 
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
@@ -65,41 +56,41 @@ public final class AnimationDebugCommands {
                         .then(Commands.argument("multiplier", FloatArgumentType.floatArg(0.0F, 10.0F))
                                 .executes(ctx -> {
                                     AnimationDebug.setSpeed(FloatArgumentType.getFloat(ctx, "multiplier"));
-                                    return reply(ctx, "Animation speed x" + AnimationDebug.speed());
+                                    return reply(ctx, "speed " + AnimationDebug.speed());
                                 })))
                 .then(Commands.literal("pause").executes(ctx -> {
                     AnimationDebug.setPaused(true);
-                    return reply(ctx, "Animations paused");
+                    return reply(ctx, "paused");
                 }))
                 .then(Commands.literal("resume").executes(ctx -> {
                     AnimationDebug.setPaused(false);
-                    return reply(ctx, "Animations resumed");
+                    return reply(ctx, "resumed");
                 }))
                 .then(Commands.literal("play")
                         .then(Commands.argument("rule", StringArgumentType.word()).suggests(RULES)
                                 .executes(ctx -> {
                                     String rule = StringArgumentType.getString(ctx, "rule");
                                     if (!ruleNames().contains(rule)) {
-                                        return reply(ctx, "No rule called '" + rule + "'. Known rules: " + String.join(", ", ruleNames()));
+                                        return reply(ctx, "no rule " + rule);
                                     }
                                     AnimationDebug.forceRule(rule);
-                                    return reply(ctx, "Forcing rule '" + rule + "' on. Use /animdebug stop to release it");
+                                    return reply(ctx, "playing " + rule);
                                 })))
                 .then(Commands.literal("state")
                         .then(Commands.argument("state", StringArgumentType.word()).suggests(STATES)
                                 .executes(ctx -> {
                                     String state = StringArgumentType.getString(ctx, "state");
                                     AnimationDebug.forceState(state);
-                                    return reply(ctx, "Forcing state '" + state + "'. Use /animdebug stop to release it");
+                                    return reply(ctx, "state " + state);
                                 })))
                 .then(Commands.literal("stop").executes(ctx -> {
                     AnimationDebug.forceRule(null);
                     AnimationDebug.forceState(null);
-                    return reply(ctx, "No longer forcing any rule or state");
+                    return reply(ctx, "stopped");
                 }))
                 .then(Commands.literal("reload").executes(ctx -> {
                     AnimatorRegistry.reloadAll();
-                    return reply(ctx, "Rebuilt " + AnimatorRegistry.all().size() + " animator(s)");
+                    return reply(ctx, "reloaded");
                 }))
                 .then(Commands.literal("lineup")
                         .then(Commands.argument("animal", StringArgumentType.word()).suggests(ANIMALS)
@@ -114,7 +105,7 @@ public final class AnimationDebugCommands {
                 .then(Commands.literal("off").executes(ctx -> {
                     AnimationDebug.resetAll();
                     SkeletonRecorder.clear();
-                    return reply(ctx, "Animation debugging off");
+                    return reply(ctx, "debug off");
                 })));
     }
 

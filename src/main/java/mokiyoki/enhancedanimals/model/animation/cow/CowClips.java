@@ -11,10 +11,7 @@ import static mokiyoki.enhancedanimals.model.animation.keyframe.KeyframeTrack.In
 import static mokiyoki.enhancedanimals.model.animation.keyframe.ClipPlayer.degreeVec;
 import static mokiyoki.enhancedanimals.model.animation.keyframe.ClipPlayer.posVec;
 
-public final class CowClips {
-    private CowClips() {
-    }
-
+public class CowClips {
     private static final float[] SETTLE_TIMES = {0.0F, 0.15F, 0.3F, 0.5F, 0.75F, 1.0F, 1.5F, 2.0F};
     private static final float SETTLE_TIME_CONSTANT = 0.325F;
 

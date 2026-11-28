@@ -9,42 +9,42 @@ import mokiyoki.enhancedanimals.model.animation.Pose;
 import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import net.minecraft.util.Mth;
 
-public final class BipedWalk<R extends AnimalRig> implements Move<R> {
+public class BipedWalk<R extends AnimalRig> implements Move<R> {
     private final Joint bodyJoint;
-    private final Joint leftFootTarget;
-    private final Joint rightFootTarget;
+    private final Joint leftFoot;
+    private final Joint rightFoot;
     private float stride = 0.55F;
     private float lift = 0.35F;
     private float bodyBob = 0.08F;
     private float crouch = 0.1F;
 
-    private BipedWalk(Joint bodyJoint, Joint leftFootTarget, Joint rightFootTarget) {
+    private BipedWalk(Joint bodyJoint, Joint leftFoot, Joint rightFoot) {
         this.bodyJoint = bodyJoint;
-        this.leftFootTarget = leftFootTarget;
-        this.rightFootTarget = rightFootTarget;
+        this.leftFoot = leftFoot;
+        this.rightFoot = rightFoot;
     }
 
-    public static <R extends AnimalRig> BipedWalk<R> create(Joint bodyJoint, Joint leftFootTarget, Joint rightFootTarget) {
-        return new BipedWalk<>(bodyJoint, leftFootTarget, rightFootTarget);
+    public static <R extends AnimalRig> BipedWalk<R> create(Joint bodyJoint, Joint leftFoot, Joint rightFoot) {
+        return new BipedWalk<>(bodyJoint, leftFoot, rightFoot);
     }
 
-    public BipedWalk<R> stride(float fractionOfLegLength) {
-        this.stride = fractionOfLegLength;
+    public BipedWalk<R> stride(float stride) {
+        this.stride = stride;
         return this;
     }
 
-    public BipedWalk<R> lift(float fractionOfLegLength) {
-        this.lift = fractionOfLegLength;
+    public BipedWalk<R> lift(float lift) {
+        this.lift = lift;
         return this;
     }
 
-    public BipedWalk<R> crouch(float fractionOfLegLength) {
-        this.crouch = fractionOfLegLength;
+    public BipedWalk<R> crouch(float crouch) {
+        this.crouch = crouch;
         return this;
     }
 
-    public BipedWalk<R> bodyBob(float fractionOfLegLength) {
-        this.bodyBob = fractionOfLegLength;
+    public BipedWalk<R> bodyBob(float bodyBob) {
+        this.bodyBob = bodyBob;
         return this;
     }
 
@@ -54,8 +54,8 @@ public final class BipedWalk<R extends AnimalRig> implements Move<R> {
         float leg = body.measurement(CommonMeasurement.LEG_LENGTH);
         float phase = status.walkPhase();
 
-        step(pose, this.rightFootTarget, phase, leg, amount);
-        step(pose, this.leftFootTarget, phase + Mth.PI, leg, amount);
+        step(pose, this.rightFoot, phase, leg, amount);
+        step(pose, this.leftFoot, phase + Mth.PI, leg, amount);
 
         pose.moveY(this.bodyJoint, (this.crouch + this.bodyBob * Math.abs(Mth.cos(phase))) * leg * amount);
     }

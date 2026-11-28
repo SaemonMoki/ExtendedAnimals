@@ -18,10 +18,6 @@ public interface Joint {
     }
 
     static List<Joint> allOf(Class<? extends Joint> type) {
-        Joint[] constants = type.getEnumConstants();
-        if (constants == null) {
-            throw new IllegalArgumentException(type.getSimpleName() + " must be an enum of joints");
-        }
-        return List.of(constants);
+        return List.of(type.getEnumConstants());
     }
 }

@@ -8,7 +8,7 @@ import mokiyoki.enhancedanimals.model.animation.Pose;
 import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import net.minecraft.util.Mth;
 
-public final class WingFlap<R extends AnimalRig> implements Move<R> {
+public class WingFlap<R extends AnimalRig> implements Move<R> {
     private final Joint leftWing;
     private final Joint rightWing;
     private float beatsPerSecond = 3.2F;
@@ -24,18 +24,18 @@ public final class WingFlap<R extends AnimalRig> implements Move<R> {
         return new WingFlap<>(leftWing, rightWing);
     }
 
-    public WingFlap<R> beatsPerSecond(float beats) {
-        this.beatsPerSecond = beats;
+    public WingFlap<R> beatsPerSecond(float beatsPerSecond) {
+        this.beatsPerSecond = beatsPerSecond;
         return this;
     }
 
-    public WingFlap<R> spread(float radians) {
-        this.spread = radians;
+    public WingFlap<R> spread(float spread) {
+        this.spread = spread;
         return this;
     }
 
-    public WingFlap<R> maxLift(float radians) {
-        this.maxLift = radians;
+    public WingFlap<R> maxLift(float maxLift) {
+        this.maxLift = maxLift;
         return this;
     }
 

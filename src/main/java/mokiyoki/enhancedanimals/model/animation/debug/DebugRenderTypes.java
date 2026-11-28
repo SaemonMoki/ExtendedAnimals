@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.RenderType;
 
 import java.util.OptionalDouble;
 
-public final class DebugRenderTypes extends RenderType {
+public class DebugRenderTypes extends RenderType {
     public static final RenderType SEE_THROUGH_LINES = RenderType.create("eanimod_animation_debug_lines",
             DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINES, 256, false, false,
             RenderType.CompositeState.builder()

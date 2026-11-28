@@ -6,7 +6,7 @@ import mokiyoki.enhancedanimals.model.animation.keyframe.ClipPlayer;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class AnimationRule<R extends AnimalRig> {
+public class AnimationRule<R extends AnimalRig> {
     enum Mode {
         PLAY_WHILE,
         START_WHEN,
@@ -143,13 +143,5 @@ public final class AnimationRule<R extends AnimalRig> {
             }
         }
         return true;
-    }
-
-    public String describeMode() {
-        return switch (this.mode) {
-            case PLAY_WHILE -> "play-while";
-            case START_WHEN -> "start-when";
-            case START_EVERY -> "start-every " + this.everyMin + "-" + this.everyMax + "s";
-        };
     }
 }

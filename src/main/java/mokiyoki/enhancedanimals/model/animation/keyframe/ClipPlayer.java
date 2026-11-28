@@ -11,15 +11,12 @@ import net.minecraft.util.Mth;
 import java.util.List;
 import java.util.Map;
 
-public final class ClipPlayer {
+public class ClipPlayer {
     private static final Vector3f SAMPLED = new Vector3f();
     private static final Vector3f BEFORE = new Vector3f();
     private static final Vector3f START = new Vector3f();
     private static final Vector3f END = new Vector3f();
     private static final Vector3f AFTER = new Vector3f();
-
-    private ClipPlayer() {
-    }
 
     public static void animate(KeyframeClip clip, AnimalRig body, AnimalStatus status, float seconds, Pose pose) {
         animate(clip, body, status, seconds, pose, false);

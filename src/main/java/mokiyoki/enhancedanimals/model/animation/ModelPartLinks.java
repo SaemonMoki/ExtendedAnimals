@@ -9,14 +9,13 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 
-public final class ModelPartLinks {
+public class ModelPartLinks {
     private final Class<? extends Joint> jointType;
     private final Map<Joint, WrappedModelPart> parts = new LinkedHashMap<>();
     private final Map<Joint, PartPose> modelDefaults = new LinkedHashMap<>();
     private final Map<WrappedModelPart, Joint> jointsByPart = new IdentityHashMap<>();
 
     public ModelPartLinks(Class<? extends Joint> jointType) {
-        Joint.allOf(jointType);
         this.jointType = jointType;
     }
 
@@ -25,12 +24,6 @@ public final class ModelPartLinks {
     }
 
     public ModelPartLinks bind(Joint joint, WrappedModelPart part) {
-        if (joint.getClass() != this.jointType) {
-            throw new IllegalArgumentException(joint.getClass().getSimpleName() + "." + joint.name() + " can't be bound in " + this.jointType.getSimpleName() + " part links");
-        }
-        if (joint.isVirtual()) {
-            throw new IllegalArgumentException(joint + " is a virtual joint and can't be bound to a model part");
-        }
         this.parts.put(joint, part);
         this.modelDefaults.put(joint, part.modelPart.storePose());
         this.jointsByPart.put(part, joint);

@@ -4,7 +4,7 @@ import net.minecraft.util.Mth;
 
 import java.util.Random;
 
-public final class PlayProgress {
+public class PlayProgress {
     private final Random random;
     private boolean playing;
     private float seconds;
@@ -12,9 +12,9 @@ public final class PlayProgress {
     private float weight;
     private float roll;
     private int side = 1;
-    private float nextScheduledStart = -1.0F;
-    private boolean alternateOn;
-    private float alternateSwitchAt = -1.0F;
+    private float nextStart = -1.0F;
+    private boolean onOff;
+    private float onOffSwitchAt = -1.0F;
 
     PlayProgress(Random random) {
         this.random = random;
@@ -26,8 +26,8 @@ public final class PlayProgress {
         this.length = length;
         this.roll = this.random.nextFloat();
         this.side = this.random.nextBoolean() ? 1 : -1;
-        this.alternateOn = true;
-        this.alternateSwitchAt = -1.0F;
+        this.onOff = true;
+        this.onOffSwitchAt = -1.0F;
     }
 
     void resume() {
@@ -54,12 +54,12 @@ public final class PlayProgress {
         return this.weight;
     }
 
-    float nextScheduledStart() {
-        return this.nextScheduledStart;
+    float nextStart() {
+        return this.nextStart;
     }
 
-    void scheduleNextStart(float at) {
-        this.nextScheduledStart = at;
+    void setNextStart(float at) {
+        this.nextStart = at;
     }
 
     Random random() {
@@ -106,6 +106,7 @@ public final class PlayProgress {
         return AnimMath.lerp(min, max, this.roll);
     }
 
+    //0 until startSeconds, then eases up to 1 over durationSeconds
     public float ramp(float startSeconds, float durationSeconds) {
         if (durationSeconds <= 0.0F) {
             return this.seconds >= startSeconds ? 1.0F : 0.0F;
@@ -113,6 +114,12 @@ public final class PlayProgress {
         return AnimMath.smoothstep((this.seconds - startSeconds) / durationSeconds);
     }
 
+    //rises to 1 and comes back down to 0 by endSeconds, good for one part of a longer move
+    public float window(float startSeconds, float riseSeconds, float endSeconds, float fallSeconds) {
+        return ramp(startSeconds, riseSeconds) * (1.0F - ramp(endSeconds - fallSeconds, fallSeconds));
+    }
+
+    //how strongly the animation shows. builds up from nothing to full at the start, then dies away to nothing right before it ends. if it never ends it just stays at full
     public float fadeInOut(float fadeInSeconds, float fadeOutSeconds) {
         float in = fadeInSeconds <= 0.0F ? 1.0F : AnimMath.smoothstep(this.seconds / fadeInSeconds);
         if (Float.isInfinite(this.length) || fadeOutSeconds <= 0.0F) {
@@ -122,17 +129,18 @@ public final class PlayProgress {
         return Math.min(in, out);
     }
 
-    public boolean switchOnAndOffRandomly(float onMinSeconds, float onMaxSeconds, float offMinSeconds, float offMaxSeconds) {
-        if (this.alternateSwitchAt < 0.0F) {
-            this.alternateOn = true;
-            this.alternateSwitchAt = this.seconds + Mth.randomBetween(this.random, onMinSeconds, onMaxSeconds);
+    //flips between on and off at random times, handy for things like chewing
+    public boolean randomlyOnOff(float onMinSeconds, float onMaxSeconds, float offMinSeconds, float offMaxSeconds) {
+        if (this.onOffSwitchAt < 0.0F) {
+            this.onOff = true;
+            this.onOffSwitchAt = this.seconds + Mth.randomBetween(this.random, onMinSeconds, onMaxSeconds);
         }
-        while (this.seconds >= this.alternateSwitchAt) {
-            this.alternateOn = !this.alternateOn;
-            float min = this.alternateOn ? onMinSeconds : offMinSeconds;
-            float max = this.alternateOn ? onMaxSeconds : offMaxSeconds;
-            this.alternateSwitchAt += Math.max(0.05F, Mth.randomBetween(this.random, min, max));
+        while (this.seconds >= this.onOffSwitchAt) {
+            this.onOff = !this.onOff;
+            float min = this.onOff ? onMinSeconds : offMinSeconds;
+            float max = this.onOff ? onMaxSeconds : offMaxSeconds;
+            this.onOffSwitchAt += Math.max(0.05F, Mth.randomBetween(this.random, min, max));
         }
-        return this.alternateOn;
+        return this.onOff;
     }
 }

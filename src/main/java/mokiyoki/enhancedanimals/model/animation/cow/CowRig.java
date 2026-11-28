@@ -19,7 +19,7 @@ import java.util.List;
 import static net.minecraft.util.Mth.HALF_PI;
 import static mokiyoki.enhancedanimals.model.animation.cow.CowJoint.*;
 
-public final class CowRig extends AnimalRig {
+public class CowRig extends AnimalRig {
     private static final float GROUND_Y = 24.0F;
     private static final float LYING_ROOT_Y = 20.5F;
     private static final float SHOULDER_HEIGHT = 8.0F;
@@ -50,7 +50,7 @@ public final class CowRig extends AnimalRig {
     public void update(EnhancedCow cow, CowModelData data) {
         CowPhenotype phenotype = data.getPhenotype();
         if (phenotype != this.phenotype) {
-            invalidateRestPose();
+            markRestPoseDirty();
         }
         this.phenotype = phenotype;
         this.growth = data.growthAmount;
@@ -146,6 +146,9 @@ public final class CowRig extends AnimalRig {
         solveLeg(pose, rest, HIP_BACK_RIGHT, UPPER_LEG_BACK_RIGHT, LOWER_LEG_BACK_RIGHT, FOOT_TARGET_BACK_RIGHT, TwoBoneIK.Bend.KNEE_BACKWARD, this.backRight);
     }
 
+    //this is suppose to put the hoof on the ground. the leg top slides and lifts with the hoof so the shoulder
+    // also rolls, instead of the leg just swinging like a stick, and root pitch/roll gets calcd so
+    //the legs stay hanging straight down
     private void solveLeg(Pose pose, Pose rest, Joint pivot, Joint upper, Joint lower, Joint target, TwoBoneIK.Bend bend, TwoBoneIK.Result result) {
         float upperLength = upperLegLength();
         float lowerLength = lowerLegLength();

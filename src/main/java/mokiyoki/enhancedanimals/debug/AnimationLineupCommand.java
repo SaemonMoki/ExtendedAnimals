@@ -86,7 +86,7 @@ public final class AnimationLineupCommand {
             level.addFreshEntity(animal);
         }
 
-        ctx.getSource().sendSuccess(new TextComponent("Spawned " + variants.size() + " lineup animals. Remove them with /animdebug lineup clear"), false);
+        ctx.getSource().sendSuccess(new TextComponent("spawned " + variants.size()), false);
         return variants.size();
     }
 
@@ -98,7 +98,7 @@ public final class AnimationLineupCommand {
             }
         }
         toRemove.forEach(Entity::discard);
-        ctx.getSource().sendSuccess(new TextComponent("Removed " + toRemove.size() + " lineup animals"), false);
+        ctx.getSource().sendSuccess(new TextComponent("removed " + toRemove.size()), false);
         return toRemove.size();
     }
 }

@@ -19,7 +19,7 @@ import java.util.List;
 import static net.minecraft.util.Mth.HALF_PI;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint.*;
 
-public final class ChickenRig extends AnimalRig {
+public class ChickenRig extends AnimalRig {
     private static final float GROUND_Y = 24.5F;
 
     private final TwoBoneIK.Result leftLeg = new TwoBoneIK.Result();
@@ -45,7 +45,7 @@ public final class ChickenRig extends AnimalRig {
     public void update(EnhancedChicken chicken, ChickenModelData data) {
         ChickenPhenotype phenotype = data.getPhenotype();
         if (phenotype != this.phenotype || data.isFemale != this.female || data.growthAmount != this.growth || data.extraGrowth != this.combGrowth) {
-            invalidateRestPose();
+            markRestPoseDirty();
         }
         this.phenotype = phenotype;
         this.female = data.isFemale;

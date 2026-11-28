@@ -8,7 +8,7 @@ import mokiyoki.enhancedanimals.model.animation.PlayProgress;
 import mokiyoki.enhancedanimals.model.animation.Pose;
 import net.minecraft.util.Mth;
 
-public final class EarBounce<R extends AnimalRig> implements Move<R> {
+public class EarBounce<R extends AnimalRig> implements Move<R> {
     private final QuadrupedWalk<R> walk;
     private final Joint leftEar;
     private final Joint rightEar;
@@ -26,18 +26,18 @@ public final class EarBounce<R extends AnimalRig> implements Move<R> {
         return new EarBounce<>(walk, leftEar, rightEar);
     }
 
-    public EarBounce<R> lag(float fractionOfStride) {
-        this.lag = fractionOfStride;
+    public EarBounce<R> lag(float lag) {
+        this.lag = lag;
         return this;
     }
 
-    public EarBounce<R> swing(float multiplierOfBodyRoll) {
-        this.swing = multiplierOfBodyRoll;
+    public EarBounce<R> swing(float swing) {
+        this.swing = swing;
         return this;
     }
 
-    public EarBounce<R> bounce(float multiplierOfBodyPitch) {
-        this.bounce = multiplierOfBodyPitch;
+    public EarBounce<R> bounce(float bounce) {
+        this.bounce = bounce;
         return this;
     }
 

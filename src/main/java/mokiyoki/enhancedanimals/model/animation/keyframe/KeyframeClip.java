@@ -10,7 +10,7 @@ import java.util.Map;
 
 public record KeyframeClip(float lengthInSeconds, boolean looping, Map<Joint, List<KeyframeTrack>> jointTracks, Map<String, List<KeyframeTrack>> namedTracks) {
 
-    public static final class Builder {
+    public static class Builder {
         private final float length;
         private final Map<Joint, List<KeyframeTrack>> byJoint = new LinkedHashMap<>();
         private final Map<String, List<KeyframeTrack>> byName = new LinkedHashMap<>();

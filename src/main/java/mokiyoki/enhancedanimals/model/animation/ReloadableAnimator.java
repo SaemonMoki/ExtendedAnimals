@@ -2,7 +2,7 @@ package mokiyoki.enhancedanimals.model.animation;
 
 import java.util.function.Supplier;
 
-public final class ReloadableAnimator<R extends AnimalRig> {
+public class ReloadableAnimator<R extends AnimalRig> {
     private final String name;
     private final Supplier<Animator<R>> factory;
     private Animator<R> current;

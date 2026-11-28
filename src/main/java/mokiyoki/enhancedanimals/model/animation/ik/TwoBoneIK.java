@@ -2,10 +2,9 @@ package mokiyoki.enhancedanimals.model.animation.ik;
 
 import net.minecraft.util.Mth;
 
-public final class TwoBoneIK {
-    private TwoBoneIK() {
-    }
+public class TwoBoneIK {
 
+    //works out the hip and knee angles so the foot lands on the target if it can't reach it just points the whole leg straight at it
     public static Result solve(float rootY, float rootZ, float targetY, float targetZ, float upperLength, float lowerLength, Bend bend, Result result) {
         float offsetY = targetY - rootY;
         float offsetZ = targetZ - rootZ;
@@ -44,7 +43,7 @@ public final class TwoBoneIK {
         KNEE_BACKWARD
     }
 
-    public static final class Result {
+    public static class Result {
         public float upperAngle;
         public float lowerAngle;
         public float kneeY;

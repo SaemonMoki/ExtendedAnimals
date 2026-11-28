@@ -14,14 +14,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public final class SkeletonRecorder {
+public class SkeletonRecorder {
     private static final Map<Integer, Recording> RECORDINGS = new HashMap<>();
     private static final Deque<Joint> PARENTS = new ArrayDeque<>();
     private static Recording current;
     private static ModelPartLinks currentPartLinks;
-
-    private SkeletonRecorder() {
-    }
 
     public static void begin(int entityId, ModelPartLinks partLinks, AnimalRig body) {
         if (!AnimationDebug.isRecordingSkeletons()) {

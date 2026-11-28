@@ -11,10 +11,7 @@ import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenState.ASLE
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenState.BROODING;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenState.STANDING;
 
-public final class ChickenAnimations {
-    private ChickenAnimations() {
-    }
-
+public class ChickenAnimations {
     private static StateMachine<ChickenRig> states() {
         return StateMachine.<ChickenRig, ChickenState>startIn(STANDING)
                 .fromAny().to(BROODING).when((body, status) -> body.brooding && !status.isMoving())

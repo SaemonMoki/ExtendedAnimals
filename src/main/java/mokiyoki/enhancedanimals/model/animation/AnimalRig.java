@@ -16,10 +16,9 @@ public abstract class AnimalRig {
     private float[] measurementValues = new float[16];
     private int measurementCount;
     private final List<DebugPoint> debugPoints = new ArrayList<>();
-    private boolean restPoseOutdated = true;
+    private boolean restPoseDirty = true;
 
     protected AnimalRig(Class<? extends Joint> joints) {
-        Joint.allOf(joints);
         this.joints = joints;
     }
 
@@ -64,16 +63,16 @@ public abstract class AnimalRig {
 
     public abstract void buildRestPose(Pose rest);
 
-    protected void invalidateRestPose() {
-        this.restPoseOutdated = true;
+    protected void markRestPoseDirty() {
+        this.restPoseDirty = true;
     }
 
-    boolean isRestPoseOutdated() {
-        return this.restPoseOutdated;
+    boolean isRestPoseDirty() {
+        return this.restPoseDirty;
     }
 
-    void restPoseBuilt() {
-        this.restPoseOutdated = false;
+    void clearRestPoseDirty() {
+        this.restPoseDirty = false;
     }
 
     public void fitLegsToGround(Pose pose, Pose rest, AnimalStatus status) {

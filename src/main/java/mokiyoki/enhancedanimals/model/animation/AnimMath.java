@@ -2,14 +2,12 @@ package mokiyoki.enhancedanimals.model.animation;
 
 import net.minecraft.util.Mth;
 
-public final class AnimMath {
-    private AnimMath() {
-    }
-
+public class AnimMath {
     public static float clamp01(float value) {
         return Mth.clamp(value, 0.0F, 1.0F);
     }
 
+    //eases in and out, 0 to 1. anything outside 0-1 gets clamped first
     public static float smoothstep(float progress) {
         float clamped = clamp01(progress);
         return clamped * clamped * (3.0F - 2.0F * clamped);
@@ -25,6 +23,7 @@ public final class AnimMath {
         return clamped * clamped;
     }
 
+    //fraction 0 gives from, 1 gives to, anything between is that far along
     public static float lerp(float from, float to, float fraction) {
         return from + (to - from) * fraction;
     }
@@ -37,10 +36,12 @@ public final class AnimMath {
         return 0.5F + 0.5F * sineWave(seconds, cyclesPerSecond);
     }
 
+    //moves part of the way to target each frame, same feel at 30fps or 144fps so they finally look fucking normal on high fps
     public static float damp(float current, float target, float responsiveness, float deltaSeconds) {
         return lerp(current, target, smoothingFactor(responsiveness, deltaSeconds));
     }
 
+    //how much of the gap to close this frame. higher responsiveness = snappier
     public static float smoothingFactor(float responsiveness, float deltaSeconds) {
         return 1.0F - (float) Math.exp(-responsiveness * deltaSeconds);
     }

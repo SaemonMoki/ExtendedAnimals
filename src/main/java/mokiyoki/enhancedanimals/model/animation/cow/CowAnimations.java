@@ -13,12 +13,9 @@ import static mokiyoki.enhancedanimals.model.animation.cow.CowState.ASLEEP;
 import static mokiyoki.enhancedanimals.model.animation.cow.CowState.RUNNING;
 import static mokiyoki.enhancedanimals.model.animation.cow.CowState.STANDING;
 
-public final class CowAnimations {
+public class CowAnimations {
     private static final float START_RUNNING_SPEED = 0.16F;
     private static final float STOP_RUNNING_SPEED = 0.12F;
-
-    private CowAnimations() {
-    }
 
     private static StateMachine<CowRig> states() {
         return StateMachine.<CowRig, CowState>startIn(STANDING)
@@ -52,9 +49,10 @@ public final class CowAnimations {
                         .allowOnlyIn(RUNNING)
                         .fade(0.3F, 0.3F))
 
-                .rule(AnimationRule.<CowRig>of("gallopKnees", (body, status, play, pose) -> CowRig.bendKnees(pose, 1.0F))
-                        .playWhileIn(RUNNING)
-                        .fade(0.3F, 0.4F))
+                //Leave this out until we decide if to use knee bends for walk/run/gallop
+//                .rule(AnimationRule.<CowRig>of("gallopKnees", (body, status, play, pose) -> CowRig.bendKnees(pose, 1.0F))
+//                        .playWhileIn(RUNNING)
+//                        .fade(0.3F, 0.4F))
 
                 .rule(AnimationRule.of("gallopTail", CowMoves::gallopTail)
                         .playWhileIn(RUNNING)
@@ -115,6 +113,14 @@ public final class CowAnimations {
                         .allowOnlyIn(RUNNING)
                         .addOnTop()
                         .fade(0.3F, 0.5F))
+
+                .rule(AnimationRule.of("flyShake", CowMoves::shakeOffFlies)
+                        .startEvery(25.0F, 90.0F)
+                        .forSeconds(CowMoves.FLY_SHAKE_SECONDS)
+                        .allowOnlyIn(STANDING)
+                        .allowOnlyWhen((body, status) -> !status.isMoving() && !body.grazing)
+                        .addOnTop()
+                        .fade(0.2F, 0.3F))
 
                 .rule(AnimationRule.<CowRig>clip("tailSwish", CowClips.tailSwish())
                         .startEvery(4.0F, 30.0F)

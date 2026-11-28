@@ -2,7 +2,7 @@ package mokiyoki.enhancedanimals.model.animation.debug;
 
 import java.util.List;
 
-public final class AnimationDebug {
+public class AnimationDebug {
     public static final float FAKE_WALK_SWING_AMOUNT = 0.6F;
     public static final float FAKE_RUN_SWING_AMOUNT = 0.8F;
 
@@ -13,9 +13,6 @@ public final class AnimationDebug {
     private static float speed = 1.0F;
     private static String forcedRule;
     private static String forcedState;
-
-    private AnimationDebug() {
-    }
 
     public static float timeScale() {
         return paused ? 0.0F : speed;

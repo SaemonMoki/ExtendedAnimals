@@ -1,6 +1,6 @@
 package mokiyoki.enhancedanimals.model.animation;
 
-public final class JointChain {
+public class JointChain {
     private final Joint[] joints;
     private final float[] shares;
 
@@ -18,9 +18,6 @@ public final class JointChain {
     }
 
     public JointChain shares(float... shares) {
-        if (shares.length != this.joints.length) {
-            throw new IllegalArgumentException("A chain of " + this.joints.length + " joints needs " + this.joints.length + " shares");
-        }
         float total = 0.0F;
         for (float share : shares) {
             total += share;
@@ -44,6 +41,8 @@ public final class JointChain {
         return rotate(pose, Motion.ROTATE_Z, totalAngle);
     }
 
+    //splits one angle across the joints, so a neck bends along its length
+    //basically the main shit of joints working
     private JointChain rotate(Pose pose, Motion axis, float totalAngle) {
         for (int i = 0; i < this.joints.length; i++) {
             pose.add(this.joints[i], axis, totalAngle * this.shares[i]);

@@ -12,10 +12,7 @@ import static mokiyoki.enhancedanimals.model.animation.keyframe.KeyframeTrack.In
 import static mokiyoki.enhancedanimals.model.animation.keyframe.ClipPlayer.degreeVec;
 import static mokiyoki.enhancedanimals.model.animation.keyframe.ClipPlayer.posVec;
 
-public final class ChickenClips {
-    private ChickenClips() {
-    }
-
+public class ChickenClips {
     public static KeyframeClip sitDown() {
         return KeyframeClip.Builder.withLength(2.5F)
                 .addTrack(ChickenJoint.BODY, new KeyframeTrack(KeyframeTrack.Targets.POSITION,

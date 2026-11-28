@@ -1,6 +1,5 @@
 package mokiyoki.enhancedanimals.model.animation;
 
-@FunctionalInterface
 public interface Condition<R extends AnimalRig> {
     boolean test(R body, AnimalStatus status);
 

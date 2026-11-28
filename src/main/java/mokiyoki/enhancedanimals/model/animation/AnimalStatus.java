@@ -3,8 +3,9 @@ package mokiyoki.enhancedanimals.model.animation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 
-public final class AnimalStatus {
-    private static final float VANILLA_WALK_CADENCE = 0.6662F;
+public class AnimalStatus {
+    //0.6662 is what vanilla multiplies limbSwing by for its leg swing don't ask me it just IS... thank you mojang
+    private static final float VANILLA_WALK_MULTIPLIER = 0.6662F;
 
     private LivingEntity entity;
     private float seconds;
@@ -54,7 +55,7 @@ public final class AnimalStatus {
     public float deltaSeconds() { return this.deltaSeconds; }
     public float limbSwing() { return this.limbSwing; }
     public float limbSwingAmount() { return this.limbSwingAmount; }
-    public float walkPhase() { return this.limbSwing * VANILLA_WALK_CADENCE; }
+    public float walkPhase() { return this.limbSwing * VANILLA_WALK_MULTIPLIER; }
     public float walkAmount() { return Math.min(1.0F, this.limbSwingAmount); }
     public float headYaw() { return this.headYaw; }
     public float headPitch() { return this.headPitch; }

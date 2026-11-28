@@ -9,7 +9,6 @@ public record Keyframe(float timestamp, Value target, KeyframeTrack.Interpolatio
         this(timestamp, Value.constant(target), interpolation);
     }
 
-    @FunctionalInterface
     public interface Value {
         Vector3f resolve(AnimalRig body, Vector3f into);
 

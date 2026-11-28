@@ -120,6 +120,7 @@ public static void wingStretch(ChickenBody body, AnimalStatus status, PlayProgre
 | `play.seconds()` | Seconds since this rule started. |
 | `play.progress()` | 0 to 1 over the rule's length. |
 | `play.ramp(start, duration)` | Eased 0 to 1, starting at `start` seconds. Use it for "first turn, then bend". |
+| `play.window(start, rise, end, fall)` | Eased 0 → 1 → 0: rises over `rise` seconds from `start`, falls over `fall` seconds so it reaches 0 at `end`. Use it to stage the phases of a move. |
 | `play.fadeInOut(in, out)` | Eased 0 → 1 → 0 across the rule's length. |
 | `play.chosenSide()` | +1 or -1, chosen randomly each time the rule starts. Use it for left or right. |
 | `play.randomChoice(n)` | A random option `0..n-1`, chosen each time the rule starts. |
@@ -317,6 +318,7 @@ A walking cow covers about 0.085 blocks per tick and a panicking one about 0.19,
 | `walkHead` | while moving, standing, added on top | `HeadBob` following the `walk` rule: the head carries slightly lower (`dip`, 0.08 rad) and nods with the nose-down rocking once per front footstep (`nod`), a touch late (`lag`, 0.05 of a stride). Spread over the neck and head 75/25 with a `JointChain`. It is added on top after `look`, so it still bobs while the cow looks around. |
 | `gallopEars` | while moving, in `RUNNING`, added on top | `EarBounce` following the `gallop` rule, with a stronger `bounce` (3.2) since a gallop barely rolls side to side. |
 | `gallopHead` | while moving, in `RUNNING`, added on top | `HeadBob` following the `gallop` rule: carried lower (`dip` 0.15 rad) and nodding with the rocking once per stride (`nod` 2.4). |
+| `flyShake` | every 25–90 s, standing still and not grazing, added on top | Shakes off flies for 2.4 s. The head dips, then rolls and twists side to side about 3.5 times a second; the neck starts each swing and the head follows. The ears lag behind the head and flap. Then the shake runs down the body as a quick roll about 5 times a second: the shoulders lead, the rump follows, and the neck steadies the head. It ends with a tail swish. Every part eases in and out, the strength varies by ±15%, and the direction is random. |
 | `tailSwish` (clip) | every 4–30 s, standing | Tail flicks to one side (`randomlyMirrored`). |
 | `lieDown` (clip) | in `ASLEEP` | Body lowers by `SIT_DROP` while straight legs fold flat at the hip: front legs forward 90° and hips 3 px lower, back legs back 90° and hips 3 px further back. Settles quickly then eases in over 2 s. |
 | `restHead` | in `ASLEEP` | Neck and head turn to a random side. |

@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-public final class StateMachine<R extends AnimalRig> {
+public class StateMachine<R extends AnimalRig> {
     private final Enum<?> initial;
     private final List<Transition<R>> transitions;
 
@@ -40,7 +40,7 @@ public final class StateMachine<R extends AnimalRig> {
         }
     }
 
-    final class Runtime {
+    class Runtime {
         private final Random random;
         private final float[] heldFor;
         private final float[] requiredHold;
@@ -101,7 +101,7 @@ public final class StateMachine<R extends AnimalRig> {
         }
     }
 
-    public static final class Builder<R extends AnimalRig, S extends Enum<S>> {
+    public static class Builder<R extends AnimalRig, S extends Enum<S>> {
         private final S initial;
         private final List<Transition<R>> transitions = new ArrayList<>();
         private Set<S> pendingFrom;
@@ -115,7 +115,6 @@ public final class StateMachine<R extends AnimalRig> {
             this.initial = initial;
         }
 
-        @SafeVarargs
         public final Builder<R, S> from(S first, S... others) {
             commit();
             this.pendingFrom = EnumSet.of(first, others);
@@ -156,10 +155,7 @@ public final class StateMachine<R extends AnimalRig> {
         }
 
         private void commit() {
-            if (this.pendingTo != null) {
-                if (this.pendingCondition == null) {
-                    throw new IllegalStateException("Transition to " + this.pendingTo + " needs a when(...) condition");
-                }
+            if (this.pendingTo != null && this.pendingCondition != null) {
                 this.transitions.add(new Transition<>(this.pendingFromAny ? null : this.pendingFrom, this.pendingTo, this.pendingCondition, this.pendingMinDelay, this.pendingMaxDelay));
             }
             this.pendingFrom = null;

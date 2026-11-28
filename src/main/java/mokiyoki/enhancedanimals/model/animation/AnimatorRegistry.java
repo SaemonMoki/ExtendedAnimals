@@ -6,11 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 
-public final class AnimatorRegistry {
+public class AnimatorRegistry {
     private static final Map<String, ReloadableAnimator<?>> ANIMATORS = new LinkedHashMap<>();
-
-    private AnimatorRegistry() {
-    }
 
     public static <R extends AnimalRig> ReloadableAnimator<R> register(String name, Supplier<Animator<R>> factory) {
         ReloadableAnimator<R> animator = new ReloadableAnimator<>(name, factory);

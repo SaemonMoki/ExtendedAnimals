@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public final class Animator<R extends AnimalRig> {
+public class Animator<R extends AnimalRig> {
     private static final float MAX_STEP_SECONDS = 0.25F;
 
     private final String name;
@@ -39,12 +39,10 @@ public final class Animator<R extends AnimalRig> {
 
     public Pose animate(AnimationInstance<R> instance, ModelPartLinks partLinks, LivingEntity entity, float ageInTicks, float limbSwing, float limbSwingAmount, float netHeadYaw, float headPitch, boolean layersEnabled) {
         if (instance.animator != this) {
-            if (partLinks.jointType() != instance.body.joints()) {
-                throw new IllegalArgumentException("Animator '" + this.name + "' got a " + partLinks.jointType().getSimpleName() + " part links but its body uses " + instance.body.joints().getSimpleName());
-            }
             instance.resetFor(this);
         }
 
+        //real time since the last frame, capped so a lag spike doesn't make everything jump
         float deltaSeconds = Float.isNaN(instance.lastAge) ? 0.0F : Mth.clamp((ageInTicks - instance.lastAge) / 20.0F, 0.0F, MAX_STEP_SECONDS);
         instance.lastAge = ageInTicks;
         deltaSeconds *= AnimationDebug.timeScale();
@@ -72,12 +70,12 @@ public final class Animator<R extends AnimalRig> {
         }
 
         body.clearDebugPoints();
-        if (body.isRestPoseOutdated() || instance.restBuiltFor != partLinks) {
+        if (body.isRestPoseDirty() || instance.restBuiltFor != partLinks) {
             instance.rest.clear();
             partLinks.writeModelDefaults(instance.rest);
             body.buildRestPose(instance.rest);
             instance.restBuiltFor = partLinks;
-            body.restPoseBuilt();
+            body.clearRestPoseDirty();
         }
         instance.result.copyFrom(instance.rest);
 
@@ -142,12 +140,12 @@ public final class Animator<R extends AnimalRig> {
             }
             case START_EVERY -> {
                 if (!play.isPlaying()) {
-                    if (play.nextScheduledStart() < 0.0F) {
-                        play.scheduleNextStart(status.seconds() + Mth.randomBetween(play.random(), rule.everyMin(), rule.everyMax()));
+                    if (play.nextStart() < 0.0F) {
+                        play.setNextStart(status.seconds() + Mth.randomBetween(play.random(), rule.everyMin(), rule.everyMax()));
                     }
-                    if (gates && (forced || status.seconds() >= play.nextScheduledStart())) {
+                    if (gates && (forced || status.seconds() >= play.nextStart())) {
                         startWithLength(rule, play);
-                        play.scheduleNextStart(-1.0F);
+                        play.setNextStart(-1.0F);
                     }
                 } else if (!gates || play.isFinished()) {
                     play.stop();
@@ -174,7 +172,7 @@ public final class Animator<R extends AnimalRig> {
         play.setLength(rule.rollLength(play.randomValue()));
     }
 
-    public static final class Builder<R extends AnimalRig> {
+    public static class Builder<R extends AnimalRig> {
         private final String name;
         private StateMachine<R> states;
         private final List<AnimationRule<R>> rules = new ArrayList<>();
@@ -189,11 +187,6 @@ public final class Animator<R extends AnimalRig> {
         }
 
         public Builder<R> rule(AnimationRule<R> rule) {
-            for (AnimationRule<R> existing : this.rules) {
-                if (existing.name().equals(rule.name())) {
-                    throw new IllegalArgumentException("Two rules are both named '" + rule.name() + "' in animator " + this.name);
-                }
-            }
             this.rules.add(rule);
             return this;
         }

@@ -17,13 +17,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = Reference.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public final class AnimationDebugRenderer {
+public class AnimationDebugRenderer {
     private static final float AXIS_LENGTH = 0.08F;
     private static final float POINT_SIZE = 0.03F;
     private static final Matrix4f IDENTITY = identity();
-
-    private AnimationDebugRenderer() {
-    }
 
     @SubscribeEvent
     public static void onRenderLivingPost(RenderLivingEvent.Post<?, ?> event) {

@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-public final class AnimationDebugOverlay {
+public class AnimationDebugOverlay {
     private static final int BACKGROUND = 0x90000000;
     private static final int WHITE = 0xFFFFFF;
     private static final int GREY = 0xA0A0A0;
@@ -26,9 +26,6 @@ public final class AnimationDebugOverlay {
     private static final int YELLOW = 0xFFFF55;
 
     private static int targetId = -1;
-
-    private AnimationDebugOverlay() {
-    }
 
     public static void register() {
         OverlayRegistry.registerOverlayTop("Genetic Animals Animation Debug", (IIngameOverlay) AnimationDebugOverlay::render);
@@ -46,32 +43,29 @@ public final class AnimationDebugOverlay {
         }
 
         List<Line> lines = new ArrayList<>();
-        lines.add(new Line("Animation debug", YELLOW));
-        lines.add(new Line(String.format("speed x%.2f%s   forced rule: %s   forced state: %s",
+        lines.add(new Line("anim debug", YELLOW));
+        lines.add(new Line(String.format("speed %.2f%s  rule %s  state %s",
                 AnimationDebug.speed(), AnimationDebug.isPaused() ? " (paused)" : "",
                 orNone(AnimationDebug.forcedRule()), orNone(AnimationDebug.forcedStateName())), GREY));
 
         Entity entity = targetId == -1 ? null : minecraft.level.getEntity(targetId);
         AnimationInstance<?> instance = entity instanceof EnhancedAnimalAbstract animal ? animationOf(animal) : null;
         if (instance == null || instance.animator() == null) {
-            lines.add(new Line("Look at an animated animal to inspect it", WHITE));
+            lines.add(new Line("not looking at anything", WHITE));
         } else {
-            lines.add(new Line(String.format("%s  #%d  animator '%s'", entity.getName().getString(), entity.getId(), instance.animator().name()), WHITE));
+            lines.add(new Line(entity.getName().getString() + " " + entity.getId(), WHITE));
             if (instance.state() != null) {
-                lines.add(new Line(String.format("state %s  (%.1fs)", instance.state().name(), instance.secondsInState()), WHITE));
+                lines.add(new Line(String.format("state %s %.1f", instance.state().name(), instance.secondsInState()), WHITE));
             }
-            lines.add(new Line("rules  (weight, time, mode)", GREY));
+            lines.add(new Line("rules", GREY));
             for (AnimationInstance.RuleStatus rule : instance.ruleStatuses()) {
-                String time = rule.playing() || rule.weight() > 0.0F
-                        ? (Float.isInfinite(rule.length()) ? String.format("%.1fs", rule.seconds()) : String.format("%.1f/%.1fs", rule.seconds(), rule.length()))
-                        : "";
-                lines.add(new Line(String.format(" %s %-11s %4.2f  %-9s %s", rule.weight() > 0.0F ? ">" : " ", rule.name(), rule.weight(), time, rule.mode()),
-                        rule.weight() > 0.0F ? GREEN : GREY));
+                String time = rule.playing() || rule.weight() > 0.0F ? String.format(" %.1f", rule.seconds()) : "";
+                lines.add(new Line(String.format("%s %.2f%s", rule.name(), rule.weight(), time), rule.weight() > 0.0F ? GREEN : GREY));
             }
             AnimalRig body = instance.body();
-            StringBuilder measurements = new StringBuilder("measurements");
+            StringBuilder measurements = new StringBuilder();
             for (Map.Entry<Measurement, Float> measure : body.measurements().entrySet()) {
-                measurements.append(String.format("  %s %.2f", measure.getKey().displayName(), measure.getValue()));
+                measurements.append(String.format("%s %.2f ", measure.getKey().displayName(), measure.getValue()));
             }
             lines.add(new Line(measurements.toString(), GREY));
             for (String extra : body.debugInfoLines()) {
@@ -109,7 +103,7 @@ public final class AnimationDebugOverlay {
     }
 
     private static String orNone(String value) {
-        return value == null ? "none" : value;
+        return value == null ? "-" : value;
     }
 
     private record Line(String text, int colour) {

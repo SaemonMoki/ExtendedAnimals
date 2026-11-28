@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public final class AnimationInstance<R extends AnimalRig> {
+public class AnimationInstance<R extends AnimalRig> {
     final R body;
     final Random random;
     final Pose rest;
@@ -76,11 +76,11 @@ public final class AnimationInstance<R extends AnimalRig> {
         List<AnimationRule<R>> rules = this.animator.rules();
         for (int i = 0; i < rules.size() && i < this.progress.size(); i++) {
             PlayProgress play = this.progress.get(i);
-            statuses.add(new RuleStatus(rules.get(i).name(), rules.get(i).describeMode(), play.weight(), play.isPlaying(), play.seconds(), play.length()));
+            statuses.add(new RuleStatus(rules.get(i).name(), play.weight(), play.isPlaying(), play.seconds(), play.length()));
         }
         return statuses;
     }
 
-    public record RuleStatus(String name, String mode, float weight, boolean playing, float seconds, float length) {
+    public record RuleStatus(String name, float weight, boolean playing, float seconds, float length) {
     }
 }

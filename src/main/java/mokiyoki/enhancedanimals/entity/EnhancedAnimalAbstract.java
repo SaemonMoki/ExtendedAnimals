@@ -1159,6 +1159,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
                     return InteractionResult.PASS;
                 }
             }
+
         }
 
         if (this.level.isClientSide) {

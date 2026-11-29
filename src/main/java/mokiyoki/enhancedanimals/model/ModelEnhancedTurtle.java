@@ -116,6 +116,19 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
                         .addBox(-1.5F, -1.5F, 7.0F, 3, 3, 3, new CubeDeformation(-0.5F)),
                 PartPose.offsetAndRotation(0.0F, -1.5F, 2.0F, -Mth.HALF_PI, 0.0F, 0.0F)
         );
+
+        base.addOrReplaceChild("pile_head", CubeListBuilder.create()
+                        .texOffs(115, 59)
+                        .addBox(-1.5F, 0.0F, 0.0F, 3, 1, 3),
+                PartPose.ZERO
+        );
+
+        base.addOrReplaceChild("pile_body", CubeListBuilder.create()
+                        .texOffs(102, 55)
+                        .addBox(-2.5F, 0.0F, 0.0F, 5, 1, 8),
+                PartPose.ZERO
+        );
+
         
         return LayerDefinition.create(meshdefinition, 128, 64);
     }
@@ -153,6 +166,9 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
 
         this.collar = new WrappedModelPart("collar", base);
 
+        this.enviromental_pile_head = new WrappedModelPart("pile_head", base);
+        this.enviromental_pile_head = new WrappedModelPart("pile_body", base);
+
         this.theTurtle.addChild(this.theBody);
         this.theBody.addChild(this.theHead);
         this.theTurtle.addChild(this.theLegFrontLeft);
@@ -175,6 +191,9 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
         this.theLegBackRight.addChild(this.legBackRight);
 
         this.theHead.addChild(this.collar);
+
+        this.theHead.addChild(this.enviromental_pile_head);
+        this.theBody.addChild(this.enviromental_pile_body);
     }
 
     @Override

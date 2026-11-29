@@ -436,6 +436,16 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
                 PartPose.offset(0.0F, -1.0F, -7.5F)
         );
 
+        base.addOrReplaceChild("pile_head", CubeListBuilder.create()
+                        .texOffs(0, 80)
+                        .addBox(-2.0F, 0.0F, -2.0F, 4, 1, 4)
+                        .texOffs(8, 78)
+                        .addBox(-2.0F, 0.0F, 0.0F, 4, 6, 0)
+                        .texOffs(8, 74)
+                        .addBox(0.0F, 0.0F, -2.0F, 0, 6, 4),
+                PartPose.ZERO
+        );
+
         return LayerDefinition.create(meshdefinition, 256, 256);
     }
 
@@ -610,6 +620,8 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
         this.stirrupNarrowRight = new WrappedModelPart("stirrupNR", base);
         this.stirrup = new WrappedModelPart("stirrup", base);
 
+        this.enviromental_pile_head = new WrappedModelPart("pile_head", base);
+
         this.theNeck.addChild(this.collar);
         this.theBody.addChild(this.saddleWestern);
         this.theBody.addChild(this.saddleEnglish);
@@ -639,6 +651,8 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
         this.stirrupWideRight.addChild(this.stirrup);
         this.stirrupNarrowLeft.addChild(this.stirrup);
         this.stirrupNarrowRight.addChild(this.stirrup);
+
+        this.theHead.addChild(this.enviromental_pile_head);
     }
 
     private void resetCubes() {

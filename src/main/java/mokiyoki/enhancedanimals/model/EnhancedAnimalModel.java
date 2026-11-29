@@ -31,7 +31,6 @@ public abstract class EnhancedAnimalModel<T extends EnhancedAnimalAbstract & Ler
     protected static final float PI_FRACTION = 1.0F/Mth.PI;
     protected static final float HALF_PI_FRACTION = 1.0F/Mth.HALF_PI;
     protected static final float WET = 0.5F;
-    protected static final float DRY = 1.5F;
 
     protected WrappedModelPart eyes;
     protected WrappedModelPart chests;
@@ -56,6 +55,9 @@ public abstract class EnhancedAnimalModel<T extends EnhancedAnimalAbstract & Ler
     protected WrappedModelPart stirrupNarrowLeft;
     protected WrappedModelPart stirrupNarrowRight;
     protected WrappedModelPart stirrup;
+
+    protected WrappedModelPart enviromental_pile_head;
+    protected WrappedModelPart enviromental_pile_body;
 
     public EnhancedAnimalModel(ModelPart modelPart) {
 

@@ -6,6 +6,7 @@ import mokiyoki.enhancedanimals.model.animation.JointChain;
 import mokiyoki.enhancedanimals.model.animation.StateMachine;
 import mokiyoki.enhancedanimals.model.animation.moves.EarBounce;
 import mokiyoki.enhancedanimals.model.animation.moves.HeadBob;
+import mokiyoki.enhancedanimals.model.animation.moves.QuadrupedTurn;
 import mokiyoki.enhancedanimals.model.animation.moves.QuadrupedWalk;
 
 import static mokiyoki.enhancedanimals.model.animation.cow.CowJoint.*;
@@ -34,6 +35,8 @@ public class CowAnimations {
                 .gait(QuadrupedWalk.Gait.GALLOP).stride(0.65F).lift(0.45F).crouch(0.14F).bodyBob(0.03F)
                 .bodyPitch(-0.05F).rumpLift(0.06F).bodyRoll(0.09F).fullStrideAt(0.7F);
 
+        QuadrupedTurn<CowRig> turn = QuadrupedTurn.<CowRig>create(FOOT_TARGET_FRONT_LEFT, FOOT_TARGET_FRONT_RIGHT, FOOT_TARGET_BACK_LEFT, FOOT_TARGET_BACK_RIGHT);
+
         JointChain neck = JointChain.of(NECK, HEAD).shares(0.75F, 0.25F);
 
         return Animator.<CowRig>builder("cow")
@@ -48,6 +51,12 @@ public class CowAnimations {
                         .playWhile((body, status) -> status.isMoving() || status.limbSwingAmount() > 0.01F)
                         .allowOnlyIn(RUNNING)
                         .fade(0.3F, 0.3F))
+
+                .rule(AnimationRule.of("turn", turn)
+                        .playWhile((body, status) -> status.isTurning(0.25F))
+                        .allowOnlyIn(STANDING)
+                        .addOnTop()
+                        .fade(0.15F, 0.3F))
 
                 //Leave this out until we decide if to use knee bends for walk/run/gallop
 //                .rule(AnimationRule.<CowRig>of("gallopKnees", (body, status, play, pose) -> CowRig.bendKnees(pose, 1.0F))

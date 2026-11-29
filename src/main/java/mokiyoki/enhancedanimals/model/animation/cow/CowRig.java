@@ -185,12 +185,17 @@ public class CowRig extends AnimalRig {
             result.fold *= kneeBend;
         }
 
+        //tip the whole leg out sideways if the hoof has been moved left or right
+        float reach = Mth.sqrt((targetY - legTopY) * (targetY - legTopY) + (targetZ - legTopZ) * (targetZ - legTopZ));
+        float splay = -(float) Mth.atan2(pose.x(target), reach);
+
         addToRestedRotation(pose, rest, pivot, 0.0F);
         pose.set(pivot, Motion.ROTATE_Z, rest.zRot(pivot) - roll);
         addToRestedRotation(pose, rest, upper, upperAngle);
+        pose.add(upper, Motion.ROTATE_Z, splay);
         addToRestedRotation(pose, rest, lower, kneeAngle);
 
-        float sideX = pose.x(pivot) + (pose.x(pivot) > 0.0F ? 1.5F : -1.5F);
+        float sideX = pose.x(pivot) + pose.x(target) + (pose.x(pivot) > 0.0F ? 1.5F : -1.5F);
         markDebugPoint(ROOT, sideX, targetY, targetZ);
         markDebugPoint(ROOT, sideX, legTopY, legTopZ);
     }

@@ -1,5 +1,6 @@
 package mokiyoki.enhancedanimals.ai.general.pig;
 
+import mokiyoki.enhancedanimals.entity.EnhancedPig;
 import mokiyoki.enhancedanimals.ai.general.GrazingGoal;
 import mokiyoki.enhancedanimals.entity.EnhancedAnimalAbstract;
 import mokiyoki.enhancedanimals.init.ModBlocks;
@@ -76,6 +77,9 @@ public class GrazingGoalPig extends GrazingGoal {
                         if (net.minecraftforge.event.ForgeEventFactory.getMobGriefingEvent(this.eanimal.level, this.eanimal)) {
                             this.eanimal.level.levelEvent(2001, blockpos1, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
                             this.eanimal.level.setBlock(blockpos1, Blocks.FARMLAND.defaultBlockState(), 2);
+                            if (this.eanimal instanceof EnhancedPig pig) {
+                                pig.rootedUpDirt();
+                            }
                         }
                     }
                 }

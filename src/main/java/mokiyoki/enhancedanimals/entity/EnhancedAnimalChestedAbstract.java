@@ -344,9 +344,9 @@ public abstract class EnhancedAnimalChestedAbstract extends EnhancedAnimalAbstra
                 Item blanketItem = blanketSlot.getItem();
 
                 if (blanketItem == Items.CLAY) {
-                    blanketPath += "muddy";
+                    blanketPath += "mud";
                 } else if (blanketItem == Items.DIRT) {
-                    blanketPath += "dried_mud";
+                    blanketPath += "mud/dried";
                 } else {
                     blanketPath += blanketItem.toString();
                     if (blanketSlot.getTagElement("eanimod_equipment") != null) {

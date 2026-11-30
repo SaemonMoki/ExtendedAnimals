@@ -78,6 +78,12 @@ import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FarmBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -115,6 +121,12 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     private static final byte SEX_UNSET = 0;
     private static final byte SEX_FEMALE = 1;
     private static final byte SEX_MALE = 2;
+    private static final EntityDataAccessor<Byte> ENVIRONMENT_EFFECT = SynchedEntityData.defineId(EnhancedAnimalAbstract.class, EntityDataSerializers.BYTE);
+    private static final int ENVIRONMENT_CHECK_INTERVAL = 200;
+    private static final int GROW_MOSS_TICKS = 6000;
+    private static final int DRY_MUD_TICKS = 2400;
+    private static final int DIRTY_CHANCE = 600;
+    private static final int DUSTY_CHANCE = 150;
 
     private final NonNullList<ItemStack> equipmentArray = NonNullList.withSize(7, ItemStack.EMPTY);
 
@@ -125,10 +137,6 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     private static final String[] COLLAR_HARDWARE = new String[] {
             "equipment/collar_ringiron.png", "equipment/collar_ringgold.png", "equipment/collar_ringdiamond.png",
             "equipment/collar_belliron.png", "equipment/collar_bellgold.png", "equipment/collar_belldiamond.png"
-    };
-
-    private static final String[] ENVIROMENTAL_EFFECT_TEXTURES = new String[] {
-            "equipment/blanket/mud.png", "equipment/blanket/dirt.png", "equipment/blanket/snow.png", "equipment/blanket/moss.png"
     };
 
     private static final Ingredient MILK_ITEMS = Ingredient.of(ModItems.MILK_BOTTLE.get(), ModItems.HALF_MILK_BOTTLE.get());
@@ -167,8 +175,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     private int blink = 0;
     private int earTwitchTicker = 0;
     private int earTwitch = 0;
-    private boolean isWet;
-    private float moistureWrongness;
+    private WetnessEffect wetness = WetnessEffect.DRY;
 
     //Parent
 //    protected EnhancedAnimalAbstract parent = null;
@@ -185,10 +192,12 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
 
     //Texture
     protected TextureGrouping enhancedAnimalTextureGrouping;
+    protected TextureGrouping enhancedAnimalEnvironmentGrouping;
     protected Map<Equipment, TextureGrouping> enhancedAnimalEquipmentGrouping = new HashMap<>();
 
     protected final List<String> texturesIndexes = new ArrayList<>();
     protected String compiledTexture;
+    protected String environmentTexture;
     protected final Map<Equipment, List<String>> equipmentTextures = new HashMap<>();
     protected String compiledEquipmentTexture;
     public Colouration colouration = new Colouration();
@@ -251,6 +260,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
         this.entityData.define(VARIATION_SEED, 0);
         this.entityData.define(LEGACY_VARIATION_UUID, "");
         this.entityData.define(SEX, SEX_UNSET);
+        this.entityData.define(ENVIRONMENT_EFFECT, (byte) EnvironmentEffect.CLEAN.ordinal());
     }
 
     @Override
@@ -554,7 +564,76 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     }
 
     public boolean isWet() {
-        return this.isWet;
+        return this.wetness == WetnessEffect.WET;
+    }
+
+    public EnvironmentEffect getEnvironmentEffect() {
+        return EnvironmentEffect.values()[this.entityData.get(ENVIRONMENT_EFFECT)];
+    }
+
+    public boolean canHaveEnvironmentEffect(EnvironmentEffect effect) {
+        return false;
+    }
+
+    protected String getEnvironmentEffectTexture(EnvironmentEffect effect) {
+        return effect.texture;
+    }
+
+    public void setEnvironmentEffect(EnvironmentEffect effect) {
+        if (effect != getEnvironmentEffect() && (effect == EnvironmentEffect.CLEAN || canHaveEnvironmentEffect(effect))) {
+            this.entityData.set(ENVIRONMENT_EFFECT, (byte) effect.ordinal());
+        }
+    }
+
+    private static boolean isMud(BlockState state) {
+        return state.is(Blocks.FARMLAND) && state.getValue(FarmBlock.MOISTURE) == FarmBlock.MAX_MOISTURE;
+    }
+
+    private static boolean isDirt(BlockState state) {
+        Block block = state.getBlock();
+        return block == Blocks.DIRT || block == Blocks.SAND || block == Blocks.RED_SAND;
+    }
+
+    private boolean isInShallowWater() {
+        BlockPos pos = this.blockPosition();
+        return this.level.getFluidState(pos).is(FluidTags.WATER) && !this.level.getFluidState(pos.below()).is(FluidTags.WATER) && !this.level.getFluidState(pos.above(2)).is(FluidTags.WATER);
+    }
+
+    private boolean isSnowingOn() {
+        if (!this.level.isRaining()) {
+            return false;
+        }
+        BlockPos pos = this.blockPosition();
+        if (!this.level.canSeeSky(pos)) {
+            return false;
+        }
+        Biome biome = this.level.getBiome(pos).value();
+        return biome.getPrecipitation() == Biome.Precipitation.SNOW && biome.coldEnoughToSnow(pos);
+    }
+
+    public void growMoss() {
+        if (isInShallowWater()) {
+            setEnvironmentEffect(EnvironmentEffect.MOSSY);
+        }
+    }
+
+    public void dryMud() {
+        if (getEnvironmentEffect() == EnvironmentEffect.MUDDY) {
+            setEnvironmentEffect(EnvironmentEffect.DRIED_MUD);
+        }
+    }
+
+    protected void updateEnvironmentTexture() {
+        EnvironmentEffect effect = getEnvironmentEffect();
+        if (effect == EnvironmentEffect.CLEAN) {
+            this.environmentTexture = null;
+            this.enhancedAnimalEnvironmentGrouping = null;
+        } else {
+            this.environmentTexture = getEnvironmentEffectTexture(effect);
+            this.enhancedAnimalEnvironmentGrouping = new TextureGrouping(TexturingType.MERGE_GROUP);
+            this.enhancedAnimalEnvironmentGrouping.addTextureLayers(new TextureLayer(this.environmentTexture));
+        }
+        this.compiledEquipmentTexture = null;
     }
 
     public AIStatus getAIStatus() {
@@ -973,6 +1052,10 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
                 runExtraIdleTimeTick();
             }
 
+            if ((this.tickCount + this.getId()) % ENVIRONMENT_CHECK_INTERVAL == 0) {
+                runEnvironmentTick();
+            }
+
             runPregnancyTick();
 
             lethalGenes();
@@ -1010,12 +1093,53 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
             this.earTwitchTicker++;
         }
 
-        if (!this.isWet && this.isInWaterRainOrBubble()) {
-            this.isWet = true;
-        } else if (this.isWet && !this.isInWaterRainOrBubble()) {
-            this.isWet = false;
+        this.wetness = this.isInWaterRainOrBubble() ? WetnessEffect.WET : WetnessEffect.DRY;
+
+    }
+
+    protected void runEnvironmentTick() {
+        boolean wet = this.isInWaterRainOrBubble();
+        this.wetness = wet ? WetnessEffect.WET : WetnessEffect.DRY;
+
+        EnvironmentEffect current = getEnvironmentEffect();
+
+        if (wet) {
+            if (current != EnvironmentEffect.CLEAN && current != EnvironmentEffect.MOSSY) {
+                setEnvironmentEffect(EnvironmentEffect.CLEAN);
+            }
+            if (current != EnvironmentEffect.MOSSY && canHaveEnvironmentEffect(EnvironmentEffect.MOSSY) && !this.scheduledToRun.containsKey(Schedules.GROW_MOSS_SCHEDULE.funcName) && isInShallowWater()) {
+                this.scheduledToRun.put(Schedules.GROW_MOSS_SCHEDULE.funcName, Schedules.GROW_MOSS_SCHEDULE.function.apply(GROW_MOSS_TICKS));
+            }
+            return;
         }
 
+        BlockState standingOn = this.level.getBlockState(this.getOnPos());
+
+        if (isMud(standingOn)) {
+            this.scheduledToRun.remove(Schedules.DRY_MUD_SCHEDULE.funcName);
+            setEnvironmentEffect(EnvironmentEffect.MUDDY);
+            return;
+        }
+
+        if (current == EnvironmentEffect.MUDDY) {
+            if (!this.scheduledToRun.containsKey(Schedules.DRY_MUD_SCHEDULE.funcName)) {
+                this.scheduledToRun.put(Schedules.DRY_MUD_SCHEDULE.funcName, Schedules.DRY_MUD_SCHEDULE.function.apply(DRY_MUD_TICKS));
+            }
+            return;
+        }
+
+        if (current != EnvironmentEffect.SNOWY && canHaveEnvironmentEffect(EnvironmentEffect.SNOWY) && isSnowingOn()) {
+            setEnvironmentEffect(EnvironmentEffect.SNOWY);
+            return;
+        }
+
+        if ((current == EnvironmentEffect.CLEAN || current == EnvironmentEffect.DUSTY) && isDirt(standingOn)) {
+            if (this.random.nextInt(DIRTY_CHANCE) == 0) {
+                setEnvironmentEffect(EnvironmentEffect.DIRTY);
+            } else if (current == EnvironmentEffect.CLEAN && this.random.nextInt(DUSTY_CHANCE) == 0) {
+                setEnvironmentEffect(EnvironmentEffect.DUSTY);
+            }
+        }
     }
 
     protected void runPregnancyTick() {
@@ -1251,6 +1375,11 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
 
         compound.putBoolean("Collared", this.hasCollar());
 
+        EnvironmentEffect environmentEffect = getEnvironmentEffect();
+        if (environmentEffect != EnvironmentEffect.CLEAN) {
+            compound.putString("EnvironmentEffect", environmentEffect.name());
+        }
+
         compound.putBoolean("IsFemale", this.getOrSetIsFemale());
 
         this.writeVariation(compound);
@@ -1360,6 +1489,10 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
         }
 
         this.setCollar(compound.getBoolean("Collared"));
+
+        if (compound.contains("EnvironmentEffect")) {
+            setEnvironmentEffect(EnvironmentEffect.valueOf(compound.getString("EnvironmentEffect")));
+        }
 
         this.setMateName(compound.getString("MateName"));
         this.setSireName(compound.getString("SireName"));
@@ -1803,8 +1936,12 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     }
 
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        if (ANIMAL_SIZE.equals(key) && this.level.isClientSide) {
-            this.scheduledToRun.put(RESIZE_AND_REFRESH_TEXTURE_SCHEDULE.funcName, RESIZE_AND_REFRESH_TEXTURE_SCHEDULE.function.apply(50));
+        if (this.level.isClientSide) {
+            if (ANIMAL_SIZE.equals(key)) {
+                this.scheduledToRun.put(RESIZE_AND_REFRESH_TEXTURE_SCHEDULE.funcName, RESIZE_AND_REFRESH_TEXTURE_SCHEDULE.function.apply(50));
+            } else if (ENVIRONMENT_EFFECT.equals(key)) {
+                updateEnvironmentTexture();
+            }
         }
 
         super.onSyncedDataUpdated(key);
@@ -1954,6 +2091,9 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
         if (this.enhancedAnimalTextureGrouping != null) {
             compiledGroup.addGrouping(this.enhancedAnimalTextureGrouping);
         }
+        if (this.enhancedAnimalEnvironmentGrouping != null) {
+            compiledGroup.addGrouping(this.enhancedAnimalEnvironmentGrouping);
+        }
         for (Equipment equipmentKey : this.enhancedAnimalEquipmentGrouping.keySet()) {
             compiledGroup.addGrouping(this.enhancedAnimalEquipmentGrouping.get(equipmentKey));
         }
@@ -1973,6 +2113,9 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
 
         if (this.compiledEquipmentTexture == null) {
             StringBuilder sb = new StringBuilder();
+            if (this.environmentTexture != null) {
+                sb.append(this.environmentTexture).append("/");
+            }
             for (List<String> textures : this.equipmentTextures.values()) {
                 for (String texture : textures) {
                     sb.append(texture).append("/");

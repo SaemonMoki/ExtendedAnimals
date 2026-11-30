@@ -440,10 +440,10 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
                         .texOffs(0, 80)
                         .addBox(-2.0F, 0.0F, -2.0F, 4, 1, 4)
                         .texOffs(8, 78)
-                        .addBox(-2.0F, 0.0F, 0.0F, 4, 6, 0)
+                        .addBox(-1.0F, -6.0F, 0.0F, 4, 6, 0)
                         .texOffs(8, 74)
-                        .addBox(0.0F, 0.0F, -2.0F, 0, 6, 4),
-                PartPose.ZERO
+                        .addBox(1.0F, -6.0F, -2.0F, 0, 6, 4),
+                PartPose.offsetAndRotation(0.5F,-2.0F,4.0F,-Mth.HALF_PI, 0.0F, 0.0F)
         );
 
         return LayerDefinition.create(meshdefinition, 256, 256);

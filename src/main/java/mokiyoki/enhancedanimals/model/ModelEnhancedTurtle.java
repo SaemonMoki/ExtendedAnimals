@@ -167,7 +167,7 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
         this.collar = new WrappedModelPart("collar", base);
 
         this.enviromental_pile_head = new WrappedModelPart("pile_head", base);
-        this.enviromental_pile_head = new WrappedModelPart("pile_body", base);
+        this.enviromental_pile_body = new WrappedModelPart("pile_body", base);
 
         this.theTurtle.addChild(this.theBody);
         this.theBody.addChild(this.theHead);

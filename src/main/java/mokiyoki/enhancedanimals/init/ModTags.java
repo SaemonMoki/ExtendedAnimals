@@ -17,6 +17,8 @@ public class ModTags {
         public static final TagKey<Block> AXOLOTL_NESTABLE_UNDER = tag("axolotl_nestable_under");
         public static final TagKey<Block> TURTLE_NESTABLE = tag("turtle_nestable");
         public static final TagKey<Block> HAY_BLOCKS = forgeTag("hay");
+        public static final TagKey<Block> MUDDY = tag("muddy");
+        public static final TagKey<Block> DIRTY = tag("dirty");
 
         private static TagKey<Block> tag(String name) {
             return BlockTags.create(new ResourceLocation(Reference.MODID, name));

@@ -13,6 +13,7 @@ import mokiyoki.enhancedanimals.gui.EnhancedAnimalContainer;
 import mokiyoki.enhancedanimals.init.FoodSerialiser;
 import mokiyoki.enhancedanimals.init.ModItems;
 import mokiyoki.enhancedanimals.init.ModDataSerializers;
+import mokiyoki.enhancedanimals.init.ModTags;
 import mokiyoki.enhancedanimals.items.CustomizableAnimalEquipment;
 import mokiyoki.enhancedanimals.items.CustomizableBridle;
 import mokiyoki.enhancedanimals.items.CustomizableCollar;
@@ -586,12 +587,17 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     }
 
     private static boolean isMud(BlockState state) {
-        return state.is(Blocks.FARMLAND) && state.getValue(FarmBlock.MOISTURE) == FarmBlock.MAX_MOISTURE;
+        if (state.is(ModTags.Blocks.MUDDY)) {
+            if (state.is(Blocks.FARMLAND)) {
+                return state.getValue(FarmBlock.MOISTURE) == FarmBlock.MAX_MOISTURE;
+            }
+            return true;
+        }
+        return false;
     }
 
     private static boolean isDirt(BlockState state) {
-        Block block = state.getBlock();
-        return block == Blocks.DIRT || block == Blocks.SAND || block == Blocks.RED_SAND;
+        return state.is(ModTags.Blocks.DIRTY);
     }
 
     private boolean isInShallowWater() {

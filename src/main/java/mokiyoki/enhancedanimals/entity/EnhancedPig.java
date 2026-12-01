@@ -22,9 +22,6 @@ import mokiyoki.enhancedanimals.items.EnhancedEgg;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.PigModelData;
 import mokiyoki.enhancedanimals.util.Genes;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.Blocks;
@@ -75,7 +72,6 @@ import static mokiyoki.enhancedanimals.util.Reference.PIG_AUTOSOMAL_GENES_LENGTH
 
 public class EnhancedPig extends EnhancedAnimalRideableAbstract {
 
-    private static final EntityDataAccessor<Boolean> MUD_FLOWER = SynchedEntityData.defineId(EnhancedPig.class, EntityDataSerializers.BOOLEAN);
     private static final String MUD_FLOWER_TEXTURE = "equipment/blanket/mud/flower.png";
     private static final int MUD_FLOWER_CHANCE = 5;
     private static final int ROOTING_DIRTY_CHANCE = 3;
@@ -88,6 +84,7 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
 
     private UUID angerTargetUUID;
     private int angerLevel;
+    private boolean mudFlower;
 
     private GrazingGoal grazingGoal;
 
@@ -226,23 +223,10 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
         return this.isGrowing() ? (newbornSize + ((size-newbornSize) * (this.growthAmount()))) : size;
     }
 
-    protected void defineSynchedData() {
-        super.defineSynchedData();
-        this.entityData.define(MUD_FLOWER, false);
-    }
-
-    @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        if (MUD_FLOWER.equals(key) && this.level.isClientSide && getEnvironmentEffect() == EnvironmentEffect.MUDDY) {
-            updateEnvironmentTexture();
-        }
-        super.onSyncedDataUpdated(key);
-    }
-
     @Override
     public void setEnvironmentEffect(EnvironmentEffect effect) {
         if (effect == EnvironmentEffect.MUDDY && getEnvironmentEffect() != EnvironmentEffect.MUDDY) {
-            this.entityData.set(MUD_FLOWER, this.random.nextInt(MUD_FLOWER_CHANCE) == 0);
+            this.mudFlower = this.random.nextInt(MUD_FLOWER_CHANCE) == 0;
         }
         super.setEnvironmentEffect(effect);
     }
@@ -254,12 +238,12 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
 
     @Override
     protected String getEnvironmentEffectTexture(EnvironmentEffect effect) {
-        return effect == EnvironmentEffect.MUDDY && this.entityData.get(MUD_FLOWER) ? MUD_FLOWER_TEXTURE : effect.texture;
+        return effect == EnvironmentEffect.MUDDY && this.mudFlower ? MUD_FLOWER_TEXTURE : super.getEnvironmentEffectTexture(effect);
     }
 
     public void rootedUpDirt() {
         if (this.random.nextInt(ROOTING_DIRTY_CHANCE) == 0) {
-            setEnvironmentEffect(EnvironmentEffect.DIRTY);
+            setEnvironmentEffect(EnvironmentEffect.DIRTY, Blocks.DIRT.defaultBlockState());
         }
     }
 
@@ -734,7 +718,7 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
         super.addAdditionalSaveData(compound);
 
         compound.putShort("Anger", (short)this.angerLevel);
-        compound.putBoolean("MudFlower", this.entityData.get(MUD_FLOWER));
+        compound.putBoolean("MudFlower", this.mudFlower);
         if (this.angerTargetUUID != null) {
             compound.putString("HurtBy", this.angerTargetUUID.toString());
         } else {
@@ -749,9 +733,9 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
      */
     public void readAdditionalSaveData(CompoundTag compound) {
 
+        this.mudFlower = compound.getBoolean("MudFlower");
         super.readAdditionalSaveData(compound);
 
-        this.entityData.set(MUD_FLOWER, compound.getBoolean("MudFlower"));
         this.angerLevel = compound.getShort("Anger");
         String s = compound.getString("HurtBy");
         if (!s.isEmpty()) {

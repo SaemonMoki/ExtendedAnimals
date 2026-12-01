@@ -705,6 +705,7 @@ public class EnhancedTurtle  extends EnhancedAnimalAbstract {
             if (!this.turtle.isInWater() && this.isReachedTarget()) {
                 if (this.turtle.isDigging < 1) {
                     this.turtle.setDigging(true);
+                    this.turtle.setEnvironmentEffect(EnvironmentEffect.DIRTY);
                 } else if (this.turtle.isDigging > 200) {
                     Level world = this.turtle.level;
                     world.playSound((Player)null, blockpos, SoundEvents.TURTLE_LAY_EGG, SoundSource.BLOCKS, 0.3F, 0.9F + world.random.nextFloat() * 0.2F);

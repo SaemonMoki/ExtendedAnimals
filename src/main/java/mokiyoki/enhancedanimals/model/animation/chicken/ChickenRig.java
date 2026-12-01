@@ -17,6 +17,7 @@ import mokiyoki.enhancedanimals.model.modeldata.ChickenPhenotypeEnums.EarType;
 import java.util.List;
 
 import static net.minecraft.util.Mth.HALF_PI;
+import static mokiyoki.enhancedanimals.model.animation.AnimMath.degToRad;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint.*;
 
 public class ChickenRig extends AnimalRig {
@@ -166,10 +167,10 @@ public class ChickenRig extends AnimalRig {
         int size = c.combSize;
         if (c.duplex) {
             switch (c.comb) {
-                case SINGLE -> rest.rotateTo(COMB, size * HALF_PI * 0.02F, size * HALF_PI * -0.02F, HALF_PI * -(0.5F - (0.075F * size)));
-                case ROSE_ONE, ROSE_TWO -> rest.rotateTo(COMB, 0.0F, size * HALF_PI * -0.02F, HALF_PI * -0.25F);
+                case SINGLE -> rest.rotateTo(COMB, size * degToRad(1.8F), size * degToRad(-1.8F), HALF_PI * -(0.5F - (0.075F * size)));
+                case ROSE_ONE, ROSE_TWO -> rest.rotateTo(COMB, 0.0F, size * degToRad(-1.8F), degToRad(-22.5F));
                 case WALNUT -> rest.rotateTo(COMB, 0.0F, 0.0F, 0.0F);
-                default -> rest.rotateTo(COMB, 0.0F, 0.0F, HALF_PI * -0.125F);
+                default -> rest.rotateTo(COMB, 0.0F, 0.0F, degToRad(-11.25F));
             }
         } else if (c.combFlop != 0.0F) {
             float flop = c.combFlop * this.combGrowth;

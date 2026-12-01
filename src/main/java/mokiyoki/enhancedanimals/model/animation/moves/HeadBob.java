@@ -1,12 +1,12 @@
 package mokiyoki.enhancedanimals.model.animation.moves;
 
+import mokiyoki.enhancedanimals.model.animation.AnimMath;
 import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import mokiyoki.enhancedanimals.model.animation.AnimalStatus;
 import mokiyoki.enhancedanimals.model.animation.JointChain;
 import mokiyoki.enhancedanimals.model.animation.Move;
 import mokiyoki.enhancedanimals.model.animation.PlayProgress;
 import mokiyoki.enhancedanimals.model.animation.Pose;
-import net.minecraft.util.Mth;
 
 public class HeadBob<R extends AnimalRig> implements Move<R> {
     private final QuadrupedWalk<R> walk;
@@ -41,7 +41,7 @@ public class HeadBob<R extends AnimalRig> implements Move<R> {
 
     @Override
     public void animate(R body, AnimalStatus status, PlayProgress play, Pose pose) {
-        float earlier = status.walkPhase() - this.lag * Mth.TWO_PI;
+        float earlier = status.walkPhase() - AnimMath.cycles(this.lag);
         float lowered = this.dip + this.walk.smoothedBodyPitchAt(earlier) * this.nod;
         this.neck.rotateX(pose, lowered * this.walk.amount(status));
     }

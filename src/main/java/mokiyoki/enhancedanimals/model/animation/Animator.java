@@ -57,7 +57,7 @@ public class Animator<R extends AnimalRig> {
 
         R body = instance.body;
         AnimalStatus status = instance.status;
-        status.update(entity, instance.clock, deltaSeconds, AnimMath.clamp01(ageInTicks - entity.tickCount), limbSwing, limbSwingAmount, netHeadYaw, headPitch);
+        status.update(entity, instance.clock, deltaSeconds, AnimMath.clampTo0and1(ageInTicks - entity.tickCount), limbSwing, limbSwingAmount, netHeadYaw, headPitch);
         status.setPartLinks(partLinks);
 
         if (instance.machine != null) {

@@ -44,7 +44,6 @@ public class WingFlap<R extends AnimalRig> implements Move<R> {
         float beat = Mth.cos(play.seconds() * this.beatsPerSecond * Mth.TWO_PI) + 1.0F;
         float open = this.spread * beat;
         float lift = -Math.min(open, this.maxLift);
-        pose.rotateTo(this.leftWing, lift, 0.0F, -open);
-        pose.rotateTo(this.rightWing, lift, 0.0F, open);
+        pose.rotateToMirrored(this.leftWing, this.rightWing, lift, 0.0F, -open);
     }
 }

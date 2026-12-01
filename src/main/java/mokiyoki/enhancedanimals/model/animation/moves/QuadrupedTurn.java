@@ -1,16 +1,17 @@
 package mokiyoki.enhancedanimals.model.animation.moves;
 
+import mokiyoki.enhancedanimals.model.animation.AnimMath;
 import mokiyoki.enhancedanimals.model.animation.AnimalRig;
 import mokiyoki.enhancedanimals.model.animation.AnimalStatus;
 import mokiyoki.enhancedanimals.model.animation.CommonMeasurement;
 import mokiyoki.enhancedanimals.model.animation.Joint;
+import mokiyoki.enhancedanimals.model.animation.Motion;
 import mokiyoki.enhancedanimals.model.animation.Move;
 import mokiyoki.enhancedanimals.model.animation.PlayProgress;
 import mokiyoki.enhancedanimals.model.animation.Pose;
 import net.minecraft.util.Mth;
 
 //shuffles the feet sideways when the animal spins on the spot. front feet step one way and back feet the other,
-//so it pivots around its middle like a real cow does
 public class QuadrupedTurn<R extends AnimalRig> implements Move<R> {
     //same step order as the walk
     private static final float FRONT_LEFT = 0.25F;
@@ -23,11 +24,11 @@ public class QuadrupedTurn<R extends AnimalRig> implements Move<R> {
     private final Joint backLeftFoot;
     private final Joint backRightFoot;
     //sideStep and lift are a fraction of the leg length
-    private float sideStep = 0.15F;
+    private float sideStep = 0.22F;
     private float lift = 0.2F;
     //how many steps each foot takes to turn a quarter of the way round
-    private float stepsPerQuarterTurn = 2.0F;
-    //how fast it has to be turning (radians a second) before the steps are full size
+    private float stepsPerQuarterTurn = 1.25F;
+    //how fast it has to be turning (radians a second because minecraft loooooves radians...) before the steps are full size
     private float fullStepsAt = 1.5F;
 
     private QuadrupedTurn(Joint frontLeftFoot, Joint frontRightFoot, Joint backLeftFoot, Joint backRightFoot) {
@@ -68,17 +69,16 @@ public class QuadrupedTurn<R extends AnimalRig> implements Move<R> {
         float amount = Math.min(1.0F, Math.abs(status.turnSpeed()) / this.fullStepsAt) * notWalking;
         float leg = body.measurement(CommonMeasurement.LEG_LENGTH);
         //goes backwards when turning the other way, which flips which way the lifted foot travels
-        float phase = status.turned() / Mth.HALF_PI * this.stepsPerQuarterTurn * Mth.TWO_PI;
+        float phase = AnimMath.cycles(status.turned() / Mth.HALF_PI * this.stepsPerQuarterTurn);
 
-        step(pose, this.frontLeftFoot, phase + FRONT_LEFT * Mth.TWO_PI, 1.0F, leg, amount);
-        step(pose, this.frontRightFoot, phase + FRONT_RIGHT * Mth.TWO_PI, 1.0F, leg, amount);
-        step(pose, this.backLeftFoot, phase + BACK_LEFT * Mth.TWO_PI, -1.0F, leg, amount);
-        step(pose, this.backRightFoot, phase + BACK_RIGHT * Mth.TWO_PI, -1.0F, leg, amount);
+        step(pose, this.frontLeftFoot, phase + AnimMath.cycles(FRONT_LEFT), 1.0F, leg, amount);
+        step(pose, this.frontRightFoot, phase + AnimMath.cycles(FRONT_RIGHT), 1.0F, leg, amount);
+        step(pose, this.backLeftFoot, phase + AnimMath.cycles(BACK_LEFT), -1.0F, leg, amount);
+        step(pose, this.backRightFoot, phase + AnimMath.cycles(BACK_RIGHT), -1.0F, leg, amount);
     }
 
     //same circle as the walk but side to side, foot only comes up while it's swinging over
     private void step(Pose pose, Joint footTarget, float phase, float side, float leg, float amount) {
-        pose.moveX(footTarget, side * this.sideStep * leg * Mth.cos(phase) * amount);
-        pose.moveY(footTarget, -this.lift * leg * Math.max(0.0F, Mth.sin(phase)) * amount);
+        Steps.step(pose, footTarget, Motion.MOVE_X, phase, side * this.sideStep * leg, this.lift * leg, amount);
     }
 }

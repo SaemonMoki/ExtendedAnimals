@@ -8,6 +8,7 @@ import mokiyoki.enhancedanimals.model.animation.Pose;
 import net.minecraft.util.Mth;
 
 import static net.minecraft.util.Mth.HALF_PI;
+import static mokiyoki.enhancedanimals.model.animation.AnimMath.degToRad;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint.*;
 
 public class ChickenMoves {
@@ -45,8 +46,8 @@ public class ChickenMoves {
     public static void tailWiggle(ChickenRig body, AnimalStatus status, PlayProgress play, Pose pose) {
         float wag = play.chosenSide() * Mth.cos(play.seconds() * 20.0F) * play.fadeInOut(0.2F, 0.3F);
         body.droopTail(pose, 1.0F);
-        pose.rotateZ(TAIL_BASE, HALF_PI * 0.2F * wag);
-        pose.rotateY(TAIL_BASE, HALF_PI * 0.6F * wag);
+        pose.rotateZ(TAIL_BASE, degToRad(18.0F) * wag);
+        pose.rotateY(TAIL_BASE, degToRad(54.0F) * wag);
     }
 
     public static void brood(ChickenRig body, AnimalStatus status, PlayProgress play, Pose pose) {
@@ -63,17 +64,16 @@ public class ChickenMoves {
 
         float flutter = (Mth.sin(play.seconds() * 20.0F) + 0.8F) * 1.3F;
         float open = AnimMath.lerp(flutter, 1.0F, settled);
-        pose.rotateTo(WING_LEFT, open * 0.5F, 0.0F, -open);
-        pose.rotateTo(WING_RIGHT, open * 0.5F, 0.0F, open);
+        pose.rotateToMirrored(WING_LEFT, WING_RIGHT, open * 0.5F, 0.0F, -open);
     }
 
     public static void sleepHead(ChickenRig body, AnimalStatus status, PlayProgress play, Pose pose) {
         float turn = play.ramp(0.0F, 1.5F);
         float tuck = play.ramp(0.8F, 1.2F);
 
-        pose.lerpTowards(NECK, Motion.ROTATE_Y, play.chosenSide() * HALF_PI * 1.85F, turn);
+        pose.lerpTowards(NECK, Motion.ROTATE_Y, play.chosenSide() * degToRad(166.5F), turn);
         pose.lerpTowards(NECK, Motion.MOVE_Y, -6.01F, turn);
-        pose.lerpTowards(NECK, Motion.ROTATE_X, HALF_PI, tuck);
+        pose.lerpTowards(NECK, Motion.ROTATE_X, degToRad(90.0F), tuck);
         pose.lerpTowards(NECK, Motion.MOVE_Z, -3.75F, tuck);
         pose.takeOver(HEAD);
         body.droopTail(pose, 1.0F);
@@ -116,7 +116,7 @@ public class ChickenMoves {
     }
 
     private static void peckGround(Pose pose, float peckSeconds, float peckDepth, float amount) {
-        float neckX = HALF_PI * (0.975F - 0.175F * peckDepth * Mth.cos(peckSeconds * 15.0F));
+        float neckX = degToRad(87.75F) - degToRad(15.75F) * peckDepth * Mth.cos(peckSeconds * 15.0F);
         pose.lerpTowards(BODY, Motion.ROTATE_X, 0.5F, amount);
         pose.lerpTowards(NECK, Motion.MOVE_Y, -4.5F, amount);
         pose.lerpTowards(NECK, Motion.ROTATE_X, neckX, amount);
@@ -129,7 +129,7 @@ public class ChickenMoves {
         float bend = play.ramp(0.35F, 0.5F);
         float busy = play.ramp(0.8F, 0.2F);
         float swing = 0.5F - 0.5F * Mth.cos(play.seconds() * 15.0F);
-        float nibble = 0.25F * HALF_PI * 0.5F * (1.0F - Mth.cos(play.seconds() * 10.0F * Mth.PI));
+        float nibble = degToRad(22.5F) * play.pulse(5.0F);
 
         Spot spot = Spot.values()[play.randomChoice(body.hasTail() ? 4 : 3)];
         switch (spot) {
@@ -137,41 +137,37 @@ public class ChickenMoves {
                 pose.lerpTowards(NECK, Motion.MOVE_Y, -4.5F, turn);
                 pose.lerpTowards(NECK, Motion.MOVE_Z, -2.75F, turn);
                 pose.lerpTowards(NECK, Motion.ROTATE_Y, 0.0F, turn);
-                pose.lerpTowards(NECK, Motion.ROTATE_X, HALF_PI * 1.7F, bend);
+                pose.lerpTowards(NECK, Motion.ROTATE_X, degToRad(153.0F), bend);
                 pose.lerpTowards(HEAD, Motion.ROTATE_X, 0.3F, bend);
-                pose.rotateYTo(HEAD, HALF_PI * AnimMath.lerp(0.15F, -0.15F, swing) * busy);
+                pose.rotateYTo(HEAD, AnimMath.lerp(degToRad(13.5F), degToRad(-13.5F), swing) * busy);
             }
             case WING -> {
                 pose.lerpTowards(NECK, Motion.MOVE_Y, -4.01F, turn);
-                pose.lerpTowards(NECK, Motion.ROTATE_Y, side * HALF_PI * 1.4F, turn);
-                pose.lerpTowards(NECK, Motion.ROTATE_X, HALF_PI * 0.6F, bend);
+                pose.lerpTowards(NECK, Motion.ROTATE_Y, side * degToRad(126.0F), turn);
+                pose.lerpTowards(NECK, Motion.ROTATE_X, degToRad(54.0F), bend);
                 pose.lerpTowards(NECK, Motion.MOVE_Z, -3.75F, bend);
-                pose.lerpTowards(HEAD, Motion.ROTATE_X, HALF_PI * 0.3F, bend);
-                if (side > 0) {
-                    pose.lerpTowards(WING_RIGHT, Motion.ROTATE_Y, -0.5F, bend);
-                } else {
-                    pose.lerpTowards(WING_LEFT, Motion.ROTATE_Y, 0.5F, bend);
-                }
-                pose.rotateYTo(HEAD, side * HALF_PI * AnimMath.lerp(0.3F, 0.4F, swing) * busy);
+                pose.lerpTowards(HEAD, Motion.ROTATE_X, degToRad(27.0F), bend);
+                pose.lerpTowards(play.pickSide(WING_RIGHT, WING_LEFT), Motion.ROTATE_Y, -side * 0.5F, bend);
+                pose.rotateYTo(HEAD, side * AnimMath.lerp(degToRad(27.0F), degToRad(36.0F), swing) * busy);
             }
             case OIL_GLAND -> {
                 pose.lerpTowards(NECK, Motion.MOVE_Y, -6.01F, turn);
-                pose.lerpTowards(NECK, Motion.ROTATE_Y, side * HALF_PI * 1.75F, turn);
-                pose.lerpTowards(NECK, Motion.ROTATE_X, HALF_PI * 0.75F, bend);
+                pose.lerpTowards(NECK, Motion.ROTATE_Y, side * degToRad(157.5F), turn);
+                pose.lerpTowards(NECK, Motion.ROTATE_X, degToRad(67.5F), bend);
                 pose.lerpTowards(NECK, Motion.MOVE_Z, -3.75F, bend);
                 pose.lerpTowards(HEAD, Motion.ROTATE_X, 0.0F, bend);
-                pose.rotateYTo(HEAD, side * HALF_PI * AnimMath.lerp(0.3F, 0.55F, swing) * busy);
+                pose.rotateYTo(HEAD, side * AnimMath.lerp(degToRad(27.0F), degToRad(49.5F), swing) * busy);
             }
             case TAIL -> {
                 pose.lerpTowards(NECK, Motion.MOVE_Y, -5.01F, turn);
-                pose.lerpTowards(NECK, Motion.ROTATE_Y, side * HALF_PI * 1.75F, turn);
-                pose.lerpTowards(NECK, Motion.ROTATE_X, HALF_PI * 0.75F, bend);
+                pose.lerpTowards(NECK, Motion.ROTATE_Y, side * degToRad(157.5F), turn);
+                pose.lerpTowards(NECK, Motion.ROTATE_X, degToRad(67.5F), bend);
                 pose.lerpTowards(NECK, Motion.MOVE_Z, -3.75F, bend);
-                pose.lerpTowards(HEAD, Motion.ROTATE_X, -HALF_PI * 0.9F, bend);
+                pose.lerpTowards(HEAD, Motion.ROTATE_X, -degToRad(81.0F), bend);
                 pose.lerpTowards(TAIL, Motion.ROTATE_Y, -0.6F * side, bend);
                 pose.lerpTowards(TAIL_MID, Motion.ROTATE_Z, -0.4F * side, bend);
                 pose.lerpTowards(TAIL_BASE, Motion.ROTATE_Y, -1.0F * side, bend);
-                pose.rotateYTo(HEAD, side * HALF_PI * AnimMath.lerp(0.3F, 0.55F, swing) * busy);
+                pose.rotateYTo(HEAD, side * AnimMath.lerp(degToRad(27.0F), degToRad(49.5F), swing) * busy);
             }
         }
         body.mouth(pose, nibble * busy);

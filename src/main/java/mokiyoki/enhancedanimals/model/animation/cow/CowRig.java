@@ -16,7 +16,7 @@ import net.minecraft.util.Mth;
 
 import java.util.List;
 
-import static net.minecraft.util.Mth.HALF_PI;
+import static mokiyoki.enhancedanimals.model.animation.AnimMath.degToRad;
 import static mokiyoki.enhancedanimals.model.animation.cow.CowJoint.*;
 
 public class CowRig extends AnimalRig {
@@ -82,7 +82,7 @@ public class CowRig extends AnimalRig {
     }
 
     public static float kneeBend(Pose pose) {
-        return AnimMath.clamp01(pose.x(KNEE_BEND));
+        return AnimMath.clampTo0and1(pose.x(KNEE_BEND));
     }
 
     public float legPivotHeight(Joint pivot) {
@@ -114,8 +114,8 @@ public class CowRig extends AnimalRig {
 
         rest.moveTo(HUMP, 0.0F, c.humpPlacement, 3.0F).rotateXTo(HUMP, -0.2F);
         rest.rotateXTo(NECK, 0.2F);
-        rest.rotateXTo(HEAD, HALF_PI * 0.2F);
-        rest.rotateXTo(JAW, -HALF_PI * 0.2F);
+        rest.rotateXTo(HEAD, degToRad(18.0F));
+        rest.rotateXTo(JAW, -degToRad(18.0F));
         rest.rotateZTo(EAR_LEFT, earDroop());
         rest.rotateZTo(EAR_RIGHT, -earDroop());
         rest.moveYTo(HORNS, c.hornType.getPlacement()).moveZTo(HORNS, 0.01F);

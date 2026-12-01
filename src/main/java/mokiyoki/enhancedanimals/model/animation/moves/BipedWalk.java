@@ -3,6 +3,7 @@ package mokiyoki.enhancedanimals.model.animation.moves;
 import mokiyoki.enhancedanimals.model.animation.Move;
 import mokiyoki.enhancedanimals.model.animation.AnimalStatus;
 import mokiyoki.enhancedanimals.model.animation.Joint;
+import mokiyoki.enhancedanimals.model.animation.Motion;
 import mokiyoki.enhancedanimals.model.animation.CommonMeasurement;
 import mokiyoki.enhancedanimals.model.animation.PlayProgress;
 import mokiyoki.enhancedanimals.model.animation.Pose;
@@ -61,10 +62,7 @@ public class BipedWalk<R extends AnimalRig> implements Move<R> {
     }
 
     private void step(Pose pose, Joint footTarget, float phase, float leg, float amount) {
-        float forwardBack = this.stride * leg * Mth.cos(phase) * amount;
-        float up = this.lift * leg * Math.max(0.0F, Mth.sin(phase)) * amount;
-        pose.moveZ(footTarget, forwardBack);
-        pose.moveY(footTarget, -up);
+        float up = Steps.step(pose, footTarget, Motion.MOVE_Z, phase, this.stride * leg, this.lift * leg, amount);
         pose.rotateX(footTarget, up * 0.15F);
     }
 }

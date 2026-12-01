@@ -1,5 +1,7 @@
 package mokiyoki.enhancedanimals.model.animation;
 
+import net.minecraft.util.Mth;
+
 public class JointChain {
     private final Joint[] joints;
     private final float[] shares;
@@ -46,6 +48,15 @@ public class JointChain {
     private JointChain rotate(Pose pose, Motion axis, float totalAngle) {
         for (int i = 0; i < this.joints.length; i++) {
             pose.add(this.joints[i], axis, totalAngle * this.shares[i]);
+        }
+        return this;
+    }
+
+    //sends a wave down the chain like cracking a whip, each joint lagBehind radians later than the one before.
+    //sizes is how far each joint swings, in order, all scaled by amount
+    public JointChain ripple(Pose pose, Motion axis, float phase, float lagBehind, float amount, float... sizes) {
+        for (int i = 0; i < this.joints.length; i++) {
+            pose.add(this.joints[i], axis, amount * sizes[i] * Mth.sin(phase - lagBehind * i));
         }
         return this;
     }

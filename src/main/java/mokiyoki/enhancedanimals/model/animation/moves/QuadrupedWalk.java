@@ -1,7 +1,9 @@
 package mokiyoki.enhancedanimals.model.animation.moves;
 
 import mokiyoki.enhancedanimals.model.animation.Move;
+import mokiyoki.enhancedanimals.model.animation.AnimMath;
 import mokiyoki.enhancedanimals.model.animation.AnimalStatus;
+import mokiyoki.enhancedanimals.model.animation.Motion;
 import mokiyoki.enhancedanimals.model.animation.Joint;
 import mokiyoki.enhancedanimals.model.animation.CommonMeasurement;
 import mokiyoki.enhancedanimals.model.animation.PlayProgress;
@@ -119,10 +121,10 @@ public class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
         float leg = body.measurement(CommonMeasurement.LEG_LENGTH);
         float phase = status.walkPhase();
 
-        step(pose, this.frontLeftFoot, phase + this.gait.frontLeft * Mth.TWO_PI, leg, amount);
-        step(pose, this.frontRightFoot, phase + this.gait.frontRight * Mth.TWO_PI, leg, amount);
-        step(pose, this.backLeftFoot, phase + this.gait.backLeft * Mth.TWO_PI, leg, amount);
-        step(pose, this.backRightFoot, phase + this.gait.backRight * Mth.TWO_PI, leg, amount);
+        step(pose, this.frontLeftFoot, phase + AnimMath.cycles(this.gait.frontLeft), leg, amount);
+        step(pose, this.frontRightFoot, phase + AnimMath.cycles(this.gait.frontRight), leg, amount);
+        step(pose, this.backLeftFoot, phase + AnimMath.cycles(this.gait.backLeft), leg, amount);
+        step(pose, this.backRightFoot, phase + AnimMath.cycles(this.gait.backRight), leg, amount);
 
         pose.moveY(this.bodyJoint, bodyDropAt(phase, leg) * amount);
         pose.rotateX(this.bodyJoint, (bodyPitchAt(phase) + this.rumpLift) * amount);
@@ -130,19 +132,19 @@ public class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
     }
 
     public float bodyPitchAt(float phase) {
-        float frontLifted = lifted(phase + this.gait.frontLeft * Mth.TWO_PI) + lifted(phase + this.gait.frontRight * Mth.TWO_PI);
-        float backLifted = lifted(phase + this.gait.backLeft * Mth.TWO_PI) + lifted(phase + this.gait.backRight * Mth.TWO_PI);
+        float frontLifted = lifted(phase + AnimMath.cycles(this.gait.frontLeft)) + lifted(phase + AnimMath.cycles(this.gait.frontRight));
+        float backLifted = lifted(phase + AnimMath.cycles(this.gait.backLeft)) + lifted(phase + AnimMath.cycles(this.gait.backRight));
         return this.bodyPitch * (frontLifted - backLifted) * 0.5F;
     }
 
     public float bodyDropAt(float phase, float legLength) {
-        float sinceHighest = phase - this.gait.highestAt * Mth.TWO_PI;
+        float sinceHighest = phase - AnimMath.cycles(this.gait.highestAt);
         return (this.crouch + this.bodyBob * Math.abs(Mth.sin(sinceHighest * this.gait.bobsPerStride * 0.5F))) * legLength;
     }
 
     public float bodyRollAt(float phase) {
-        float leftUp = Mth.sin(phase + this.gait.frontLeft * Mth.TWO_PI) + Mth.sin(phase + this.gait.backLeft * Mth.TWO_PI);
-        float rightUp = Mth.sin(phase + this.gait.frontRight * Mth.TWO_PI) + Mth.sin(phase + this.gait.backRight * Mth.TWO_PI);
+        float leftUp = Mth.sin(phase + AnimMath.cycles(this.gait.frontLeft)) + Mth.sin(phase + AnimMath.cycles(this.gait.backLeft));
+        float rightUp = Mth.sin(phase + AnimMath.cycles(this.gait.frontRight)) + Mth.sin(phase + AnimMath.cycles(this.gait.backRight));
         return this.bodyRoll * Mth.clamp((leftUp - rightUp) * 0.35F, -1.0F, 1.0F);
     }
 
@@ -167,8 +169,7 @@ public class QuadrupedWalk<R extends AnimalRig> implements Move<R> {
 
     //foot goes forward and back on a circle only lifting on the forward half
     private void step(Pose pose, Joint footTarget, float phase, float leg, float amount) {
-        pose.moveZ(footTarget, this.stride * leg * Mth.cos(phase) * amount);
-        pose.moveY(footTarget, -this.lift * leg * lifted(phase) * amount);
+        Steps.step(pose, footTarget, Motion.MOVE_Z, phase, this.stride * leg, this.lift * leg, amount);
     }
 
     private static float lifted(float legPhase) {

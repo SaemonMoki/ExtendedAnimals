@@ -101,6 +101,18 @@ public class Pose {
     public Pose rotateY(Joint joint, float y) { return add(joint, Motion.ROTATE_Y, y); }
     public Pose rotateZ(Joint joint, float z) { return add(joint, Motion.ROTATE_Z, z); }
 
+    //for left/right pairs like ears. together moves both the same way, apart pushes them opposite ways
+    public Pose addPair(Joint left, Joint right, Motion channel, float together, float apart) {
+        add(left, channel, together + apart);
+        return add(right, channel, together - apart);
+    }
+
+    //sets the left one and gives the right one the mirror image of it
+    public Pose rotateToMirrored(Joint left, Joint right, float x, float y, float z) {
+        rotateTo(left, x, y, z);
+        return rotateTo(right, x, -y, -z);
+    }
+
     public Pose moveTo(Joint joint, float x, float y, float z) {
         return set(joint, Motion.MOVE_X, x).set(joint, Motion.MOVE_Y, y).set(joint, Motion.MOVE_Z, z);
     }

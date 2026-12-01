@@ -64,10 +64,11 @@ public final class AnimationLineupCommand {
             animal.setYBodyRot(faceThePlayer);
             animal.finalizeSpawn(level, level.getCurrentDifficultyAt(new BlockPos(at)), MobSpawnType.COMMAND, null, null);
 
+            //Genes copies share the same arrays, clone them or every animal ends up with the same genes once saved
             if (shared == null) {
-                shared = new Genes(animal.getGenes());
+                shared = new Genes(animal.getGenes().getSexlinkedGenes().clone(), animal.getGenes().getAutosomalGenes().clone());
             }
-            Genes genes = new Genes(shared);
+            Genes genes = new Genes(shared.getSexlinkedGenes().clone(), shared.getAutosomalGenes().clone());
             variant.genes().accept(genes);
             animal.setGenes(genes);
             animal.setIsFemale(variant.isFemale());

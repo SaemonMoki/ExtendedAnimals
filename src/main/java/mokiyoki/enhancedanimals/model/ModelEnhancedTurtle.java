@@ -118,14 +118,14 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
         );
 
         base.addOrReplaceChild("pile_head", CubeListBuilder.create()
-                        .texOffs(115, 59)
-                        .addBox(-1.5F, 0.0F, 0.0F, 3, 1, 3),
+                        .texOffs(0, 35)
+                        .addBox(-2.0F, -2.0F, -2.0F, 3, 1, 3),
                 PartPose.ZERO
         );
 
         base.addOrReplaceChild("pile_body", CubeListBuilder.create()
-                        .texOffs(102, 55)
-                        .addBox(-2.5F, 0.0F, 0.0F, 5, 1, 8),
+                        .texOffs(19, 12)
+                        .addBox(-2.5F, 3.0F, 6.0F, 5, 8, 1),
                 PartPose.ZERO
         );
 

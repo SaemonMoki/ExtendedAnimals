@@ -133,9 +133,19 @@ public abstract class EnhancedAnimalModel<T extends EnhancedAnimalAbstract & Ler
             if (this.saddleEnglish!=null) { this.saddleEnglish.show(animalModelData.saddle == SaddleType.ENGLISH); }
             if (this.saddleWestern!=null) { this.saddleWestern.show(animalModelData.saddle == SaddleType.WESTERN); }
             if (this.saddlePomel!=null) { this.saddlePomel.show(animalModelData.saddle == SaddleType.WESTERN); }
+
+            if (animalModelData.hasEnviromentCubes) {
+                showEnviromentalCubes();
+            } else {
+                hideEnviromentalCubes();
+            }
         }
 
     }
+
+    protected void showEnviromentalCubes() {}
+
+    protected void hideEnviromentalCubes() {}
 
     protected void handleWetness(AnimalModelData modelData) {
         float wet = -120F;

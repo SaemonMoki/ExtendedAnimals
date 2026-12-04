@@ -27,4 +27,5 @@ public class AnimalModelData {
     public int sleepDelay = -1;
     public boolean isWet = false;
     public float dryness = 1.0F;
+    public boolean hasEnviromentCubes = false;
 }

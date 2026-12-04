@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.entity.EnhancedSheep;
 import mokiyoki.enhancedanimals.entity.EntityState;
+import mokiyoki.enhancedanimals.entity.EnvironmentEffect;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.HornType;
 import mokiyoki.enhancedanimals.model.modeldata.Phenotype;
@@ -674,6 +675,20 @@ public class ModelEnhancedSheep<T extends EnhancedSheep> extends EnhancedAnimalM
         }
     }
 
+    @Override
+    protected void showEnviromentalCubes() {
+        this.bridle.show();
+        this.bridleNose.show();
+    }
+
+    @Override
+    protected void hideEnviromentalCubes() {
+        if (!this.sheepModelData.bridle) {
+            this.bridle.hide();
+            this.bridleNose.hide();
+        }
+    }
+
     protected void saveAnimationValues(SheepModelData data, SheepPhenotype sheep) {
         Map<String, Vector3f> map = data.offsets;
         map.put("bSheepPos", new Vector3f(0.0F, this.theSheep.getY(), 0.0F));
@@ -1179,6 +1194,7 @@ public class ModelEnhancedSheep<T extends EnhancedSheep> extends EnhancedAnimalM
         ((SheepModelData) animalModelData).coatLength = Math.min(enhancedAnimal.getCoatLength(), 15);
         animalModelData.bridle = enhancedAnimal.hasBridle();
         animalModelData.chests = enhancedAnimal.hasChest();
+        animalModelData.hasEnviromentCubes = /*enhancedAnimal.getEnvironmentEffect() == EnvironmentEffect.MOSSY*/true; //TODO doesn't seem to work when checking Enviroment status
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.entity.EnhancedPig;
+import mokiyoki.enhancedanimals.entity.EnvironmentEffect;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.Phenotype;
 import mokiyoki.enhancedanimals.model.modeldata.PigModelData;
@@ -739,6 +740,16 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
         }
     }
 
+    @Override
+    protected void showEnviromentalCubes() {
+        this.enviromental_pile_head.show();
+    }
+
+    @Override
+    protected void hideEnviromentalCubes() {
+        this.enviromental_pile_head.hide();
+    }
+
     protected void saveAnimationValues(PigModelData data, PigPhenotype pig) {
         Map<String, Vector3f> map = data.offsets;
         map.put("bPig", this.getRotationVector(this.thePig));
@@ -1181,6 +1192,7 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
     protected void additionalUpdateModelDataInfo(AnimalModelData animalModelData, T enhancedAnimal) {
         animalModelData.saddle = getSaddle(enhancedAnimal.getEnhancedInventory());
         animalModelData.chests = enhancedAnimal.hasChest();
+        animalModelData.hasEnviromentCubes = /*enhancedAnimal.getEnvironmentEffect() == EnvironmentEffect.MUDDY*/true; //TODO doesn't seem to work when checking Enviroment status
     }
 
     @Override

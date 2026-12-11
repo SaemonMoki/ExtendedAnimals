@@ -10,6 +10,8 @@ import mokiyoki.enhancedanimals.model.EnhancedAxolotlBucketModel;
 import mokiyoki.enhancedanimals.model.ModelEnhancedAxolotl;
 import mokiyoki.enhancedanimals.model.ModelEnhancedAxolotlEgg;
 import mokiyoki.enhancedanimals.model.ModelEnhancedChicken;
+import mokiyoki.enhancedanimals.model.animation.ModAnimators;
+import mokiyoki.enhancedanimals.model.animation.debug.AnimationDebugOverlay;
 import mokiyoki.enhancedanimals.model.ModelEnhancedCow;
 import mokiyoki.enhancedanimals.model.ModelEnhancedLlama;
 import mokiyoki.enhancedanimals.model.ModelEnhancedPig;
@@ -95,6 +97,8 @@ public class ClientEventRegistry {
         MenuScreens.register(ENHANCED_ANIMAL_CONTAINER, EnhancedAnimalScreen::new);
 
         ClientRegistry.registerKeyBinding(CarryClientHandler.CARRY_KEY);
+        ModAnimators.init();
+        AnimationDebugOverlay.register();
 
         ItemBlockRenderTypes.setRenderLayer(ModBlocks.SPARSEGRASS_BLOCK.get(), RenderType.cutoutMipped());
         ItemBlockRenderTypes.setRenderLayer(ModBlocks.PATCHYMYCELIUM_BLOCK.get(), RenderType.cutoutMipped());

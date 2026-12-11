@@ -3,6 +3,8 @@ package mokiyoki.enhancedanimals.model.util;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import mokiyoki.enhancedanimals.model.animation.Joint;
+import mokiyoki.enhancedanimals.model.animation.debug.SkeletonRecorder;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
@@ -43,6 +45,7 @@ public abstract class GAModel<E extends Entity> extends EntityModel<E> {
             if (!wrapped.modelPart.cubes.isEmpty() || !wrapped.children.isEmpty()) {
                 poseStack.pushPose();
                 wrapped.modelPart.translateAndRotate(poseStack);
+                Joint recordedJoint = SkeletonRecorder.enter(wrapped, poseStack.last());
 
                 if (mapOfScale != null) {
                     if (mapOfScale.containsKey(wrapped.boxName)) {
@@ -63,6 +66,8 @@ public abstract class GAModel<E extends Entity> extends EntityModel<E> {
                 for(WrappedModelPart childPart : wrapped.children) {
                     gaRender(childPart, mapOfScale, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
                 }
+
+                SkeletonRecorder.exit(recordedJoint);
 
                 poseStack.popPose();
             }

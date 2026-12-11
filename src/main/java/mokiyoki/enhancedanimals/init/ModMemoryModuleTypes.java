@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import mokiyoki.enhancedanimals.util.Reference;
 import net.minecraft.core.SerializableUUID;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -31,6 +32,7 @@ public class ModMemoryModuleTypes {
     public static final RegistryObject<MemoryModuleType<Boolean>> SLEEPING = MEMORY_MODULE_TYPE_DEFERRED_REGISTRY.register("sleeping", () -> new MemoryModuleType<Boolean>(Optional.of(Codec.BOOL)));
     public static final RegistryObject<MemoryModuleType<Boolean>> HUNGRY = MEMORY_MODULE_TYPE_DEFERRED_REGISTRY.register("hungry", () -> new MemoryModuleType<Boolean>(Optional.of(Codec.BOOL)));
     public static final RegistryObject<MemoryModuleType<UUID>> MOTHER_UUID = MEMORY_MODULE_TYPE_DEFERRED_REGISTRY.register("mother_uuid", () -> new MemoryModuleType<UUID>(Optional.of(SerializableUUID.CODEC)));
+    public static final RegistryObject<MemoryModuleType<ItemEntity>> SEEDS_TOSSED_NEARBY = MEMORY_MODULE_TYPE_DEFERRED_REGISTRY.register("seeds_tossed_nearby", () -> new MemoryModuleType<ItemEntity>(Optional.empty()));
     public static final RegistryObject<MemoryModuleType<LivingEntity>> MOTHER = MEMORY_MODULE_TYPE_DEFERRED_REGISTRY.register("mother", () -> new MemoryModuleType<LivingEntity>(Optional.empty()));
 
     public static void register(IEventBus modEventBus) {

@@ -2,6 +2,7 @@ package mokiyoki.enhancedanimals.model.modeldata;
 
 import com.google.common.collect.Maps;
 import com.mojang.math.Vector3f;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
 
 import java.util.Map;
 
@@ -28,4 +29,8 @@ public class AnimalModelData {
     public boolean isWet = false;
     public float dryness = 1.0F;
     public boolean hasEnviromentCubes = false;
+
+    public AnimationInstance<?> animationInstance() {
+        return null;
+    }
 }

@@ -89,6 +89,7 @@ public class ChickenBrain {
                 new Swim(0.8F),
                 new SeekShelter(),
                 new Roost(),
+                new PeckAtSeeds(),
                 new GrazingChicken(),
                 new Nesting(),
                 new ChickenPanicTrigger(),
@@ -118,7 +119,8 @@ public class ChickenBrain {
                                 ModMemoryModuleTypes.SEEKING_NEST.get(), MemoryStatus.VALUE_ABSENT,
                                 ModMemoryModuleTypes.ROOSTING.get(), MemoryStatus.VALUE_ABSENT,
                                 ModMemoryModuleTypes.BROODY.get(), MemoryStatus.VALUE_ABSENT,
-                                ModMemoryModuleTypes.EGG_LAYING.get(), MemoryStatus.VALUE_ABSENT
+                                ModMemoryModuleTypes.EGG_LAYING.get(), MemoryStatus.VALUE_ABSENT,
+                                ModMemoryModuleTypes.SEEDS_TOSSED_NEARBY.get(), MemoryStatus.VALUE_ABSENT
                         ),
                         ImmutableSet.of(),
                         GateBehavior.OrderPolicy.SHUFFLED,
@@ -190,6 +192,8 @@ public class ChickenBrain {
                !chicken.getBrain().hasMemoryValue(ModMemoryModuleTypes.PAUSE_WALKING.get()) &&
                !chicken.getBrain().hasMemoryValue(ModMemoryModuleTypes.BROODY.get()) &&
                !chicken.getBrain().hasMemoryValue(ModMemoryModuleTypes.EGG_LAYING.get()) &&
-               !chicken.getBrain().hasMemoryValue(ModMemoryModuleTypes.SLEEPING.get());
+               !chicken.getBrain().hasMemoryValue(ModMemoryModuleTypes.SLEEPING.get()) &&
+               !chicken.getBrain().hasMemoryValue(ModMemoryModuleTypes.SEEDS_TOSSED_NEARBY.get()) &&
+               !chicken.isPeckingSeeds();
     }
 }

@@ -1,10 +1,16 @@
 package mokiyoki.enhancedanimals.model;
 
+import mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
 import mokiyoki.enhancedanimals.entity.EnhancedChicken;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
+import mokiyoki.enhancedanimals.model.animation.ModAnimators;
+import mokiyoki.enhancedanimals.model.animation.ModelPartLinks;
+import mokiyoki.enhancedanimals.model.animation.chicken.ChickenRig;
+import mokiyoki.enhancedanimals.model.animation.chicken.ChickenState;
+import mokiyoki.enhancedanimals.model.animation.debug.SkeletonRecorder;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.ChickenModelData;
 import mokiyoki.enhancedanimals.model.modeldata.ChickenPhenotype;
@@ -26,7 +32,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Created by saemon on 8/09/2018.
@@ -159,6 +164,8 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
     private static WrappedModelPart tailFeathers;
 
     private ChickenModelData chickenModelData;
+    private final ModelPartLinks partLinks;
+    private int renderingEntityId = -1;
     private static Map<String, WrappedModelPart> chickenModelParts = new HashMap<>();
     private static final float earMaxGrowth = GeneticAnimalsConfig.COMMON.adultAgeChicken.get();
 
@@ -1291,6 +1298,34 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
         this.collar.addChild(this.collarHardware);
 
         chickenModelParts = getModelParts();
+
+        this.partLinks = new ModelPartLinks(ChickenJoint.class)
+                .bind(ChickenJoint.ROOT, theChicken)
+                .bind(ChickenJoint.BODY, theBody)
+                .bind(ChickenJoint.NECK, theNeck)
+                .bind(ChickenJoint.NECK_INNER, neck)
+                .bind(ChickenJoint.HEAD, theHead)
+                .bind(ChickenJoint.BEAK, beak)
+                .bind(ChickenJoint.JAW, jaw)
+                .bind(ChickenJoint.EARS, theEars)
+                .bind(ChickenJoint.COMB_BASE, theComb)
+                .bind(ChickenJoint.COMB, comb)
+                .bind(ChickenJoint.COMB_DUPLEX, combDuplex)
+                .bind(ChickenJoint.CREST, theCrest)
+                .bind(ChickenJoint.WING_LEFT, theWingLeft)
+                .bind(ChickenJoint.WING_RIGHT, theWingRight)
+                .bind(ChickenJoint.THIGH_LEFT, thighLeft)
+                .bind(ChickenJoint.THIGH_RIGHT, thighRight)
+                .bind(ChickenJoint.LEG_LEFT, theLegLeft)
+                .bind(ChickenJoint.LEG_RIGHT, theLegRight)
+                .bind(ChickenJoint.FOOT_LEFT, theFootLeft)
+                .bind(ChickenJoint.FOOT_RIGHT, theFootRight)
+                .bind(ChickenJoint.LEG_FEATHERS_LEFT, bootsLeft)
+                .bind(ChickenJoint.LEG_FEATHERS_RIGHT, bootsRight)
+                .bind(ChickenJoint.TAIL_BASE, theSaddle)
+                .bind(ChickenJoint.TAIL_MID, theTailCoverts)
+                .bind(ChickenJoint.TAIL, theTail)
+                .bind(ChickenJoint.TAIL_NUB, tailNub);
     }
 
     private void resetCubes() {
@@ -1597,8 +1632,9 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
              *      Legs
              */
             int leglength = 0;
-            if (this.chickenModelData.offsets.containsKey("bBodyPos")) {
-                if (this.chickenModelData.offsets.get("bBodyPos").y() < 8.0F + (15.5F - chicken.height)) {
+            AnimationInstance<ChickenRig> instance = this.chickenModelData.animationInstance();
+            if (instance != null) {
+                if (instance.pose().y(ChickenJoint.BODY) < 8.0F + (15.5F - chicken.height)) {
                     if (chicken.creeper) {
                         if (chicken.hasLongLegs()) {
                             legLeftShort.show();
@@ -1875,943 +1911,37 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
             poseStack.scale(finalChickenSize, finalChickenSize, finalChickenSize);
             poseStack.translate(0.0F, -1.5F + 1.5F / finalChickenSize, 0.0F);
 
+            if (instance != null) {
+                SkeletonRecorder.begin(this.renderingEntityId, this.partLinks, instance.body());
+            }
             gaRender(theChicken, mapOfScale, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+            SkeletonRecorder.end();
 
             poseStack.popPose();
         }
   }
 
-    /**
-     *      Animations
-     */
-    protected void saveAnimationValues(ChickenModelData data) {
-        Map<String, Vector3f> map = data.offsets;
-        map.put("bChicken", this.getRotationVector(theChicken));
-        map.put("bChickenPos", this.getPosVector(theChicken));
-        map.put("bBody", this.getRotationVector(theBody));
-        map.put("bBodyPos", this.getPosVector(theBody));
-        map.put("bHead", this.getRotationVector(theHead));
-        map.put("bHeadPos", this.getPosVector(theHead));
-        map.put("bLegL", this.getRotationVector(theLegLeft));
-        map.put("bLegR", this.getRotationVector(theLegRight));
-        map.put("bLegLPos", this.getPosVector(theLegLeft));
-        map.put("bLegRPos", this.getPosVector(theLegRight));
-        map.put("bWingL", this.getRotationVector(theWingLeft));
-        map.put("bWingLPos", this.getPosVector(theWingLeft));
-        map.put("bWingR", this.getRotationVector(theWingRight));
-        map.put("bWingRPos", this.getPosVector(theWingRight));
-        map.put("bFootL", this.getRotationVector(theFootLeft));
-        map.put("bFootR", this.getRotationVector(theFootRight));
-        map.put("bFootLPos", this.getPosVector(theFootLeft));
-        map.put("bFootRPos", this.getPosVector(theFootRight));
-        map.put("bNeck", this.getRotationVector(theNeck));
-        map.put("bNeckPos", this.getPosVector(theNeck));
-        map.put("bSaddle", this.getRotationVector(theSaddle));
-        map.put("bSaddlePos", this.getPosVector(theSaddle));
-        map.put("bCoverts", this.getRotationVector(theTailCoverts));
-        map.put("bCovertsPos", this.getPosVector(theTailCoverts));
-        map.put("bTail", this.getRotationVector(theTail));
-        map.put("bTailPos", this.getPosVector(theTail));
-        map.put("boots", this.getPosVector(bootsLeft));
-        map.put("bCombRot", this.getRotationVector(theComb));
-        map.put("bCombPos", this.getPosVector(theComb));
-        map.put("comb", this.getRotationVector(comb));
-        map.put("combPos", this.getPosVector(comb));
-        map.put("bEars", this.getPosVector(theEars));
-        map.put("thighPos", this.getPosVector(thighLeft));
-        map.put("beak", this.getRotationVector(beak));
-        map.put("jaw", this.getRotationVector(jaw));
-    }
-
-    private void readInitialAnimationValues(ChickenModelData data, ChickenPhenotype chicken) {
-        Map<String, Vector3f> map = data.offsets;
-        if (map.isEmpty()) {
-            theChicken.setY(chicken.height);
-            theBody.setXRot(chicken.bodyAngle);
-            theBody.setY(2.0F + chicken.bodyY);
-            theBody.setZ(chicken.bodyZ);
-            theNeck.setXRot(-chicken.bodyAngle*chicken.neckAngle);
-            theHead.setXRot(chicken.bodyAngle);
-
-            theSaddle.setXRot(-0.8F - (chicken.tailAngle*0.7F));
-            theSaddle.setZ(1.0F + (chicken.tailAngle*3.5F));
-
-            theTailCoverts.setXRot(0.5F - (chicken.tailAngle*0.6F));
-            theTailCoverts.setY(2.0F - (chicken.tailAngle*2.5F));
-            theTailCoverts.setZ(data.isFemale||data.growthAmount!=1.0F?2.0F:1.5F);
-
-            theTail.setXRot((0.6F - (chicken.tailAngle*0.8F))+(1.0F-chicken.tailPinch));
-            theTail.setY(-(4.0F + chicken.tailAngle));
-            theTail.setZ(/*chicken.tailAngle*1.5F*/1.5F);
-
-
-            theWingLeft.setY(chicken.wingPlacement);
-            theWingRight.setY(chicken.wingPlacement);
-
-            theWingLeft.setZ(-3.0F - (0.95F*(chicken.bodyAngle+(chicken.wingAngle*chicken.wingAngle))));
-            theWingRight.setZ(theWingLeft.getZ());
-
-            theWingLeft.setXRot(chicken.wingAngle);
-            theWingRight.setXRot(chicken.wingAngle);
-
-            theFootLeft.setY((15.5F-chicken.height) + 7.0F);
-            theFootRight.setY(theFootLeft.getY());
-
-            bootsLeft.setY(17.5F-chicken.height);
-            setComb(chicken.duplex, chicken.comb, chicken.combSize, chicken.crestType, chicken.isCombed(), chicken.combFlop, data.growthAmount);
-
-            if (chicken.ear != EarType.NONE) {
-                if (chicken.earSize == 13 && chicken.ear == EarType.ROUND) {
-                    theEars.setZ(0.2F);
-                } else {
-                    theEars.setZ(0.0F);
-                }
-            }
-        } else {
-            theChicken.setRotation(map.get("bChicken"));
-            theChicken.setPos(map.get("bChickenPos"));
-            theBody.setRotation(map.get("bBody"));
-            theBody.setPos(map.get("bBodyPos"));
-            theLegLeft.setRotation(map.get("bLegL"));
-            theFootLeft.setRotation(map.get("bFootL"));
-            theFootRight.setRotation(map.get("bFootR"));
-            theFootLeft.setPos(map.get("bFootLPos"));
-            theFootRight.setPos(map.get("bFootRPos"));
-            theLegLeft.setPos(map.get("bLegLPos"));
-            theLegRight.setRotation(map.get("bLegR"));
-            theLegRight.setPos(map.get("bLegRPos"));
-            theWingLeft.setRotation(map.get("bWingL"));
-            theWingLeft.setPos(map.get("bWingLPos"));
-            theWingRight.setRotation(map.get("bWingR"));
-            theWingRight.setPos(map.get("bWingRPos"));
-            theHead.setRotation(map.get("bHead"));
-            theHead.setPos(map.get("bHeadPos"));
-            theNeck.setRotation(map.get("bNeck"));
-            theNeck.setPos(map.get("bNeckPos"));
-            theSaddle.setRotation(map.get("bSaddle"));
-            theSaddle.setPos(map.get("bSaddlePos"));
-            theTailCoverts.setRotation(map.get("bCoverts"));
-            theTailCoverts.setPos(map.get("bCovertsPos"));
-            theTail.setRotation(map.get("bTail"));
-            theTail.setPos(map.get("bTailPos"));
-            bootsLeft.setY(map.get("boots").y());
-            theComb.setRotation(map.get("bCombRot"));
-            theComb.setPos(map.get("bCombPos"));
-            comb.setRotation(map.get("comb"));
-            comb.setPos(map.get("combPos"));
-            combDuplex.setRotation(comb.getXRot(), -comb.getYRot(), -comb.getZRot());
-            theEars.setPos(map.get("bEars"));
-            thighLeft.setPos(map.get("thighPos"));
-            beak.setXRot(map.get("beak").x());
-            jaw.setXRot(map.get("jaw").x());
-
-            if (data.extraGrowth < 1.0F) {
-                setComb(chicken.duplex, chicken.comb, chicken.combSize, chicken.crestType, chicken.isCombed(), chicken.combFlop, data.extraGrowth);
-            }
-        }
-        bootsRight.setY(bootsLeft.getY());
-        thighRight.setPos(-thighLeft.getX(),thighLeft.getY(), thighLeft.getZ());
-        tailNub.setY((theSaddle.getZ()-1.0F)*0.4F);
-    }
-
-    private static void setComb(boolean duplex, Comb combType, int size, Crested crestType, boolean combed, float combFlop, float age) {
-        theComb.setRotation(0.0F, 0.0F, 0.0F);
-        theComb.setPos(0.0F, -2.0F, -2.5F);
-        comb.setRotation(0.0F, 0.0F, 0.0F);
-        comb.setPos(0.0F, 0.0F, 0.0F);
-
-        if (combed) {
-            if (duplex) {
-                switch (combType) {
-                    case SINGLE -> {
-                        comb.setRotation(size * Mth.HALF_PI * 0.02F, size * Mth.HALF_PI * -0.02F, Mth.HALF_PI * -(0.5F - (0.075F * size)));
-                    }
-                    case ROSE_ONE, ROSE_TWO -> {
-                        comb.setRotation(0.0F, size * Mth.HALF_PI * -0.02F, Mth.HALF_PI * -0.25F);
-                    }
-                    case WALNUT -> comb.setRotation(0.0F, 0.0F, 0.0F);
-                    default -> {
-                        comb.setRotation(0.0F, 0.0F, Mth.HALF_PI * -0.125F);
-                    }
-                }
-                combDuplex.setRotation(comb.getXRot(), -comb.getYRot(), -comb.getZRot());
-            } else {
-                if (combFlop != 0.0F) {
-
-                    combFlop *= age;
-
-                    float y = combFlop > 0? -0.5F : 0.5F;
-                    switch (combType) {
-                        case WALNUT,PEA -> {
-                            combFlop *= 0.375F;
-                            comb.setRotation(0.0F, 0.0F, combFlop * 0.9F);
-                            switch (size) {
-                                case 1,2 -> comb.setX(combFlop*0.5F);
-                                case 3 -> comb.setX(combFlop*0.75F);
-                                default -> comb.setX(combFlop);
-                            }
-                        }
-                        case ROSE_ONE -> {
-                            combFlop *= 0.375F;
-                            comb.setRotation(0.0F, 0.0F, combFlop * 1.8F * 0.8F);
-                            comb.setX(combFlop * 0.5F);
-                            theComb.setZRot(combFlop * 1.8F * 0.35F);
-                            theComb.setY(-2.0F + (combFlop * -0.25F));
-                            theComb.setX(combFlop);
-                        }
-                        case ROSE_TWO -> {
-                            combFlop *= 0.375F;
-                            comb.setRotation(0.0F, 0.0F, combFlop * 1.8F * 0.65F);
-                            comb.setX(combFlop * 0.5F);
-                            theComb.setZRot(combFlop * 1.8F * 0.35F);
-                            theComb.setY(-2.0F + (combFlop * -0.25F));
-                            theComb.setX(combFlop);
-
-                            if (size > 0) {
-                                comb.setY(combFlop);
-                            }
-                        }
-                        case SINGLE -> {
-                            combFlop *= 0.75F;
-                            comb.setRotation(0.0F, 0.0F, combFlop * (1.8F + (0.15F * size)));
-                            comb.setX(combFlop * 0.5F);
-                            comb.setY(combFlop * y * 0.2F);
-                        }
-                        default -> {
-                            combFlop *= 0.75F;
-                            comb.setRotation(0.0F, 0.0F, combFlop * 1.8F);
-                            comb.setX(combFlop * 0.5F);
-                            comb.setY(combFlop * y * 0.2F);
-                        }
-                    }
-                }
-            }
-
-            if (crestType != Crested.NONE) {
-                comb.setXRot(comb.getXRot() + 0.785F);
-                theCrest.setXRot(-comb.getXRot() * 0.5F);
-            }
-        } else {
-            theCrest.setXRot(0.0F);
-        }
-    }
-
     @Override
     public void setupAnim(T entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.chickenModelData = getCreateChickenModelData(entityIn);
-        if (this.chickenModelData != null) {
-
-            ChickenPhenotype chicken = this.chickenModelData.getPhenotype();
-            readInitialAnimationValues(this.chickenModelData, chicken);
-
-            if (!entityIn.isNoAi()) {
-                boolean isMoving = entityIn.getDeltaMovement().horizontalDistanceSqr() > 1.0E-7D || entityIn.xOld != entityIn.getX() || entityIn.zOld != entityIn.getZ();
-
-                if (chickenModelData.lookType <= ageInTicks) {
-                    if (entityIn.getRandom().nextBoolean()) {
-                        chickenModelData.lookType = (int) (ageInTicks) + entityIn.getRandom().nextInt(300) + 60;
-                    } else {
-                        chickenModelData.lookType = (int) (ageInTicks) + entityIn.getRandom().nextInt(60);
-                    }
-                } else {
-                    chickenModelData.lookType--;
-                }
-
-                float height = 24.5F - chicken.height;
-                float currentTailAngle = chicken.tailAngle;
-                boolean awake = true;
-                boolean usingBeak = false;
-                boolean usingNeck = false;
-                boolean usingRWing = false;
-                boolean usingLWing = false;
-                boolean usingTail = false;
-                boolean usingBody = false;
-
-                if (this.chickenModelData.sleeping && !isMoving) {
-                    if (this.chickenModelData.sleepDelay == -1) {
-                        this.chickenModelData.sleepDelay = (int) ageInTicks + ((entityIn.getRandom().nextInt(10)) * 20) + 10;
-                    } else if (this.chickenModelData.sleepDelay <= ageInTicks + 50) {
-                        usingBody = true;
-                        if (this.chickenModelData.sleepDelay <= ageInTicks && sitDownAnimation(height)) {
-                            headSleeping();
-                            currentTailAngle = 1.0F;
-                            this.chickenModelData.sleepDelay = 0;
-                            awake = false;
-                            usingNeck = true;
-                        }
-                    }
-                } else if (this.chickenModelData.sleepDelay != -1) {
-                    this.chickenModelData.sleepDelay = -1;
-                }
-
-                if (chickenModelData.isBrooding()) {
-                    if (!isMoving) {
-                        if (chickenModelData.brooding == 1 && sitDownAnimation(height-2.0F)) {
-                            chickenModelData.brooding = (int) ageInTicks + ThreadLocalRandom.current().nextInt(40) + 20;
-                        } else if (chickenModelData.brooding != 1) {
-                            broodyAnimation(height, chickenModelData.brooding - ageInTicks);
-                            usingBody = true;
-                            usingRWing = true;
-                            usingLWing = true;
-                        }
-                    }
-                } else if (bodyNaked.getX() != 0.0F) {
-                    bodyFeathers.setX(0.0F);
-                    bodyNaked.setX(0.0F);
-                }
-
-                if (awake) {
-                    if (this.chickenModelData.isEating != 0) {
-                        if (this.chickenModelData.isEating == -1) {
-                            this.chickenModelData.isEating = (int) ageInTicks + 140;
-                        } else if (this.chickenModelData.isEating < ageInTicks) {
-                            this.chickenModelData.isEating = 0;
-                        }
-                        grazingAnimation(this.chickenModelData.isEating - (int) ageInTicks, chicken.bodyY);
-                        usingBody = true;
-                        usingNeck = true;
-                    } else {
-                        if (isMoving) {
-                            legsWalking(limbSwing, limbSwingAmount);
-                        } else if (theBody.getY() <= 3.0F) {
-                            legsDefault();
-                        }
-
-                        if (!entityIn.isNoAi() && chickenModelData.idleType != -1) {
-                            if (chickenModelData.idleTimer < ageInTicks) {
-                                if (chickenModelData.idleType == 1) {
-                                    chickenModelData.idleType = ThreadLocalRandom.current().nextInt(3) + 2;
-                                } else {
-                                    chickenModelData.idleType = ThreadLocalRandom.current().nextInt(4) + 1;
-                                }
-                                if (chickenModelData.idleType == 4 && (chicken.rumpless || chicken.isScaleless)) {
-                                    chickenModelData.idleType = 3 - ThreadLocalRandom.current().nextInt(2);
-                                }
-                                chickenModelData.idleTimer = (int) ageInTicks + (ThreadLocalRandom.current().nextInt(chickenModelData.idleType <= 1 ? 5 : 10) * 10) + 10;
-                            } else {
-                                usingNeck = true;
-                                switch (chickenModelData.idleType) {
-                                    case 1 -> {
-                                        usingBeak = preenOilGland(ageInTicks);
-                                    }
-                                    case 2 -> {
-                                        usingBeak = preenBelly(ageInTicks);
-                                    }
-                                    case 3 -> {
-                                        if (theNeck.getYRot() != 0.0F) {
-                                            if (theNeck.getYRot() > 0.0F) {
-                                                usingLWing = true;
-                                            } else {
-                                                usingRWing = true;
-                                            }
-                                        }
-                                        usingBeak = preenWing(ageInTicks);
-                                    }
-                                    case 4 -> {
-                                        usingBeak = preenTail(ageInTicks);
-                                        usingTail = true;
-                                    }
-                                }
-                            }
-                        }
-
-                        if (chickenModelData.idleType <= 0 && !usingNeck) {
-                            int crowTick = entityIn.crowTick;
-                            if (crowTick > 0) {
-                                if (crow(crowTick, ageInTicks, chicken.wingAngle, chicken.bodyAngle, chicken.neckAngle)) {
-                                    usingBeak = true;
-                                    usingNeck = true;
-                                    usingBody = true;
-                                }
-                            } else {
-                                if ((netHeadYaw != 0 && headPitch != 0)) {
-                                    if (chickenModelData.sleepDelay == -1) {
-                                        usingNeck = true;
-
-                                        if (chickenModelData.lookType + ageInTicks > 60) {
-                                            headBinocularLookingAnimation(netHeadYaw, headPitch, chicken.bodyAngle, chicken.neckAngle);
-                                        } else {
-                                            headMonocularLookingAnimation(netHeadYaw, headPitch, chicken.bodyAngle, chicken.neckAngle);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    if (!usingBody && (theBody.getY() != 2.0F + chicken.bodyY || theBody.getXRot() != chicken.bodyAngle)) {
-                        standUpAnimation(chicken.bodyAngle, chicken.bodyY, chicken.bodyZ);
-                    }
-                }
-
-                if (!usingTail && !chicken.isScaleless && !chicken.rumpless) {
-                    float health = entityIn.getHealth() / entityIn.getMaxHealth();
-                    if (health == 1.0F) {
-                        if (this.chickenModelData.tailSwishTimer <= ageInTicks) {
-                            this.chickenModelData.tailSwishSide = entityIn.getRandom().nextBoolean();
-                            this.chickenModelData.tailSwishTimer = (int) ageInTicks + (entityIn.getRandom().nextInt(100) * 20) + 1000;
-                        } else if (this.chickenModelData.tailSwishTimer <= ageInTicks + 40) {
-                            wiggleTailAnimation(this.chickenModelData.tailSwishSide, ageInTicks);
-                        } else {
-                            tailAngleAnimation(currentTailAngle);
-                        }
-                    } else {
-                        tailAngleAnimation(1.0F);
-                    }
-                    tailDefault();
-                }
-
-                if (!usingLWing && !usingRWing && wingsFlapping(chicken.wingAngle,entityIn.getDeltaMovement().horizontalDistanceSqr() < 0.05F && entityIn.isOnGround(), ageInTicks)) {
-                    usingLWing = true;
-                    usingRWing = true;
-                }
-
-                if (!usingLWing) {
-                    wingLeftDefault(chicken.wingAngle);
-                }
-                if (!usingRWing) {
-                    wingRightDefault(chicken.wingAngle);
-                }
-
-                if (!usingBeak) {
-                    mouth(0.0F);
-                }
-
-                if (!usingNeck) {
-                    headDefault(chicken.bodyAngle, chicken.neckAngle);
-                }
-
-                articulate(1.0F - chicken.neckAngle, height, chicken.bodyY + 2.0F);
-
-            }
-
-            handleWetness(this.chickenModelData);
-
-            saveAnimationValues(this.chickenModelData);
-        }
-    }
-
-    private boolean crow(int crowTimer, float ticks, float wingAngle, float bodyAngle, float neckAngle) {
-        theBody.setXRot(this.lerpTo(crowTimer<30?0.01F:0.05F, theBody.getXRot(), crowTimer<30?bodyAngle:Math.max(bodyAngle-0.6F,-1.57079F)));
-        theBody.setY((theBody.getXRot() * 2.9F)+2.0F);
-        if (crowTimer<20) {
-            mouth(0.0F);
-        } else if (crowTimer<40) {
-            mouth((crowTimer-20F)/20F);
-        } else {
-            mouth(crowTimer>60?0.0F:1.0F);
+        if (this.chickenModelData == null || this.chickenModelData.getPhenotype() == null) {
+            return;
         }
 
-        if (!wingsFlapping(wingAngle,crowTimer < 100, ticks*0.8F)) {
-            wingsDefault(wingAngle);
-            theNeck.lerpYRot(0.0F);
-            theHead.lerpYRot(0.0F);
-            if (crowTimer < 80) {
-                float bodyMod = (-bodyAngle / 1.5F) * 1.5708F;
-                float neckMod = neckAngle > 1.0F ? 0.0F : 1.0F - neckAngle;
-                if (crowTimer > 20) {
-                    float neck = 0.5F;
-                    float head = -0.22F;
-                    float speed = 0.025F;
-                    if (crowTimer < 70) {
-                        if (crowTimer > 50) {
-                            neck = -0.3F;
-                            head = 0.2F;
-                            speed = 0.05F;
-                        } else {
-                            neck = 2.0F;
-                            head = -2.0F;
-                            speed = 0.01F;
-                        }
-                    }
-                    theNeck.setXRot(this.lerpTo(speed, theNeck.getXRot(), (bodyMod * neckAngle) + neck));
-                    theHead.setXRot(this.lerpTo(speed, theHead.getXRot(), (bodyMod * neckMod) + head));
-                    theNeck.lerpY(-4.5F);
-                } else {
-                    theNeck.lerpXRot(bodyMod * neckAngle);
-                    theHead.lerpXRot(bodyMod * neckMod);
-                    wingsDefault(wingAngle);
-                }
-            }
-        }
-        return !(crowTimer>60||crowTimer<20);
-    }
-
-    private boolean mouth(float openness) {
-        if (jaw.getXRot()==openness*0.4F) return true;
-        beak.setXRot(this.lerpTo(beak.getXRot(), 0.08F - (openness*0.08F)));
-        jaw.setXRot(this.lerpTo(jaw.getXRot(), openness*0.4F));
-        return false;
-    }
-    private void mouth(float openness, float ticks) {
-        if (openness==0.0F) {
-            beak.setXRot(0.08F);
-            jaw.setXRot(0.0F);
-        } else {
-            ticks = openness * Mth.HALF_PI * -0.5F * (Mth.cos(ticks * Mth.PI) - 1.0F);
-            beak.setXRot((ticks * -0.08F) + 0.08F);
-            jaw.setXRot(ticks * 0.4F);
-        }
-    }
-
-    /**
-     *      Wings
-     */
-    private void wingsDefault(float wingAngle) {
-        wingLeftDefault(wingAngle);
-        wingRightDefault(wingAngle);
-    }
-
-    private void wingLeftDefault(float wingAngle) {
-        theWingLeft.lerpZRot(0.0F);
-        theWingLeft.lerpYRot(0.0F);
-        theWingLeft.lerpXRot(wingAngle);
-    }
-
-    private void wingRightDefault(float wingAngle) {
-        theWingRight.lerpZRot(0.0F);
-        theWingRight.lerpYRot(0.0F);
-        theWingRight.lerpXRot(wingAngle);
-    }
-    public boolean wingsFlapping(float wingAngle, boolean stopFlap, float ticks) {
-        if (stopFlap && theWingRight.getZRot() <= 0.001F) {
-            if (theWingRight.getZRot() != 0.0F) {
-                theWingLeft.setZRot(0.0F);
-                theWingRight.setZRot(0.0F);
-                theWingLeft.setXRot(wingAngle);
-                theWingRight.setXRot(wingAngle);
-            }
-            return false;
-        } else {
-            float flap = 1.2F*(Mth.cos(ticks) + 1.0F);
-            theWingLeft.setZRot(-flap);
-            theWingRight.setZRot(flap);
-            if (stopFlap) {
-                if (theWingLeft.getXRot() < 0.0F) {
-                    theWingLeft.setXRot(-flap);
-                    theWingRight.setXRot(-flap);
-                } else {
-                    theWingLeft.setXRot(0.0F);
-                    theWingRight.setXRot(0.0F);
-                }
-            } else {
-                if (theWingLeft.getXRot() > (Math.PI * -0.25F)) {
-                    theWingLeft.setXRot(-flap);
-                    theWingRight.setXRot(-flap);
-                } else {
-                    theWingLeft.setXRot((float) Math.PI * -0.25F);
-                    theWingRight.setXRot((float) Math.PI * -0.25F);
-                }
-            }
+        AnimationInstance<ChickenRig> instance = this.chickenModelData.animationInstance();
+        if (instance == null) {
+            instance = new AnimationInstance<>(new ChickenRig(), entityIn.getUUID().getLeastSignificantBits());
+            this.chickenModelData.setAnimationInstance(instance);
         }
 
-        return true;
-    }
+        ChickenRig body = instance.body();
+        body.update(entityIn, this.chickenModelData);
+        ModAnimators.CHICKEN.get().animate(instance, this.partLinks, entityIn, ageInTicks, limbSwing, limbSwingAmount, netHeadYaw, headPitch, !body.noAi);
+        handleWetness(this.chickenModelData);
 
-    /**
-     *      Legs
-     *
-     */
-    // TODO legs can be articulated better to feel more realistic. Do better pls Something that has better tiny dinosaur vibes...
-    private boolean legsDefault() {
-        if (theLegRight.getXRot() == 0.0F && theLegLeft.getXRot() == 0.0F) return true;
-        if (Mth.abs(theLegLeft.getXRot())<0.001F) {
-            theLegLeft.setXRot(0.0F);
-            theLegRight.setXRot(0.0F);
-            return true;
-        } else {
-            theLegLeft.setXRot(this.lerpTo(theLegLeft.getXRot(), 0.0F));
-            theLegRight.setXRot(this.lerpTo(theLegRight.getXRot(), 0.0F));
-        }
-        return false;
-    }
-    private void legsWalking(float limbSwing, float limbSwingAmount) {
-        theLegRight.setXRot(Mth.cos(limbSwing * 0.6662F) * 1.4F * limbSwingAmount);
-        theLegLeft.setXRot(Mth.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.4F * limbSwingAmount);
-    }
-    private void legsScratchGround(float ticks) {
-        float loop = (float) Math.cos(ticks *0.5F);
-        if (loop > 0) {
-            if (theLegLeft.getXRot() <= 0.0F) {
-                theLegLeft.setXRot(0.0F);
-                theLegRight.setXRot(this.lerpTo(0.1F,theLegRight.getXRot(), Mth.HALF_PI));
-            } else {
-                theLegLeft.setXRot(this.lerpTo(0.1F, theLegLeft.getXRot(), -0.314159F));
-            }
-        } else {
-            if (theLegRight.getXRot() <= 0.0F) {
-                theLegRight.setXRot(0.0F);
-                theLegLeft.setXRot(this.lerpTo(0.1F, theLegLeft.getXRot(), Mth.HALF_PI));
-            } else {
-                theLegRight.setXRot(this.lerpTo(0.1F,theLegRight.getXRot(), -0.314159F));
-            }
-        }
-    }
-
-    /**
-     *      Head/Neck
-     */
-    private void headDefault(float bodyAngle, float neckAngle) {
-        float bodyMod = -bodyAngle/1.5F;
-        float neckMod = 1.0F-neckAngle;
-
-        theNeck.lerpXRot(1.5708F*bodyMod*neckAngle);
-        theNeck.lerpYRot(0.0F);
-        if (neckMod<0.0F) neckMod = 0.0F;
-        theHead.lerpXRot(1.5708F*bodyMod*neckMod);
-        theNeck.lerpY(-2.5F);
-        theNeck.lerpZ(-3.5F);
-    }
-
-    /**
-     *      fix broken sleeping head
-     *      while you are at it fill in the other methods
-     */
-    private void headSleeping() {
-        float h = theNeck.getYRot();
-        if (h == 0.0F) {
-            h = ThreadLocalRandom.current().nextBoolean() ? 0.0001F : -0.0001F;
-        }
-        if (h > 0.0F) {
-            theNeck.setYRot(this.lerpTo(h, Mth.HALF_PI * 1.85F));
-        } else {
-            theNeck.setYRot(this.lerpTo(h, Mth.HALF_PI * -1.85F));
-        }
-        if (Math.abs(theNeck.getYRot()) > Mth.HALF_PI) {
-            theNeck.setXRot(this.lerpTo(theNeck.getXRot(), Mth.HALF_PI));
-            theNeck.setZ(this.lerpTo(theNeck.getZ(), -3.75F));
-        }
-        theNeck.lerpY(-6.01F);
-    }
-    private void headPeck(float ticks) {
-        legsDefault();
-        theNeck.lerpY(-4.5F);
-        float headRot = theNeck.getXRot();
-        if (headRot < Mth.HALF_PI*0.75F) {
-            theNeck.lerpXRot(Mth.HALF_PI);
-        } else {
-            float loop = (float) Math.cos(ticks *0.75F);
-            if (loop > 0) {
-                theNeck.setXRot(this.lerpTo(0.3F, theNeck.getXRot(), Mth.HALF_PI * 0.8F));
-            } else {
-                theNeck.setXRot(this.lerpTo(0.3F, theNeck.getXRot(), Mth.HALF_PI * 1.15F));
-            }
-            theHead.setXRot(-(theNeck.getXRot()-1F));
-        }
-    }
-    private void tuckEgg() {
-
-    }
-
-    private boolean preenWing(float ticks) {
-        theNeck.setY(this.lerpTo(theNeck.getY(), -4.01F));
-        float neckYRot = theNeck.getYRot();
-        if (neckYRot == 0.0F) {
-            neckYRot = ThreadLocalRandom.current().nextBoolean() ? 0.0001F : -0.0001F;
-        }
-        if (neckYRot > 0.0F) {
-            theNeck.setYRot(this.lerpTo(neckYRot, Mth.HALF_PI * 1.4F));
-        } else {
-            theNeck.setYRot(this.lerpTo(neckYRot, Mth.HALF_PI * -1.4F));
-        }
-        theNeck.setXRot(this.lerpTo(theNeck.getXRot(), Mth.HALF_PI*0.6F));
-        theNeck.setZ(this.lerpTo(theNeck.getZ(), -3.75F));
-        theHead.setXRot(this.lerpTo(theHead.getXRot(), Mth.HALF_PI*0.3F));
-        if (Math.abs(neckYRot) > Mth.HALF_PI) {
-            if (neckYRot > 0.0F) {
-                theWingRight.setYRot(this.lerpTo(theWingRight.getYRot(), -0.5F));
-            } else {
-                theWingLeft.setYRot(this.lerpTo(theWingLeft.getYRot(), 0.5F));
-            }
-            mouth(0.25F, ticks*0.5F);
-            float loop = (float) Math.cos(ticks * 0.75F);
-            if (loop > 0) {
-                theHead.setYRot(this.lerpTo(0.3F, theHead.getYRot(), Mth.HALF_PI * (neckYRot>0?0.3F:-0.3F)));
-            } else {
-                theHead.setYRot(this.lerpTo(0.3F, theHead.getYRot(), Mth.HALF_PI * (neckYRot>0?0.4F:-0.4F)));
-            }
-            return true;
-        }
-        return false;
-    }
-    private boolean preenBelly(float ticks) {
-        theNeck.lerpY(-4.5F);
-        theNeck.lerpZ(-2.75F);
-        theNeck.setYRot(this.lerpTo(theNeck.getYRot(), 0.0F));
-        theNeck.setXRot(this.lerpTo(theNeck.getXRot(), Mth.HALF_PI*1.7F));
-        theHead.setYRot(this.lerpTo(theHead.getYRot(), 0.0F));
-        theHead.setXRot(this.lerpTo(theHead.getXRot(), 0.3F));
-        if (Math.abs(theNeck.getXRot()) > Mth.HALF_PI*1.5F) {
-            mouth(0.25F, ticks*0.5F);
-            float loop = (float) Math.cos(ticks * 0.75F);
-            if (loop > 0) {
-                theHead.setYRot(this.lerpTo(0.3F, theHead.getYRot(), Mth.HALF_PI * 0.15F));
-            } else {
-                theHead.setYRot(this.lerpTo(0.3F, theHead.getYRot(), Mth.HALF_PI * -0.15F));
-            }
-            return true;
-        }
-        return false;
-    }
-    private boolean preenTail(float ticks) {
-        theNeck.setY(this.lerpTo(theNeck.getY(), -5.01F));
-        float h = theNeck.getYRot();
-        if (h == 0.0F) {
-            h = ThreadLocalRandom.current().nextBoolean() ? 0.0001F : -0.0001F;
-        }
-        if (h > 0.0F) {
-            theNeck.setYRot(this.lerpTo(h, Mth.HALF_PI * 1.75F));
-        } else {
-            theNeck.setYRot(this.lerpTo(h, Mth.HALF_PI * -1.75F));
-        }
-        if (Math.abs(theNeck.getYRot()) > (Mth.HALF_PI)*0.75F) {
-            theTail.setYRot(this.lerpTo(theTail.getYRot(), h>0.0F?-0.6F:0.6F));
-            theTailCoverts.setZRot(this.lerpTo(theTailCoverts.getZRot(), h>0.0F?-0.4F:0.4F));
-            theSaddle.setYRot(this.lerpTo(theSaddle.getYRot(), h>0.0F?-1.0F:1.0F));
-            theNeck.setXRot(this.lerpTo(theNeck.getXRot(), Mth.HALF_PI*0.75F));
-            theNeck.setZ(this.lerpTo(theNeck.getZ(), -3.75F));
-            theHead.setXRot(this.lerpTo(theHead.getXRot(), -Mth.HALF_PI*0.9F));
-            if (Math.abs(theNeck.getYRot()) > Mth.HALF_PI) {
-                mouth(0.25F, ticks*0.5F);
-                float loop = (float) Math.cos(ticks * 0.75F);
-                if (loop > 0) {
-                    theHead.setYRot(this.lerpTo(0.3F, theHead.getYRot(), Mth.HALF_PI * (h>0?0.3F:-0.3F)));
-                } else {
-                    theHead.setYRot(this.lerpTo(0.3F, theHead.getYRot(), Mth.HALF_PI * (h>0?0.55F:-0.55F)));
-                }
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean preenOilGland(float ticks) {
-        theNeck.setY(this.lerpTo(theNeck.getY(), -6.01F));
-        float h = theNeck.getYRot();
-        if (h == 0.0F) {
-            h = ThreadLocalRandom.current().nextBoolean() ? 0.0001F : -0.0001F;
-        }
-        if (h > 0.0F) {
-            theNeck.setYRot(this.lerpTo(h, Mth.HALF_PI * 1.75F));
-        } else {
-            theNeck.setYRot(this.lerpTo(h, Mth.HALF_PI * -1.75F));
-        }
-        if (Math.abs(theNeck.getYRot()) > (Mth.HALF_PI)*0.75F) {
-            //TODO chicken feather saddle should be lifted with the rest of the tail staying in place for a more realistic grooming animation.
-            theNeck.setXRot(this.lerpTo(theNeck.getXRot(), Mth.HALF_PI*0.75F));
-            theNeck.setZ(this.lerpTo(theNeck.getZ(), -3.75F));
-            theHead.setXRot(this.lerpTo(theHead.getXRot(), 0.0F));
-            if (Math.abs(theNeck.getYRot()) > Mth.HALF_PI) {
-                mouth(0.25F, ticks*0.5F);
-                float loop = (float) Math.cos(ticks * 0.75F);
-                if (loop > 0) {
-                    theHead.setYRot(this.lerpTo(0.3F, theHead.getYRot(), Mth.HALF_PI * (h>0?0.3F:-0.3F)));
-                } else {
-                    theHead.setYRot(this.lerpTo(0.3F, theHead.getYRot(), Mth.HALF_PI * (h>0?0.55F:-0.55F)));
-                }
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private void neckPosturing() {
-        //the trying to look scary one
-    }
-    private void headBinocularLookingAnimation(float netHeadYaw, float headPitch, float bodyAngle, float neckAngle) {
-        float xRot = (headPitch * 0.017453292F)*0.5F;
-        float yRot = (netHeadYaw * 0.017453292F)*0.5F;
-        float bodyMod = -bodyAngle/1.5F;
-        float neckMod = 1.0F-neckAngle;
-
-        theNeck.setXRot(this.lerpTo(0.05F, theNeck.getXRot(), (neckAngle*xRot) + (1.5708F*bodyMod*neckAngle)));
-        if (neckMod<0.0F) neckMod = 0.0F;
-        theHead.setXRot(this.lerpTo(0.05F, theHead.getXRot(), (xRot+(xRot*neckMod)) + (1.5708F*bodyMod*(neckMod))));
-
-        bodyMod = theNeck.getXRot()/1.5708F;
-
-        theNeck.setYRot(this.lerpTo(0.05F, theNeck.getYRot(), yRot*(1.0F-bodyMod)));
-        theNeck.setZRot(this.lerpTo(0.05F, theNeck.getZRot(), yRot*bodyMod));
-
-        bodyMod = theHead.getXRot()/1.5708F;
-        theHead.setYRot(this.lerpTo(0.05F, theHead.getYRot(), yRot*(1.0F-bodyMod)));
-        theHead.setZRot(this.lerpTo(0.05F, theHead.getZRot(), yRot*bodyMod*bodyMod));
-        theNeck.setY(this.lerpTo(theNeck.getY(), -2.5F));
-    }
-
-    private void headMonocularLookingAnimation(float netHeadYaw, float headPitch, float bodyAngle, float neckAngle) {
-        float xRot = (headPitch * 0.017453292F);
-        float yRot = (netHeadYaw * 0.017453292F);
-        float bodyMod = -bodyAngle/1.5F;
-        float neckMod;
-
-        theNeck.setXRot(this.lerpTo(0.05F, theNeck.getXRot(), (-neckAngle*xRot) + (1.5708F*bodyMod*neckAngle)));
-        bodyMod = theNeck.getXRot()/1.5708F;
-        theNeck.setYRot(this.lerpTo(0.05F, theNeck.getYRot(),yRot*(1.0F-bodyMod)));
-        theNeck.setZRot(this.lerpTo(0.05F, theNeck.getZRot(),yRot*bodyMod));
-
-        neckMod = Math.abs(theNeck.getYRot()/1.5708F)-1.5708F;
-        theHead.setZRot(this.lerpTo(0.05F, theHead.getZRot(),(yRot>0.0F?0.5F:-0.5F)*neckMod));
-        theHead.setXRot(-theNeck.getXRot());
-        theNeck.setY(this.lerpTo(theNeck.getY(), -2.5F));
-    }
-
-    /**
-     *      Body
-     */
-    private boolean grazingAnimation(float ticks, float bodyY) {
-        theNeck.setYRot(this.lerpTo(0.45F, theNeck.getYRot(), 0.0F));
-        theHead.setYRot(this.lerpTo(0.45F, theHead.getYRot(), 0.0F));
-        if (ticks < 50) {
-            theBody.lerpXRot(0.5F);
-            headPeck(ticks);
-            legsDefault();
-        } else if (ticks < 100) {
-            bodyScratchGround(ticks, bodyY);
-        } else {
-            legsDefault();
-            return false;
-        }
-        return true;
-    }
-
-
-
-    private void bodyScratchGround(float ticks, float bodyY) {
-        theHead.setZRot(this.lerpTo(theHead.getZRot(), 0.0F));
-        theBody.setXRot(this.lerpTo(theBody.getXRot(), 0.0F));
-        theBody.setY(2.0F + (theBody.getXRot()*0.64F* bodyY));
-        theNeck.setXRot(this.lerpTo(0.3F, theNeck.getXRot(), 0.0F));
-        legsScratchGround(ticks);
-    }
-
-
-    private boolean standUpAnimation(float bodyAngle, float bodyY, float bodyZ) {
-        if (theBody.getY() == (bodyY+=2.0F) && theBody.getXRot() == bodyAngle) return true;
-        theBody.lerpY(bodyY);
-        theBody.lerpXRot(bodyAngle);
-        return false;
-    }
-
-    private boolean sitDownAnimation(float height) {
-        boolean flag = false;
-        if (!(theBody.lerpY(height) && theBody.lerpXRot(0.0F))) {
-            if (theBody.getY() != height) {
-                if (Mth.abs(theBody.getY() - height) < 0.001F) {
-                    flag = true;
-                }
-            }
-            if (theBody.getXRot() != 0.0F) {
-                if (Mth.abs(theBody.getXRot()) < 0.001F) {
-                    if (flag) return true;
-                }
-            }
-        }
-        return true;
-    }
-
-    private void sittingDown(float height) {
-        theBody.setY(height+3.0F);
-        theBody.setXRot(0.0F);
-    }
-
-    private void broodyAnimation(float height, float brooding) {
-        sitDownAnimation(height);
-        float shuffle = 1.0F;
-        if (brooding>0) {
-            shuffle = Mth.sin(brooding*1.1F);
-            theBody.setX(shuffle*0.5F);
-            theNeck.setX(theBody.getX()*-0.5F);
-            theHead.setX(theBody.getX()*-0.5F);
-        } else {
-            theBody.setX(0.0F);
-            theNeck.setX(0.0F);
-            theHead.setX(0.0F);
-        }
-
-        if (shuffle==1.0F) {
-            theWingLeft.setZRot(this.lerpTo(theWingLeft.getZRot(), -1.0F));
-            theWingRight.setZRot(this.lerpTo(theWingRight.getZRot(), 1.0F));
-        } else {
-            shuffle = (Mth.sin(brooding)+0.8F)*1.3F;
-            theWingLeft.setZRot(-shuffle);
-            theWingRight.setZRot(shuffle);
-        }
-        theWingLeft.setXRot(this.lerpTo(theWingLeft.getXRot(), shuffle*0.5F));
-        theWingRight.setXRot(this.lerpTo(theWingRight.getXRot(), shuffle*0.5F));
-    }
-
-    private void sandBathingAnimation(float height, float bathing) {
-        float shuffle = 1.0F;
-        if (bathing>0) {
-            shuffle = Mth.sin(bathing*1.1F);
-            sitDownAnimation(height+shuffle);
-        } else {
-            sittingDown(height);
-        }
-
-        if (shuffle==1.0F) {
-            theWingLeft.setZRot(this.lerpTo(theWingLeft.getZRot(), -1.0F));
-            theWingRight.setZRot(this.lerpTo(theWingRight.getZRot(), 1.0F));
-        } else {
-            shuffle = Mth.sin(bathing*1.65F) + 1.0F;
-            shuffle += 1.0F;
-            theWingLeft.setZRot(shuffle);
-            theWingRight.setZRot(shuffle);
-        }
-        theWingLeft.setXRot(this.lerpTo(theWingLeft.getXRot(), shuffle*0.5F));
-        theWingRight.setXRot(this.lerpTo(theWingRight.getXRot(), shuffle*0.5F));
-    }
-
-    private void tailDefault() {
-        theTail.lerpYRot(0.0F);
-        theTailCoverts.lerpZRot(0.0F);
-        theSaddle.lerpYRot(0.0F);
-        theSaddle.lerpZRot(0.0F);
-    }
-    private void wiggleTailAnimation(boolean side, float ticks) {
-        float loop = (side ? (float)Math.cos(ticks) : -(float)Math.cos(ticks));
-        tailAngleAnimation(1.0F);
-        theSaddle.setZRot(Mth.HALF_PI * 0.2F * loop);
-        theSaddle.setYRot(Mth.HALF_PI * 0.6F * loop);
-    }
-
-    private boolean tailAngleAnimation(float angle) {
-        float val1 = -0.8F - (angle*0.7F);
-        float val2 = 1.0F + (angle*3.5F);
-        if (theSaddle.getXRot()==val1 && theSaddle.getZ()==val2 && theSaddle.getYRot()==0.0F) return true;
-        theSaddle.setXRot(this.lerpTo(theSaddle.getXRot(),val1));
-        theSaddle.setZ(this.lerpTo(theSaddle.getZ(),val2));
-//        theTail.setY(-4.0F + angle);
-        return false;
-    }
-
-    private void articulate(float neckAngle, float height, float bodyY) {
-        if (theNeck.getY() != -2.5F || neck.getYRot() != 0.0F) {
-            if (theNeck.getXRot()<0.0F) neck.setYRot(-theNeck.getYRot());
-        }
-
-        if (theBody.getXRot()<0.0F) {
-            theHead.setZ(0.3F + (((theBody.getXRot()*neckAngle)/1.5708F)*1.1F));
-        } else {
-            theHead.setZ(0.3F);
-        }
-
-        if (theBody.getZ()!=theBody.getXRot()) {
-            theBody.setZ(theBody.getXRot());
-        }
-
-        thighLeft.setXRot(theLegLeft.getXRot()*0.4F);
-        thighRight.setXRot(theLegRight.getXRot()*0.4F);
-        if (theBody.getY()<=bodyY) {
-            if (thighLeft.getY()!=-1.0F) thighLeft.setY(this.lerpTo(thighLeft.getY(), -1.0F));
-        } else {
-            thighLeft.setY(-1.0F-((theBody.getY()-bodyY)*0.25F));
-        }
-
-        if (thighRight.getY()!=thighLeft.getY()) {
-            thighRight.setY(thighLeft.getY());
-        }
+        boolean settlingToSleep = body.sleeping && !instance.status().isMoving();
+        this.chickenModelData.sleepDelay = settlingToSleep ? (instance.state() == ChickenState.STANDING ? 1 : 0) : -1;
+        this.renderingEntityId = entityIn.getId();
     }
 
     private ChickenModelData getCreateChickenModelData(T enhancedChicken) {
@@ -2835,11 +1965,6 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
             ((ChickenModelData) animalModelData).brooding = 0;
         }
         ((ChickenModelData) animalModelData).extraGrowth = getExtraGrowth(enhancedAnimal.getEnhancedAnimalAge());
-        if (((ChickenModelData) animalModelData).idleType == -1) {
-            if (enhancedAnimal.preening) ((ChickenModelData) animalModelData).idleType = 0;
-        } else if (!enhancedAnimal.preening) {
-            ((ChickenModelData) animalModelData).idleType = -1;
-        }
     }
 
     @Override

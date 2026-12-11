@@ -1,0 +1,14 @@
+package mokiyoki.enhancedanimals.model.animation;
+
+import mokiyoki.enhancedanimals.model.animation.chicken.ChickenAnimations;
+import mokiyoki.enhancedanimals.model.animation.chicken.ChickenRig;
+import mokiyoki.enhancedanimals.model.animation.cow.CowAnimations;
+import mokiyoki.enhancedanimals.model.animation.cow.CowRig;
+
+public class ModAnimators {
+    public static final ReloadableAnimator<ChickenRig> CHICKEN = AnimatorRegistry.register("chicken", ChickenAnimations::build);
+    public static final ReloadableAnimator<CowRig> COW = AnimatorRegistry.register("cow", CowAnimations::build);
+
+    public static void init() {
+    }
+}

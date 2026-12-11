@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.entity.EnhancedPig;
+import mokiyoki.enhancedanimals.entity.EnvironmentEffect;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.Phenotype;
 import mokiyoki.enhancedanimals.model.modeldata.PigModelData;
@@ -344,10 +345,10 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
          */
         base.addOrReplaceChild("chests", CubeListBuilder.create()
                         .texOffs(80, 14)
-                        .addBox(-8.0F, 0.0F, 0.0F, 8, 8, 3)
+                        .addBox(0.0F, 0.0F, -7.0F, 8, 8, 3)
                         .texOffs(80, 25)
-                        .addBox(8.0F, 0.0F, 0.0F, 8, 8, 3),
-                PartPose.offsetAndRotation(0.0F, 8.0F, 3.0F, 0.0F, Mth.HALF_PI, 0.0F)
+                        .addBox(0.0F, 0.0F, 4.0F, 8, 8, 3),
+                PartPose.offsetAndRotation(0.0F, 6.0F, 8.0F,  -Mth.HALF_PI,0.0F, Mth.HALF_PI)
         );
         base.addOrReplaceChild("saddle", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 4.0F, 10.0F, -Mth.HALF_PI, 0.0F, 0.0F));
         base.addOrReplaceChild("saddleW", CubeListBuilder.create()
@@ -357,7 +358,7 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
                         .addBox(-4.0F, -3.0F, 5.0F, 8, 2, 4)
                         .texOffs(230, 15)
                         .addBox(-3.5F, -4.0F, 8.0F, 7, 2, 2),
-                PartPose.offsetAndRotation(0.0F, 4.0F, 10.0F, -Mth.HALF_PI, 0.0F, 0.0F)
+                PartPose.offsetAndRotation(0.0F, 4.0F, 10.0F, 0.0F, 0.0F, 0.0F)
         );
         base.addOrReplaceChild("saddleE", CubeListBuilder.create()
                         .texOffs(211, 1)
@@ -434,6 +435,16 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
                         .texOffs(116, 6)
                         .addBox(-1.5F, -5.0F, -6.25F, 3, 3, 3),
                 PartPose.offset(0.0F, -1.0F, -7.5F)
+        );
+
+        base.addOrReplaceChild("pile_head", CubeListBuilder.create()
+                        .texOffs(0, 80)
+                        .addBox(-2.0F, 0.0F, -2.0F, 4, 1, 4)
+                        .texOffs(8, 78)
+                        .addBox(-1.0F, -6.0F, 0.0F, 4, 6, 0)
+                        .texOffs(8, 74)
+                        .addBox(1.0F, -6.0F, -2.0F, 0, 6, 4),
+                PartPose.offsetAndRotation(0.5F,-2.0F,4.0F,-Mth.HALF_PI, 0.0F, 0.0F)
         );
 
         return LayerDefinition.create(meshdefinition, 256, 256);
@@ -610,10 +621,13 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
         this.stirrupNarrowRight = new WrappedModelPart("stirrupNR", base);
         this.stirrup = new WrappedModelPart("stirrup", base);
 
+        this.enviromental_pile_head = new WrappedModelPart("pile_head", base);
+
         this.theNeck.addChild(this.collar);
         this.theBody.addChild(this.saddleWestern);
         this.theBody.addChild(this.saddleEnglish);
         this.theBody.addChild(this.saddleVanilla);
+        this.theBody.addChild(this.chests);
 
         this.saddleWestern.addChild(this.saddleHorn);
         this.saddleWestern.addChild(this.saddleSideLeft);
@@ -638,6 +652,8 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
         this.stirrupWideRight.addChild(this.stirrup);
         this.stirrupNarrowLeft.addChild(this.stirrup);
         this.stirrupNarrowRight.addChild(this.stirrup);
+
+        this.theHead.addChild(this.enviromental_pile_head);
     }
 
     private void resetCubes() {
@@ -651,8 +667,19 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
 
             resetCubes();
             super.renderToBuffer(this.pigModelData, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-
             Map<String, List<Float>> mapOfScale = new HashMap<>();
+
+            if (pigModelData.isWet || pigModelData.dryness < 0.5F) {
+                red *= WET;
+                green *= WET;
+                blue *= WET;
+            } else if (pigModelData.dryness != 1.0F) {
+                if (pigModelData.dryness >= 0.5F) {
+                    red = pigModelData.dryness;
+                    green = pigModelData.dryness;
+                    blue = pigModelData.dryness;
+                }
+            }
 
             this.waddleLeft.show(pig.hasWaddles);
             this.waddleRight.show(pig.hasWaddles);
@@ -711,6 +738,16 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
 
             poseStack.popPose();
         }
+    }
+
+    @Override
+    protected void showEnviromentalCubes() {
+        this.enviromental_pile_head.show();
+    }
+
+    @Override
+    protected void hideEnviromentalCubes() {
+        this.enviromental_pile_head.hide();
     }
 
     protected void saveAnimationValues(PigModelData data, PigPhenotype pig) {
@@ -960,6 +997,8 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
                 }
             }
 
+            handleWetness(this.pigModelData);
+
            saveAnimationValues(this.pigModelData, pig);
         }
 
@@ -1152,6 +1191,8 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
     @Override
     protected void additionalUpdateModelDataInfo(AnimalModelData animalModelData, T enhancedAnimal) {
         animalModelData.saddle = getSaddle(enhancedAnimal.getEnhancedInventory());
+        animalModelData.chests = enhancedAnimal.hasChest();
+        animalModelData.hasEnviromentCubes = /*enhancedAnimal.getEnvironmentEffect() == EnvironmentEffect.MUDDY*/true; //TODO doesn't seem to work when checking Enviroment status
     }
 
     @Override

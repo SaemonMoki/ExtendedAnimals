@@ -49,6 +49,7 @@ import static mokiyoki.enhancedanimals.util.Reference.HORSE_AUTOSOMAL_GENES_LENG
 
 public class EnhancedHorse extends EnhancedAnimalRideableAbstract {
 
+
     private static final String[] HORSE_TEXTURES_TESTNUMBER = new String[] {
             "0.png", "1.png", "2.png", "3.png", "4.png", "5.png", "6.png", "7.png", "8.png"
     };
@@ -170,6 +171,11 @@ public class EnhancedHorse extends EnhancedAnimalRideableAbstract {
 
     protected void defineSynchedData() {
         super.defineSynchedData();
+    }
+
+    @Override
+    public boolean canHaveEnvironmentEffect(EnvironmentEffect effect) {
+        return effect == EnvironmentEffect.MUDDY || effect == EnvironmentEffect.DRIED_MUD || effect == EnvironmentEffect.SNOWY;
     }
 
     protected String getSpecies() {

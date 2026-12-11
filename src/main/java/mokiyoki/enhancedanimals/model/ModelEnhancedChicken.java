@@ -1409,6 +1409,18 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
             float size = this.chickenModelData.size;
             float finalChickenSize = ((3.0F * size * this.chickenModelData.growthAmount) + size) / 4.0F;
 
+            if (chickenModelData.isWet || chickenModelData.dryness < 0.5F) {
+                red *= WET;
+                green *= WET;
+                blue *= WET;
+            } else if (chickenModelData.dryness != 1.0F) {
+                if (chickenModelData.dryness >= 0.5F) {
+                    red = chickenModelData.dryness;
+                    green = chickenModelData.dryness;
+                    blue = chickenModelData.dryness;
+                }
+            }
+
             /**
              *      Ears
              */
@@ -1925,6 +1937,7 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
         ChickenRig body = instance.body();
         body.update(entityIn, this.chickenModelData);
         ModAnimators.CHICKEN.get().animate(instance, this.partLinks, entityIn, ageInTicks, limbSwing, limbSwingAmount, netHeadYaw, headPitch, !body.noAi);
+        handleWetness(this.chickenModelData);
 
         boolean settlingToSleep = body.sleeping && !instance.status().isMoving();
         this.chickenModelData.sleepDelay = settlingToSleep ? (instance.state() == ChickenState.STANDING ? 1 : 0) : -1;

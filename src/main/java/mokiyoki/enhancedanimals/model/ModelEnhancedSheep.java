@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.entity.EnhancedSheep;
 import mokiyoki.enhancedanimals.entity.EntityState;
+import mokiyoki.enhancedanimals.entity.EnvironmentEffect;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.HornType;
 import mokiyoki.enhancedanimals.model.modeldata.Phenotype;
@@ -527,8 +528,20 @@ public class ModelEnhancedSheep<T extends EnhancedSheep> extends EnhancedAnimalM
             resetCubes();
 
             super.renderToBuffer(this.sheepModelData, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
-
             Map<String, List<Float>> mapOfScale = new HashMap<>();
+
+            if (sheepModelData.isWet || sheepModelData.dryness < 0.5F) {
+                red *= WET;
+                green *= WET;
+                blue *= WET;
+            } else if (sheepModelData.dryness != 1.0F) {
+                if (sheepModelData.dryness >= 0.5F) {
+                    red = sheepModelData.dryness;
+                    green = sheepModelData.dryness;
+                    blue = sheepModelData.dryness;
+                }
+            }
+
             /**
              *      Wool
              */
@@ -659,6 +672,20 @@ public class ModelEnhancedSheep<T extends EnhancedSheep> extends EnhancedAnimalM
             gaRender(this.theSheep, mapOfScale, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
 
             poseStack.popPose();
+        }
+    }
+
+    @Override
+    protected void showEnviromentalCubes() {
+        this.bridle.show();
+        this.bridleNose.show();
+    }
+
+    @Override
+    protected void hideEnviromentalCubes() {
+        if (!this.sheepModelData.bridle) {
+            this.bridle.hide();
+            this.bridleNose.hide();
         }
     }
 
@@ -872,6 +899,8 @@ public class ModelEnhancedSheep<T extends EnhancedSheep> extends EnhancedAnimalM
             }
 
             articulateLegs();
+
+            handleWetness(this.sheepModelData);
 
             saveAnimationValues(this.sheepModelData, sheep);
         }
@@ -1165,6 +1194,7 @@ public class ModelEnhancedSheep<T extends EnhancedSheep> extends EnhancedAnimalM
         ((SheepModelData) animalModelData).coatLength = Math.min(enhancedAnimal.getCoatLength(), 15);
         animalModelData.bridle = enhancedAnimal.hasBridle();
         animalModelData.chests = enhancedAnimal.hasChest();
+        animalModelData.hasEnviromentCubes = /*enhancedAnimal.getEnvironmentEffect() == EnvironmentEffect.MOSSY*/true; //TODO doesn't seem to work when checking Enviroment status
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.entity.EnhancedTurtle;
+import mokiyoki.enhancedanimals.entity.EnvironmentEffect;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.Phenotype;
 import mokiyoki.enhancedanimals.model.modeldata.TurtleModelData;
@@ -116,6 +117,19 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
                         .addBox(-1.5F, -1.5F, 7.0F, 3, 3, 3, new CubeDeformation(-0.5F)),
                 PartPose.offsetAndRotation(0.0F, -1.5F, 2.0F, -Mth.HALF_PI, 0.0F, 0.0F)
         );
+
+        base.addOrReplaceChild("pile_head", CubeListBuilder.create()
+                        .texOffs(0, 35)
+                        .addBox(-2.0F, -2.0F, -2.0F, 3, 1, 3),
+                PartPose.ZERO
+        );
+
+        base.addOrReplaceChild("pile_body", CubeListBuilder.create()
+                        .texOffs(19, 12)
+                        .addBox(-2.5F, 3.0F, 6.0F, 5, 8, 1),
+                PartPose.ZERO
+        );
+
         
         return LayerDefinition.create(meshdefinition, 128, 64);
     }
@@ -153,6 +167,9 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
 
         this.collar = new WrappedModelPart("collar", base);
 
+        this.enviromental_pile_head = new WrappedModelPart("pile_head", base);
+        this.enviromental_pile_body = new WrappedModelPart("pile_body", base);
+
         this.theTurtle.addChild(this.theBody);
         this.theBody.addChild(this.theHead);
         this.theTurtle.addChild(this.theLegFrontLeft);
@@ -175,6 +192,9 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
         this.theLegBackRight.addChild(this.legBackRight);
 
         this.theHead.addChild(this.collar);
+
+        this.theHead.addChild(this.enviromental_pile_head);
+        this.theBody.addChild(this.enviromental_pile_body);
     }
 
     @Override
@@ -209,13 +229,10 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
     }
 
     protected Map<String, Vector3f> saveAnimationValues(TurtlePhenotype animal) {
-        Map<String, Vector3f> map = new HashMap<>();
-        return map;
+        return new HashMap<>();
     }
 
-    private void setupInitialAnimationValues(T entityIn, TurtleModelData modelData, TurtlePhenotype turtle) {
-
-    }
+    private void setupInitialAnimationValues(T entityIn, TurtleModelData modelData, TurtlePhenotype turtle) {}
 
     @Override
     public void setupAnim(T entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
@@ -269,6 +286,7 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
     @Override
     protected void additionalUpdateModelDataInfo(AnimalModelData animalModelData, T enhancedAnimal) {
         ((TurtleModelData)animalModelData).hasEggs = enhancedAnimal.hasEgg();
+        animalModelData.hasEnviromentCubes = /*enhancedAnimal.getEnvironmentEffect() == EnvironmentEffect.DIRTY*/true; //TODO doesn't seem to work when checking Enviroment status
     }
 
     @Override

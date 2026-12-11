@@ -70,6 +70,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class EnhancedChicken extends EnhancedAnimalAbstract {
 
+
     //avalible UUID spaces : [ S X X X 4 5 6 7 - 8 9 10 11 - 12 13 14 15 - 16 17 18 19 - 20 21 22 23 24 25 26 27 28 29 30 31 ]
     // 1,2,3 -> splash spots
 
@@ -110,6 +111,7 @@ public class EnhancedChicken extends EnhancedAnimalAbstract {
         this.timeUntilNextEgg = eggLayingTime();
         this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
         this.createNewHungerLimit();
+        this.setDropChance(EquipmentSlot.FEET, 0.0F);
     }
     protected void customServerAiStep() {
         this.getBrain().tick((ServerLevel)this.level, this);
@@ -208,6 +210,11 @@ public class EnhancedChicken extends EnhancedAnimalAbstract {
                 super.despawn();
             }
         }
+    }
+
+    @Override
+    public boolean canHaveEnvironmentEffect(EnvironmentEffect effect) {
+        return effect == EnvironmentEffect.SNOWY;
     }
 
     @Override

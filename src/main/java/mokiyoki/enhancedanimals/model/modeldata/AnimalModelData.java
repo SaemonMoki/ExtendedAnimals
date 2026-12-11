@@ -26,6 +26,9 @@ public class AnimalModelData {
     public boolean tailSwishSide = true;
     public int tailSwishTimer = 0;
     public int sleepDelay = -1;
+    public boolean isWet = false;
+    public float dryness = 1.0F;
+    public boolean hasEnviromentCubes = false;
 
     public AnimationInstance<?> animationInstance() {
         return null;

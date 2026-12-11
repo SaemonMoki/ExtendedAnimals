@@ -115,6 +115,10 @@ public enum Schedules {
             }, EnhancedAnimalAbstract::isRainingInLevel)
     ),
 
+    GROW_MOSS_SCHEDULE("GrowMossSchedule", (ticks) -> new AnimalScheduledFunction(ticks, EnhancedAnimalAbstract::growMoss)),
+
+    DRY_MUD_SCHEDULE("DryMudSchedule", (ticks) -> new AnimalScheduledFunction(ticks, EnhancedAnimalAbstract::dryMud)),
+
     DISMOUNT_SCHEDULE("DismountSchedule", (ticks) -> new AnimalScheduledFunction(ticks, LivingEntity::stopRiding)),
 
     RIDE_MOTHER_HEN_SCHEDULE("RideMotherHenSchedule", (ticks) -> new AnimalScheduledFunction(ticks, (eaa) -> {

@@ -438,6 +438,17 @@ public class ModelEnhancedRabbit<T extends EnhancedRabbit> extends EnhancedAnima
             super.renderToBuffer(this.rabbitModelData, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
             Map<String, List<Float>> mapOfScale = new HashMap<>();
 
+            if (rabbitModelData.isWet || rabbitModelData.dryness < 0.5F) {
+                red *= WET;
+                green *= WET;
+                blue *= WET;
+            } else if (rabbitModelData.dryness != 1.0F) {
+                if (rabbitModelData.dryness >= 0.5F) {
+                    red = rabbitModelData.dryness;
+                    green = rabbitModelData.dryness;
+                    blue = rabbitModelData.dryness;
+                }
+            }
 
             float finalRabbitSize = ((3.0F * rabbitModelData.size * rabbitModelData.growthAmount) + rabbitModelData.size) / 4.0F;
 
@@ -574,6 +585,8 @@ public class ModelEnhancedRabbit<T extends EnhancedRabbit> extends EnhancedAnima
             animateEars(Math.abs(this.theHead.getYRot()), rabbit.lop, rabbit.lopL, rabbit.lopR, fallState, health);
 
             animateHop((float) Math.sin(entityIn.getJumpCompletion(ageInTicks-(int)ageInTicks) * Mth.PI));
+
+            handleWetness(this.rabbitModelData);
 
             saveAnimationValues(this.rabbitModelData);
         }

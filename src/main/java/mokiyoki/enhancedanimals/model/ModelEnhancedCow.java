@@ -986,6 +986,18 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
             super.renderToBuffer(this.cowModelData, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
             Map<String, List<Float>> mapOfScale = new HashMap<>();
 
+            if (cowModelData.isWet || cowModelData.dryness < 0.5F) {
+                red *= WET;
+                green *= WET;
+                blue *= WET;
+            } else if (cowModelData.dryness != 1.0F) {
+                if (cowModelData.dryness >= 0.5F) {
+                    red = cowModelData.dryness;
+                    green = cowModelData.dryness;
+                    blue = cowModelData.dryness;
+                }
+            }
+
             if (cow.isFemale) {
                 this.neckFemale.show();
                 this.headFemale.show();
@@ -1208,6 +1220,8 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
         if (this.cowModelData.saddle != SaddleType.NONE) {
             orientateSaddle(this.cowModelData.saddle);
         }
+
+        handleWetness(this.cowModelData);
     }
 
     private void recordHeadPosition(float width, float size, float length, float drop) {

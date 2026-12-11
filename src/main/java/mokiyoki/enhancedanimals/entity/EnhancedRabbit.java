@@ -79,6 +79,7 @@ import static mokiyoki.enhancedanimals.util.Reference.RABBIT_AUTOSOMAL_GENES_LEN
 
 public class EnhancedRabbit extends EnhancedAnimalAbstract implements net.minecraftforge.common.IForgeShearable {
 
+
     //avalible UUID spaces : [ S X X X X X X 7 - 8 9 10 11 - 12 13 14 15 - 16 17 18 19 - 20 21 22 23 24 25 26 27 28 29 30 31 ]
 
     private static final EntityDataAccessor<Integer> COAT_LENGTH = SynchedEntityData.defineId(EnhancedRabbit.class, EntityDataSerializers.INT);
@@ -261,6 +262,11 @@ public class EnhancedRabbit extends EnhancedAnimalAbstract implements net.minecr
         super.defineSynchedData();
         this.entityData.define(COAT_LENGTH, 0);
 //        this.dataManager.register(NOSE_WIGGLING, false);
+    }
+
+    @Override
+    public boolean canHaveEnvironmentEffect(EnvironmentEffect effect) {
+        return effect == EnvironmentEffect.DIRTY || effect == EnvironmentEffect.DUSTY;
     }
 
     @Override

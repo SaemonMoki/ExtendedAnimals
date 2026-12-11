@@ -182,6 +182,11 @@ public class EnhancedSheep extends EnhancedAnimalChestedAbstract implements net.
         return false;
     }
 
+    @Override
+    public boolean canHaveEnvironmentEffect(EnvironmentEffect effect) {
+        return true;
+    }
+
     protected void customServerAiStep()
     {
         this.animalEatingTimer = this.wanderEatingGoal.getEatingGrassTimer();

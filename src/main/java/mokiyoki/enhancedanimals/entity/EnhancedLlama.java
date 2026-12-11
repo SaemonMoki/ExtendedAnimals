@@ -83,6 +83,7 @@ import static mokiyoki.enhancedanimals.util.Reference.LLAMA_AUTOSOMAL_GENES_LENG
 
 public class EnhancedLlama extends EnhancedAnimalRideableAbstract implements RangedAttackMob, net.minecraftforge.common.IForgeShearable {
 
+
     //avalible UUID spaces : [ S X X 3 X 5 X 7 - 8 9 10 11 - 12 13 14 15 - 16 17 18 19 - 20 21 22 23 24 25 26 27 28 29 30 31 ]
 
     private static final EntityDataAccessor<Integer> DATA_STRENGTH_ID = SynchedEntityData.defineId(EnhancedLlama.class, EntityDataSerializers.INT);
@@ -183,6 +184,11 @@ public class EnhancedLlama extends EnhancedAnimalRideableAbstract implements Ran
         this.entityData.define(DATA_STRENGTH_ID, 0);
         this.entityData.define(DATA_INVENTORY_SIZE, 0);
         this.entityData.define(COAT_LENGTH, -1);
+    }
+
+    @Override
+    public boolean canHaveEnvironmentEffect(EnvironmentEffect effect) {
+        return effect != EnvironmentEffect.MOSSY;
     }
 
     protected String getSpecies() {
@@ -584,9 +590,15 @@ public class EnhancedLlama extends EnhancedAnimalRideableAbstract implements Ran
         this.getGenes().setAutosomalGene(2, 2, 3, 2, 3, 2, 3);
         this.targetSelector.addGoal(1, new EnhancedLlama.FollowTraderGoal(this));
         ItemStack traderBlanket = new ItemStack(Items.BLUE_CARPET).setHoverName(new TextComponent("Trader's Blanket"));
-        traderBlanket.getOrCreateTagElement("tradersblanket");
+        traderBlanket.getOrCreateTagElement("eanimod_equipment").putString("blanket", "trader");
         this.animalInventory.setItem(4, traderBlanket);
         this.setStrengthAndInventory();
+    }
+
+    public void makeJollyLlama() {
+        ItemStack jollyBlanket = new ItemStack(Items.GREEN_CARPET).setHoverName(new TextComponent("Jolly Blanket"));
+        jollyBlanket.getOrCreateTagElement("eanimod_equipment").putString("blanket", "jolly");
+        this.animalInventory.setItem(4, jollyBlanket);
     }
 
     private void tryDespawn() {
@@ -710,6 +722,10 @@ public class EnhancedLlama extends EnhancedAnimalRideableAbstract implements Ran
             long age = this.getEnhancedAnimalAge(); //overloaded version of getAge
             this.currentCoatLength = age >= this.getAdultAge() ? this.maxCoatLength : (int)(this.maxCoatLength*(((float)age/(float)this.getAdultAge())));
             this.setCoatLength(this.currentCoatLength);
+        }
+
+        if (compound.contains("Jolly")) {
+            makeJollyLlama();
         }
     }
 

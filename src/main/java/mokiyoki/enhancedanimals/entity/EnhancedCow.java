@@ -73,6 +73,7 @@ import static mokiyoki.enhancedanimals.util.Reference.COW_AUTOSOMAL_GENES_LENGTH
 
 public class EnhancedCow extends EnhancedAnimalRideableAbstract {
 
+
     protected static final EntityDataAccessor<Boolean> RESET_TEXTURE = SynchedEntityData.defineId(EnhancedCow.class, EntityDataSerializers.BOOLEAN);
 
     protected boolean resetTexture = true;
@@ -160,6 +161,11 @@ public class EnhancedCow extends EnhancedAnimalRideableAbstract {
     @Override
     protected FoodSerialiser.AnimalFoodMap getAnimalFoodType() {
         return cowFoodMap();
+    }
+
+    @Override
+    public boolean canHaveEnvironmentEffect(EnvironmentEffect effect) {
+        return effect != EnvironmentEffect.MOSSY;
     }
 
     protected String getSpecies() {

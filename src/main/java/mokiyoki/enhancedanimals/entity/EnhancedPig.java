@@ -72,6 +72,10 @@ import static mokiyoki.enhancedanimals.util.Reference.PIG_AUTOSOMAL_GENES_LENGTH
 
 public class EnhancedPig extends EnhancedAnimalRideableAbstract {
 
+    private static final String MUD_FLOWER_TEXTURE = "equipment/blanket/mud/flower.png";
+    private static final int MUD_FLOWER_CHANCE = 5;
+    private static final int ROOTING_DIRTY_CHANCE = 3;
+
     //avalible UUID spaces : [ S X 6 7 - 8 9 10 11 - 12 13 14 15 - 16 17 18 19 - 20 21 22 23 24 25 26 27 28 29 30 31 ]
 
     private boolean resetTexture = true;
@@ -80,6 +84,7 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
 
     private UUID angerTargetUUID;
     private int angerLevel;
+    private boolean mudFlower;
 
     private GrazingGoal grazingGoal;
 
@@ -218,8 +223,28 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
         return this.isGrowing() ? (newbornSize + ((size-newbornSize) * (this.growthAmount()))) : size;
     }
 
-    protected void defineSynchedData() {
-        super.defineSynchedData();
+    @Override
+    public void setEnvironmentEffect(EnvironmentEffect effect) {
+        if (effect == EnvironmentEffect.MUDDY && getEnvironmentEffect() != EnvironmentEffect.MUDDY) {
+            this.mudFlower = this.random.nextInt(MUD_FLOWER_CHANCE) == 0;
+        }
+        super.setEnvironmentEffect(effect);
+    }
+
+    @Override
+    public boolean canHaveEnvironmentEffect(EnvironmentEffect effect) {
+        return effect != EnvironmentEffect.MOSSY;
+    }
+
+    @Override
+    protected String getEnvironmentEffectTexture(EnvironmentEffect effect) {
+        return effect == EnvironmentEffect.MUDDY && this.mudFlower ? MUD_FLOWER_TEXTURE : super.getEnvironmentEffectTexture(effect);
+    }
+
+    public void rootedUpDirt() {
+        if (this.random.nextInt(ROOTING_DIRTY_CHANCE) == 0) {
+            setEnvironmentEffect(EnvironmentEffect.DIRTY, Blocks.DIRT.defaultBlockState());
+        }
     }
 
     @Override
@@ -693,6 +718,7 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
         super.addAdditionalSaveData(compound);
 
         compound.putShort("Anger", (short)this.angerLevel);
+        compound.putBoolean("MudFlower", this.mudFlower);
         if (this.angerTargetUUID != null) {
             compound.putString("HurtBy", this.angerTargetUUID.toString());
         } else {
@@ -707,6 +733,7 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
      */
     public void readAdditionalSaveData(CompoundTag compound) {
 
+        this.mudFlower = compound.getBoolean("MudFlower");
         super.readAdditionalSaveData(compound);
 
         this.angerLevel = compound.getShort("Anger");

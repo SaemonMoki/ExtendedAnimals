@@ -272,7 +272,7 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
                 PartPose.ZERO
         );
         bLegFrontLeft.addOrReplaceChild("legBFL", CubeListBuilder.create()
-                        .texOffs(0, 74)
+                        .texOffs(0, 88)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 5, 3),
                 PartPose.ZERO
         );
@@ -303,7 +303,7 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
                 PartPose.ZERO
         );
         bLegFrontRight.addOrReplaceChild("legBFR", CubeListBuilder.create()
-                        .texOffs(12, 74)
+                        .texOffs(12, 88)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 5, 3),
                 PartPose.ZERO
         );
@@ -329,63 +329,63 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
         );
 
         bLegBackLeft.addOrReplaceChild("legBL", CubeListBuilder.create()
-                        .texOffs(0, 82)
+                        .texOffs(0, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 6, 3, new CubeDeformation(0.01F)),
                 PartPose.ZERO
         );
         bLegBackLeft.addOrReplaceChild("legBBL", CubeListBuilder.create()
-                        .texOffs(0, 88)
+                        .texOffs(0, 96)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 5, 3),
                 PartPose.ZERO
         );
         bLegBackLeft.addOrReplaceChild("legBL1", CubeListBuilder.create()
-                        .texOffs(0, 82)
+                        .texOffs(0, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(0.5F)),
                 PartPose.ZERO
         );
         bLegBackLeft.addOrReplaceChild("legBL2", CubeListBuilder.create()
-                        .texOffs(0, 82)
+                        .texOffs(0, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(1.0F)),
                 PartPose.ZERO
         );
         bLegBackLeft.addOrReplaceChild("legBL3", CubeListBuilder.create()
-                        .texOffs(0, 82)
+                        .texOffs(0, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(1.5F)),
                 PartPose.ZERO
         );
         bLegBackLeft.addOrReplaceChild("legBL4", CubeListBuilder.create()
-                        .texOffs(0, 82)
+                        .texOffs(0, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(2.0F)),
                 PartPose.ZERO
         );
 
         bLegBackRight.addOrReplaceChild("legBR", CubeListBuilder.create()
-                        .texOffs(12, 82)
+                        .texOffs(12, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 6, 3, new CubeDeformation(0.01F)),
                 PartPose.ZERO
         );
         bLegBackRight.addOrReplaceChild("legBBR", CubeListBuilder.create()
-                        .texOffs(12, 88)
+                        .texOffs(12, 96)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 5, 3),
                 PartPose.ZERO
         );
         bLegBackRight.addOrReplaceChild("legBR1", CubeListBuilder.create()
-                        .texOffs(12, 82)
+                        .texOffs(12, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(0.5F)),
                 PartPose.ZERO
         );
         bLegBackRight.addOrReplaceChild("legBR2", CubeListBuilder.create()
-                        .texOffs(12, 82)
+                        .texOffs(12, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(1.0F)),
                 PartPose.ZERO
         );
         bLegBackRight.addOrReplaceChild("legBR3", CubeListBuilder.create()
-                        .texOffs(12, 82)
+                        .texOffs(12, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(1.5F)),
                 PartPose.ZERO
         );
         bLegBackRight.addOrReplaceChild("legBR4", CubeListBuilder.create()
-                        .texOffs(12, 82)
+                        .texOffs(12, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(2.0F)),
                 PartPose.ZERO
         );
@@ -896,6 +896,18 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
             super.renderToBuffer(this.llamaModelData, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
             Map<String, List<Float>> mapOfScale = new HashMap<>();
 
+            if (llamaModelData.isWet || llamaModelData.dryness < 0.5F) {
+                red *= WET;
+                green *= WET;
+                blue *= WET;
+            } else if (llamaModelData.dryness != 1.0F) {
+                if (llamaModelData.dryness >= 0.5F) {
+                    red = llamaModelData.dryness;
+                    green = llamaModelData.dryness;
+                    blue = llamaModelData.dryness;
+                }
+            }
+
             int maxCoatLength =this.llamaModelData.growthAmount == 1.0F ? llama.maxCoat : (int)(llama.maxCoat*this.llamaModelData.growthAmount);
 
             this.neck.show(this.llamaModelData.coatlength == -1);
@@ -1127,6 +1139,8 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
             if (this.llamaModelData.saddle != SaddleType.NONE) {
                 orientateSaddle(this.llamaModelData.coatlength >= 1 ? this.llamaModelData.coatlength / 1.825F : this.llamaModelData.coatlength, this.llamaModelData.saddle);
             }
+
+            handleWetness(this.llamaModelData);
 
             saveAnimationValues(this.llamaModelData, llama);
         }

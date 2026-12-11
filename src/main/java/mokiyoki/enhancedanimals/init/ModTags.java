@@ -17,6 +17,8 @@ public class ModTags {
         public static final TagKey<Block> AXOLOTL_NESTABLE_UNDER = tag("axolotl_nestable_under");
         public static final TagKey<Block> TURTLE_NESTABLE = tag("turtle_nestable");
         public static final TagKey<Block> HAY_BLOCKS = forgeTag("hay");
+        public static final TagKey<Block> MUDDY = tag("muddy");
+        public static final TagKey<Block> DIRTY = tag("dirty");
 
         private static TagKey<Block> tag(String name) {
             return BlockTags.create(new ResourceLocation(Reference.MODID, name));
@@ -39,6 +41,7 @@ public class ModTags {
         public static final TagKey<Item> SADDLES = forgeTag("saddles");
         public static final TagKey<Item> BRIDLES = tag("bridles");
         public static final TagKey<Item> BELL_COLLARS = tag("bell_collars");
+        public static final TagKey<Item> BLANKETS = tag("blankets");
         public static final TagKey<Item> GENETIC_EGGS = tag("eggs");
         public static final TagKey<Item> WHITE_EGGS = tag("eggs/white");
         public static final TagKey<Item> TINTED_EGGS = tag("eggs/tinted");

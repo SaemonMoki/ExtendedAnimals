@@ -82,6 +82,7 @@ import static mokiyoki.enhancedanimals.util.Reference.TURTLE_AUTOSOMAL_GENES_LEN
 
 public class EnhancedTurtle  extends EnhancedAnimalAbstract {
 
+
     private static final EntityDataAccessor<BlockPos> HOME_POS = SynchedEntityData.defineId(EnhancedTurtle.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Boolean> HAS_EGG = SynchedEntityData.defineId(EnhancedTurtle.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> IS_DIGGING = SynchedEntityData.defineId(EnhancedTurtle.class, EntityDataSerializers.BOOLEAN);
@@ -231,6 +232,11 @@ public class EnhancedTurtle  extends EnhancedAnimalAbstract {
     @Override
     protected FoodSerialiser.AnimalFoodMap getAnimalFoodType() {
         return turtleFoodMap();
+    }
+
+    @Override
+    public boolean canHaveEnvironmentEffect(EnvironmentEffect effect) {
+        return true;
     }
 
     @Override
@@ -699,6 +705,7 @@ public class EnhancedTurtle  extends EnhancedAnimalAbstract {
             if (!this.turtle.isInWater() && this.isReachedTarget()) {
                 if (this.turtle.isDigging < 1) {
                     this.turtle.setDigging(true);
+                    this.turtle.setEnvironmentEffect(EnvironmentEffect.DIRTY, this.turtle.level.getBlockState(blockpos.below()));
                 } else if (this.turtle.isDigging > 200) {
                     Level world = this.turtle.level;
                     world.playSound((Player)null, blockpos, SoundEvents.TURTLE_LAY_EGG, SoundSource.BLOCKS, 0.3F, 0.9F + world.random.nextFloat() * 0.2F);

@@ -90,6 +90,7 @@ public class ChickenBrain {
                 new SeekShelter(),
                 new Roost(),
                 new PeckAtSeeds(),
+                new DustBathe(),
                 new GrazingChicken(),
                 new Nesting(),
                 new ChickenPanicTrigger(),
@@ -194,6 +195,7 @@ public class ChickenBrain {
                !chicken.getBrain().hasMemoryValue(ModMemoryModuleTypes.EGG_LAYING.get()) &&
                !chicken.getBrain().hasMemoryValue(ModMemoryModuleTypes.SLEEPING.get()) &&
                !chicken.getBrain().hasMemoryValue(ModMemoryModuleTypes.SEEDS_TOSSED_NEARBY.get()) &&
-               !chicken.isPeckingSeeds();
+               !chicken.isPeckingSeeds() &&
+               !chicken.isDustBathing();
     }
 }

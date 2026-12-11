@@ -79,12 +79,19 @@ public class EnhancedChicken extends EnhancedAnimalAbstract {
     private static final EntityDataAccessor<Boolean> BROODY = SynchedEntityData.<Boolean>defineId(EnhancedChicken.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<BlockPos> NEST_POS = SynchedEntityData.defineId(EnhancedChicken.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Boolean> PECKING_SEEDS = SynchedEntityData.<Boolean>defineId(EnhancedChicken.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DUST_BATHING = SynchedEntityData.<Boolean>defineId(EnhancedChicken.class, EntityDataSerializers.BOOLEAN);
+
+    public static final float DUST_BATH_SECONDS = 11.0F;
+    public static final int DUST_BATH_TICKS = Mth.ceil(DUST_BATH_SECONDS * 20.0F);
+    private static final long DUST_BATH_URGE_TICKS = 200L;
+    private static final int DUST_BATH_CHANCE = 10;
+    private static final int DUST_BATH_DIRTY_CHANCE = 5;
 
 
     //Brain Modules
 
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super EnhancedChicken>>> SENSOR_TYPES = ImmutableList.of(SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_ADULT, SensorType.HURT_BY, ModSensorTypes.CHICKEN_HOSTILES_SENSOR.get(), ModSensorTypes.CHICKEN_FOOD_TEMPTATIONS.get());
-    protected static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(MemoryModuleType.BREED_TARGET, ModMemoryModuleTypes.SLEEPING.get(), ModMemoryModuleTypes.BROODY.get(), ModMemoryModuleTypes.EGG_LAYING.get(), ModMemoryModuleTypes.ROOSTING.get(), ModMemoryModuleTypes.SEEKING_NEST.get(), ModMemoryModuleTypes.PAUSE_BRAIN.get(), ModMemoryModuleTypes.PAUSE_WALKING.get(), ModMemoryModuleTypes.FOCUS_BRAIN.get(), ModMemoryModuleTypes.PAUSE_BETWEEN_EATING.get(), ModMemoryModuleTypes.HUNGRY.get(), ModMemoryModuleTypes.SEEKING_SHELTER.get(),ModMemoryModuleTypes.SEEKING_FOOD.get(), ModMemoryModuleTypes.SEEDS_TOSSED_NEARBY.get(), MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, MemoryModuleType.LOOK_TARGET, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.NEAREST_HOSTILE, MemoryModuleType.NEAREST_ATTACKABLE, MemoryModuleType.TEMPTING_PLAYER, MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleType.IS_TEMPTED);
+    protected static final ImmutableList<? extends MemoryModuleType<?>> MEMORY_TYPES = ImmutableList.of(MemoryModuleType.BREED_TARGET, ModMemoryModuleTypes.SLEEPING.get(), ModMemoryModuleTypes.BROODY.get(), ModMemoryModuleTypes.EGG_LAYING.get(), ModMemoryModuleTypes.ROOSTING.get(), ModMemoryModuleTypes.SEEKING_NEST.get(), ModMemoryModuleTypes.PAUSE_BRAIN.get(), ModMemoryModuleTypes.PAUSE_WALKING.get(), ModMemoryModuleTypes.FOCUS_BRAIN.get(), ModMemoryModuleTypes.PAUSE_BETWEEN_EATING.get(), ModMemoryModuleTypes.HUNGRY.get(), ModMemoryModuleTypes.SEEKING_SHELTER.get(),ModMemoryModuleTypes.SEEKING_FOOD.get(), ModMemoryModuleTypes.SEEDS_TOSSED_NEARBY.get(), ModMemoryModuleTypes.DUST_BATH.get(), MemoryModuleType.NEAREST_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES, MemoryModuleType.NEAREST_VISIBLE_PLAYER, MemoryModuleType.NEAREST_VISIBLE_ATTACKABLE_PLAYER, MemoryModuleType.LOOK_TARGET, MemoryModuleType.WALK_TARGET, MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, MemoryModuleType.PATH, MemoryModuleType.ATTACK_TARGET, MemoryModuleType.ATTACK_COOLING_DOWN, MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleType.HURT_BY, MemoryModuleType.HURT_BY_ENTITY, MemoryModuleType.NEAREST_HOSTILE, MemoryModuleType.NEAREST_ATTACKABLE, MemoryModuleType.TEMPTING_PLAYER, MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleType.IS_TEMPTED);
 
     //--------------
 
@@ -189,6 +196,7 @@ public class EnhancedChicken extends EnhancedAnimalAbstract {
         this.entityData.define(BROODY, Boolean.FALSE);
         this.entityData.define(NEST_POS, BlockPos.ZERO);
         this.entityData.define(PECKING_SEEDS, Boolean.FALSE);
+        this.entityData.define(DUST_BATHING, Boolean.FALSE);
     }
 
     public void scheduleDespawn(int ticksToWait) {
@@ -214,7 +222,18 @@ public class EnhancedChicken extends EnhancedAnimalAbstract {
 
     @Override
     public boolean canHaveEnvironmentEffect(EnvironmentEffect effect) {
-        return effect == EnvironmentEffect.SNOWY;
+        return effect == EnvironmentEffect.SNOWY || effect == EnvironmentEffect.DUSTY || effect == EnvironmentEffect.DIRTY;
+    }
+
+    @Override
+    protected void rollDirtEffect(EnvironmentEffect current, BlockState standingOn) {
+        if (current != EnvironmentEffect.CLEAN && current != EnvironmentEffect.DUSTY && current != EnvironmentEffect.DIRTY) {
+            return;
+        }
+        if (this.random.nextInt(DUST_BATH_CHANCE) == 0) {
+            EnvironmentEffect result = this.random.nextInt(DUST_BATH_DIRTY_CHANCE) == 0 ? EnvironmentEffect.DIRTY : EnvironmentEffect.DUSTY;
+            this.getBrain().setMemoryWithExpiry(ModMemoryModuleTypes.DUST_BATH.get(), result, DUST_BATH_URGE_TICKS);
+        }
     }
 
     @Override
@@ -316,6 +335,14 @@ public class EnhancedChicken extends EnhancedAnimalAbstract {
 
     public void setPeckingSeeds(boolean peckingSeeds) {
         this.entityData.set(PECKING_SEEDS, peckingSeeds);
+    }
+
+    public boolean isDustBathing() {
+        return this.entityData.get(DUST_BATHING);
+    }
+
+    public void setDustBathing(boolean dustBathing) {
+        this.entityData.set(DUST_BATHING, dustBathing);
     }
 
     public boolean isBroody() {

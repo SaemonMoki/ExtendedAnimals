@@ -29,6 +29,8 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Locale;
+
 @OnlyIn(Dist.CLIENT)
 public class EnhancedAnimalScreen extends AbstractContainerScreen<EnhancedAnimalContainer> {
     static final ResourceLocation GUI_TEXTURE = new ResourceLocation("eanimod:textures/gui/genetic_animal_gui.png");
@@ -65,6 +67,7 @@ public class EnhancedAnimalScreen extends AbstractContainerScreen<EnhancedAnimal
     private EnhancedAnimalPhotoScreen photoScreen;
 
     public static EnhancedAnimalInfo enhancedAnimalInfo = new EnhancedAnimalInfo();
+    private String environmentLabel = "";
 
     public EnhancedAnimalScreen(EnhancedAnimalContainer screenContainer, Inventory inv, Component titleIn) {
         super(screenContainer, inv, titleIn);
@@ -282,6 +285,7 @@ public class EnhancedAnimalScreen extends AbstractContainerScreen<EnhancedAnimal
         this.font.draw(matrixStack, name, 8.0F, (float)(this.imageHeight - 160), 4210752);
         //TODO how to get the correct inventory name? old : this.inventory.toString().getDisplayName().getString()
         this.font.draw(matrixStack, "Inventory", 8.0F, (float)(this.imageHeight - 94), 4210752);
+        this.font.draw(matrixStack, this.environmentLabel, (float)(124 - this.font.width(this.environmentLabel)), (float)(this.imageHeight - 160), 4210752);
     }
 
     @NotNull
@@ -592,6 +596,7 @@ public class EnhancedAnimalScreen extends AbstractContainerScreen<EnhancedAnimal
 
     private void setAnimalInfo() {
         this.enhancedAnimalInfo = this.menu.animalInfo;
+        this.environmentLabel = new TranslatableComponent("eanimod.animalinfocontainer.environment." + enhancedAnimalInfo.environmentEffect.toLowerCase(Locale.ROOT)).getString();
     }
 
     private int getCollarSlot(Container retrievedInventory) {

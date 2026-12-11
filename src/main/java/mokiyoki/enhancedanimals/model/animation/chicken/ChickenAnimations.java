@@ -9,6 +9,7 @@ import mokiyoki.enhancedanimals.model.animation.moves.WingFlap;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint.*;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenState.ASLEEP;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenState.BROODING;
+import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenState.DUST_BATHING;
 import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenState.STANDING;
 
 public class ChickenAnimations {
@@ -16,6 +17,8 @@ public class ChickenAnimations {
         return StateMachine.<ChickenRig, ChickenState>startIn(STANDING)
                 .fromAny().to(BROODING).when((body, status) -> body.brooding && !status.isMoving())
                 .from(BROODING).to(STANDING).when((body, status) -> !body.brooding || status.isMoving())
+                .from(STANDING).to(DUST_BATHING).when((body, status) -> body.dustBathing && !status.isMoving())
+                .from(DUST_BATHING).to(STANDING).when((body, status) -> !body.dustBathing || status.isMoving())
                 .from(STANDING).to(ASLEEP).when((body, status) -> body.sleeping && !status.isMoving()).after(0.5F, 10.0F)
                 .from(ASLEEP).to(STANDING).when((body, status) -> !body.sleeping || status.isMoving())
                 .build();
@@ -63,6 +66,10 @@ public class ChickenAnimations {
                         .playWhile((body, status) -> body.sleeping)
                         .allowOnlyIn(ASLEEP, BROODING)
                         .fade(1.5F, 0.8F))
+
+                .rule(AnimationRule.of("dustBathe", ChickenMoves::dustBathe)
+                        .playWhileIn(DUST_BATHING)
+                        .fade(0.4F, 1.0F))
 
                 .rule(AnimationRule.of("graze", ChickenMoves::graze)
                         .startWhen((body, status) -> body.grazing)

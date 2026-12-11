@@ -1807,8 +1807,9 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
                  */
 
                 float FeatherFluff = chicken.fluffiness;
+                boolean fluffedUp = chickenModelData.isBrooding() || (instance != null && instance.state() == ChickenState.DUST_BATHING && instance.secondsInState() >= ChickenRig.DUST_BATH_SCRATCH_SECONDS);
 
-                if (chickenModelData.isBrooding()) {
+                if (fluffedUp) {
                     FeatherFluff += (2.0F-FeatherFluff)*0.75F;
                     mapOfScale.put("bBody", ModelHelper.createScalings(1.1F, 0.8F, 0.95F, 0.0F, 0.0F, 0.0F));
                 }
@@ -1816,9 +1817,9 @@ public class ModelEnhancedChicken<T extends EnhancedChicken> extends EnhancedAni
                 float scale = 0.62F + (FeatherFluff*0.38F);
                 scale = scale + ((1.505F-scale)*(chicken.neckPoof*1.35F));
                 if (chickenModelData.isFemale) scale*=0.85F;
-                mapOfScale.put("hackle", ModelHelper.createScalings(chickenModelData.isBrooding()?scale+0.15F:scale, 1.0F + (chicken.neckPoof), chickenModelData.isBrooding()?scale+0.15F:scale, 0.0F, 0.0F, 0.0F));
+                mapOfScale.put("hackle", ModelHelper.createScalings(fluffedUp?scale+0.15F:scale, 1.0F + (chicken.neckPoof), fluffedUp?scale+0.15F:scale, 0.0F, 0.0F, 0.0F));
                 scale = 0.75F + (FeatherFluff*0.25F);
-                mapOfScale.put("bodyF", ModelHelper.createScalings(chickenModelData.isBrooding()?scale+0.15F:scale, 0.0F, 0.0F, 0.0F));
+                mapOfScale.put("bodyF", ModelHelper.createScalings(fluffedUp?scale+0.15F:scale, 0.0F, 0.0F, 0.0F));
                 scale = 0.62F + (chicken.fluffiness*0.38F);
                 List<Float> scalings = ModelHelper.createScalings(scale, 0.0F, 0.0F, scale<1.0F?(1.0F-scale)*0.21F:0.0F);
                 mapOfScale.put("bloomersL", scalings);

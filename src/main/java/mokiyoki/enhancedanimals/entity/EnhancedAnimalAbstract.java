@@ -1148,12 +1148,19 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
             return;
         }
 
-        if ((current == EnvironmentEffect.CLEAN || current == EnvironmentEffect.DUSTY) && isDirt(standingOn)) {
-            if (this.random.nextInt(DIRTY_CHANCE) == 0) {
-                setEnvironmentEffect(EnvironmentEffect.DIRTY, standingOn);
-            } else if (current == EnvironmentEffect.CLEAN && this.random.nextInt(DUSTY_CHANCE) == 0) {
-                setEnvironmentEffect(EnvironmentEffect.DUSTY, standingOn);
-            }
+        if (isDirt(standingOn)) {
+            rollDirtEffect(current, standingOn);
+        }
+    }
+
+    protected void rollDirtEffect(EnvironmentEffect current, BlockState standingOn) {
+        if (current != EnvironmentEffect.CLEAN && current != EnvironmentEffect.DUSTY) {
+            return;
+        }
+        if (this.random.nextInt(DIRTY_CHANCE) == 0) {
+            setEnvironmentEffect(EnvironmentEffect.DIRTY, standingOn);
+        } else if (current == EnvironmentEffect.CLEAN && this.random.nextInt(DUSTY_CHANCE) == 0) {
+            setEnvironmentEffect(EnvironmentEffect.DUSTY, standingOn);
         }
     }
 
@@ -1893,6 +1900,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
             animalInfo.sire = this.sireName;
             animalInfo.dam = this.damName;
             animalInfo.tameness = this.isTame()?10:0;
+            animalInfo.environmentEffect = this.getEnvironmentEffect().name();
 
             if(playerEntity instanceof ServerPlayer) {
                 ServerPlayer entityPlayerMP = (ServerPlayer)playerEntity;

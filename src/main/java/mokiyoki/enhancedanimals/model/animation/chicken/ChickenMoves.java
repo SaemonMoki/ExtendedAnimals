@@ -2,6 +2,7 @@ package mokiyoki.enhancedanimals.model.animation.chicken;
 
 import mokiyoki.enhancedanimals.model.animation.AnimMath;
 import mokiyoki.enhancedanimals.model.animation.AnimalStatus;
+import mokiyoki.enhancedanimals.model.animation.CommonMeasurement;
 import mokiyoki.enhancedanimals.model.animation.Motion;
 import mokiyoki.enhancedanimals.model.animation.PlayProgress;
 import mokiyoki.enhancedanimals.model.animation.Pose;
@@ -88,21 +89,74 @@ public class ChickenMoves {
         pose.rotateYTo(HEAD, 0.0F).rotateZTo(HEAD, 0.0F);
 
         if (scratching > 0.0F) {
-            pose.lerpTowards(BODY, Motion.ROTATE_X, 0.0F, scratching);
-            pose.lerpTowards(BODY, Motion.MOVE_Y, 2.0F, scratching);
-            pose.lerpTowards(NECK, Motion.ROTATE_X, 0.0F, scratching);
-
-            float kick = Mth.sin(seconds * 10.0F) * scratching;
-            float shank = body.shankLength();
-            float left = Math.max(0.0F, kick);
-            float right = Math.max(0.0F, -kick);
-            pose.move(FOOT_TARGET_LEFT, 0.0F, -shank * 0.35F * left, shank * 0.8F * left);
-            pose.move(FOOT_TARGET_RIGHT, 0.0F, -shank * 0.35F * right, shank * 0.8F * right);
+            scratchGround(body, pose, seconds, scratching);
         }
 
         if (pecking > 0.0F) {
             peckGround(pose, seconds - 2.5F, 1.0F, pecking);
         }
+    }
+
+    public static void dustBathe(ChickenRig body, AnimalStatus status, PlayProgress play, Pose pose) {
+        float seconds = play.seconds();
+        float scratchFor = ChickenRig.DUST_BATH_SCRATCH_SECONDS;
+        float down = play.ramp(scratchFor - 0.3F, 1.2F);
+        float scratching = 1.0F - down;
+        float bathing = play.ramp(scratchFor + 0.6F, 0.6F);
+        int side = play.chosenSide();
+
+        pose.rotateYTo(NECK, 0.0F).rotateZTo(NECK, 0.0F);
+        pose.rotateYTo(HEAD, 0.0F).rotateZTo(HEAD, 0.0F);
+
+        if (scratching > 0.0F) {
+            scratchGround(body, pose, seconds, scratching);
+            pose.lerpTowards(NECK, Motion.ROTATE_X, degToRad(45.0F), scratching * play.pulse(0.7F));
+        }
+
+        if (down > 0.0F) {
+            pose.lerpTowards(BODY, Motion.MOVE_Y, pose.rest().y(BODY) + body.measurement(CommonMeasurement.SIT_DROP), down);
+            pose.lerpTowards(BODY, Motion.ROTATE_X, 0.0F, down);
+            pose.lerpTowards(NECK, Motion.ROTATE_X, degToRad(35.0F), down);
+        }
+
+        if (bathing > 0.0F) {
+            float burst = play.spring(0, play.randomlyOnOff(0.8F, 2.0F, 0.4F, 1.2F) ? 1.0F : 0.0F, 8.0F, 0.0F) * bathing;
+            float shimmy = play.wave(4.5F) * burst;
+            float rock = side * (0.25F + 0.1F * play.wave(0.3F)) * bathing;
+
+            pose.rotateZ(BODY, rock + shimmy * 0.2F);
+            pose.rotateY(BODY, play.wave(2.2F) * 0.12F * burst);
+            pose.moveX(BODY, shimmy * 0.6F);
+
+            float flick = (0.5F + 0.5F * play.wave(6.0F)) * burst;
+            float open = 0.6F + 0.8F * flick;
+            pose.lerpTowards(WING_LEFT, Motion.ROTATE_X, open * 0.4F, bathing);
+            pose.lerpTowards(WING_RIGHT, Motion.ROTATE_X, open * 0.4F, bathing);
+            pose.lerpTowards(WING_LEFT, Motion.ROTATE_Z, -open, bathing);
+            pose.lerpTowards(WING_RIGHT, Motion.ROTATE_Z, open, bathing);
+
+            pose.lerpTowards(NECK, Motion.ROTATE_X, degToRad(55.0F), bathing);
+            pose.rotateY(NECK, -side * 0.3F * bathing);
+            pose.rotateZ(HEAD, side * 0.4F * bathing + shimmy * 0.15F);
+
+            float push = burst * play.pulse(3.0F);
+            pose.moveZ(play.pickSide(FOOT_TARGET_RIGHT, FOOT_TARGET_LEFT), body.shankLength() * 0.5F * push);
+
+            body.droopTail(pose, bathing);
+        }
+    }
+
+    private static void scratchGround(ChickenRig body, Pose pose, float seconds, float amount) {
+        pose.lerpTowards(BODY, Motion.ROTATE_X, 0.0F, amount);
+        pose.lerpTowards(BODY, Motion.MOVE_Y, 2.0F, amount);
+        pose.lerpTowards(NECK, Motion.ROTATE_X, 0.0F, amount);
+
+        float kick = Mth.sin(seconds * 10.0F) * amount;
+        float shank = body.shankLength();
+        float left = Math.max(0.0F, kick);
+        float right = Math.max(0.0F, -kick);
+        pose.move(FOOT_TARGET_LEFT, 0.0F, -shank * 0.35F * left, shank * 0.8F * left);
+        pose.move(FOOT_TARGET_RIGHT, 0.0F, -shank * 0.35F * right, shank * 0.8F * right);
     }
 
     public static void peckSeeds(ChickenRig body, AnimalStatus status, PlayProgress play, Pose pose) {

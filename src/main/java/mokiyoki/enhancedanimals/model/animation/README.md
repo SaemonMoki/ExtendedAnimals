@@ -266,7 +266,7 @@ Changing method bodies always hot-swaps. Adding new methods or lambdas needs the
 
 ## Chicken reference
 
-**States** (`ChickenState`): `STANDING` → `ASLEEP` (after 0.5–10 s of sleeping while still), and any → `BROODING` (brooding and not moving).
+**States** (`ChickenState`): `STANDING` → `ASLEEP` (after 0.5–10 s of sleeping while still), `STANDING` → `DUST_BATHING` (dust bathing and not moving), and any → `BROODING` (brooding and not moving).
 
 **Rules, in order (later wins):**
 
@@ -280,11 +280,14 @@ Changing method bodies always hot-swaps. Adding new methods or lambdas needs the
 | `sit` (clip) | in `ASLEEP` | Body settles to the ground (uses `SIT_DROP`). |
 | `brood` | in `BROODING` | Body lowers and shuffles, wings fluff out. |
 | `sleepHead` | while sleeping and sat down | Head tucks to a random side, tail droops. |
+| `dustBathe` | in `DUST_BATHING` | Scratches the ground for `ChickenRig.DUST_BATH_SCRATCH_SECONDS` (3 s), then sits down by `SIT_DROP` and leans to a random side. From the end of the scratching it fluffs its feathers up the same way a brooding hen does (the feather scaling in `ModelEnhancedChicken.renderToBuffer`). Then wiggles in random bursts: the body shimmies and twists, the wings fluff out and flick, one foot pushes back, the head rubs sideways near the ground and the tail droops. Stands back up as the rule fades out. The server side is `DustBathe` (see below). |
 | `graze` | when grazing (5 s) | Scratch the ground with alternating feet, then peck. |
 | `peckSeeds` | while pecking at tossed seeds | Head down, pecking in short random bursts. |
 | `preen` | while preening (1.5–5.5 s each) | Preens belly, wing, oil gland or tail, on a random side. |
 | `crow` (clip) | when crowing (6 s) | Stretch up, beak open. |
 | `crowFlap` | first second of a crow | Wings beat. |
+
+**Dust bathing (server side):** chickens can get `DUSTY` and `DIRTY`, but never straight away. When the dirt roll in `EnhancedAnimalAbstract.runEnvironmentTick` comes up (`rollDirtEffect`, overridden in `EnhancedChicken`), the chicken saves the result in the `DUST_BATH` memory instead. Chickens use their own odds: a 1 in 10 chance per check (`DUST_BATH_CHANCE`) of wanting a bath, which then ends `DIRTY` 1 time in 5 (`DUST_BATH_DIRTY_CHANCE`) and `DUSTY` otherwise. Unlike other animals, it can also roll while it is already `DUSTY` or `DIRTY`, and a dirty chicken uses the same roll, so most baths turn it back to `DUSTY`. The `DustBathe` brain behaviour picks the memory up, holds the chicken still and sets the synced `DUST_BATHING` flag for `EnhancedChicken.DUST_BATH_SECONDS` (11 s). When the bath finishes, the effect is applied, so bathing in sand gives sand dust. Whether the chicken is dry and on a `eanimod:dirty` block is only checked when the bath starts, and that block is the one used for the texture. If the bath is cut short (panic, sleep, being picked up or ridden), nothing is applied.
 
 **Joints:** `ChickenJoint`.
 

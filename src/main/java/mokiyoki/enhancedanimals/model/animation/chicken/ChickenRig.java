@@ -22,6 +22,7 @@ import static mokiyoki.enhancedanimals.model.animation.chicken.ChickenJoint.*;
 
 public class ChickenRig extends AnimalRig {
     private static final float GROUND_Y = 24.5F;
+    public static final float DUST_BATH_SCRATCH_SECONDS = 3.0F;
 
     private final TwoBoneIK.Result leftLeg = new TwoBoneIK.Result();
     private final TwoBoneIK.Result rightLeg = new TwoBoneIK.Result();
@@ -37,6 +38,7 @@ public class ChickenRig extends AnimalRig {
     public boolean preening;
     public boolean grazing;
     public boolean peckingSeeds;
+    public boolean dustBathing;
     public int crowTick;
 
     public ChickenRig() {
@@ -58,6 +60,7 @@ public class ChickenRig extends AnimalRig {
         this.preening = chicken.preening;
         this.grazing = chicken.isGrazing();
         this.peckingSeeds = chicken.isPeckingSeeds();
+        this.dustBathing = chicken.isDustBathing();
         this.crowTick = chicken.crowTick;
 
         ChickenPhenotype c = this.phenotype;
@@ -269,6 +272,6 @@ public class ChickenRig extends AnimalRig {
                 String.format("legs %s  shank %.1f  femur %.1f  fold L%.2f R%.2f", legs, shankLength(), femurLength(), this.leftLeg.fold, this.rightLeg.fold),
                 String.format("comb %s size %d flop %.2f duplex %s crest %s", c.comb, c.combSize, c.combFlop, c.duplex, c.crestType),
                 String.format("tail %s angle %.2f pinch %.2f  growth %.2f comb growth %.2f", hasTail() ? "yes" : "no", c.tailAngle, c.tailPinch, this.growth, this.combGrowth),
-                String.format("flags sleeping %s brooding %s preening %s grazing %s crowTick %d", this.sleeping, this.brooding, this.preening, this.grazing, this.crowTick));
+                String.format("flags sleeping %s brooding %s preening %s grazing %s dustBathing %s crowTick %d", this.sleeping, this.brooding, this.preening, this.grazing, this.dustBathing, this.crowTick));
     }
 }

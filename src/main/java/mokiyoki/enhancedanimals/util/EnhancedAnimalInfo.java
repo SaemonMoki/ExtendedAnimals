@@ -15,6 +15,7 @@ public class EnhancedAnimalInfo {
     public String sire = "???";
     public String dam = "???";
     public boolean hasName = false;
+    public String environmentEffect = "CLEAN";
 
     public boolean created = false;
 
@@ -32,6 +33,7 @@ public class EnhancedAnimalInfo {
         dam = buf.readUtf();
         tameness = buf.readVarInt();
         hasName = buf.readBoolean();
+        environmentEffect = buf.readUtf();
         created = true;
     }
 
@@ -47,6 +49,7 @@ public class EnhancedAnimalInfo {
         buf.writeUtf(dam);
         buf.writeVarInt(tameness);
         buf.writeBoolean(hasName);
+        buf.writeUtf(environmentEffect);
     }
 
 

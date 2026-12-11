@@ -1,5 +1,6 @@
 package mokiyoki.enhancedanimals.model.animation.cow;
 
+import mokiyoki.enhancedanimals.model.animation.AnimMath;
 import mokiyoki.enhancedanimals.model.animation.AnimalStatus;
 import mokiyoki.enhancedanimals.model.animation.Joint;
 import mokiyoki.enhancedanimals.model.animation.JointChain;
@@ -13,6 +14,9 @@ import static mokiyoki.enhancedanimals.model.animation.cow.CowJoint.*;
 
 public class CowMoves {
     public static final float FLY_SHAKE_SECONDS = 2.4F;
+    private static final float PAT_RUBS_PER_SECOND = 0.9F;
+    private static final float PAT_CHEWS_PER_SECOND = 2.5F;
+    private static final float PAT_TAIL_SWISHES_PER_SECOND = 0.7F;
     private static final float HEAD_SHAKES_PER_SECOND = 3.5F;
     private static final float BODY_SHAKES_PER_SECOND = 5.0F;
     private static final float TAIL_SWISHES_PER_SECOND = 2.0F;
@@ -104,6 +108,36 @@ public class CowMoves {
 
         float tailSwish = play.window(1.4F, 0.15F, 2.4F, 0.5F);
         WHOLE_TAIL.ripple(pose, Motion.ROTATE_Z, play.wavePhase(TAIL_SWISHES_PER_SECOND, 1.4F), 0.6F, side * tailSwish, 0.35F, 0.45F, 0.5F, 0.6F);
+    }
+
+    public static void enjoyPat(CowRig body, AnimalStatus status, PlayProgress play, Pose pose) {
+        float side = play.chosenSide();
+        float strength = play.between(0.85F, 1.15F);
+
+        float lean = play.window(0.25F, 0.5F, 3.1F, 0.7F) * strength;
+        pose.rotateX(NECK, -0.18F * lean);
+        pose.rotateX(HEAD, -0.32F * lean);
+
+        float tilt = play.window(0.6F, 0.6F, 2.9F, 0.7F) * strength;
+        float rub = play.window(0.9F, 0.4F, 2.7F, 0.6F) * strength;
+        float headRoll = side * (0.28F * tilt + 0.08F * rub * play.wave(PAT_RUBS_PER_SECOND, 0.9F));
+        pose.rotateZ(NECK, side * 0.06F * tilt);
+        pose.rotateZ(HEAD, headRoll);
+        pose.rotateY(HEAD, side * 0.06F * rub * play.wave(PAT_RUBS_PER_SECOND, 0.9F, AnimMath.cycles(0.25F)));
+        pose.rotateX(NECK, 0.05F * rub * play.wave(PAT_RUBS_PER_SECOND, 0.9F, AnimMath.cycles(0.5F)));
+
+        float earRelax = 0.25F * play.window(0.4F, 0.8F, 3.1F, 0.8F);
+        float earSwing = play.spring(0, headRoll, 10.0F, 0.5F) - headRoll;
+        pose.addPair(EAR_LEFT, EAR_RIGHT, Motion.ROTATE_Z, earSwing, earRelax);
+
+        float nod = play.window(2.8F, 0.25F, 3.3F, 0.3F);
+        pose.rotateX(HEAD, 0.1F * nod);
+
+        float chew = play.window(2.3F, 0.2F, 3.3F, 0.3F);
+        pose.rotateX(JAW, 0.2F * chew * play.pulse(PAT_CHEWS_PER_SECOND));
+
+        float tailSwish = 0.4F * play.window(0.8F, 0.5F, 3.3F, 0.8F);
+        WHOLE_TAIL.ripple(pose, Motion.ROTATE_Z, play.wavePhase(PAT_TAIL_SWISHES_PER_SECOND, 0.8F), 0.6F, side * tailSwish, 0.35F, 0.45F, 0.5F, 0.6F);
     }
 
     public static void restHead(CowRig body, AnimalStatus status, PlayProgress play, Pose pose) {

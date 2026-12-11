@@ -3,7 +3,11 @@ package mokiyoki.enhancedanimals.model;
 import mokiyoki.enhancedanimals.model.animation.cow.CowJoint;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Matrix4f;
 import com.mojang.math.Vector3f;
+import com.mojang.math.Vector4f;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
 import mokiyoki.enhancedanimals.entity.EnhancedCow;
 import mokiyoki.enhancedanimals.entity.EnhancedMoobloom;
 import mokiyoki.enhancedanimals.entity.EnhancedMooshroom;
@@ -136,6 +140,10 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
     private CowModelData cowModelData;
     private final ModelPartLinks partLinks;
     private int renderingEntityId = -1;
+    private static final double HEAD_RECORD_RANGE_SQR = 8.0D * 8.0D;
+    private final PoseStack headStack = new PoseStack();
+    private final Vector4f headPoint = new Vector4f();
+    private boolean recordHead;
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
@@ -1157,6 +1165,11 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
             float length = finalCowSize + (finalCowSize * cow.bodyLength * cowModelData.growthAmount);
             poseStack.scale(width, finalCowSize, length);
             poseStack.translate(0.0F, (-1.35F + (1.35F / finalCowSize)) - d, 0.0F);
+            if (this.recordHead) {
+                recordHeadPosition(width, finalCowSize, length, d);
+            } else {
+                this.cowModelData.headRecorded = false;
+            }
 
             AnimationInstance<CowRig> instance = this.cowModelData.animationInstance();
             if (instance != null) {
@@ -1189,10 +1202,36 @@ public class ModelEnhancedCow<T extends EnhancedCow> extends EnhancedAnimalModel
         boolean settlingToSleep = body.sleeping && !instance.status().isMoving();
         this.cowModelData.sleepDelay = settlingToSleep ? (instance.state() == CowState.STANDING ? 1 : 0) : -1;
         this.renderingEntityId = entityIn.getId();
+        Player player = Minecraft.getInstance().player;
+        this.recordHead = player != null && entityIn.distanceToSqr(player) < HEAD_RECORD_RANGE_SQR;
 
         if (this.cowModelData.saddle != SaddleType.NONE) {
             orientateSaddle(this.cowModelData.saddle);
         }
+    }
+
+    private void recordHeadPosition(float width, float size, float length, float drop) {
+        PoseStack stack = this.headStack;
+        stack.last().pose().setIdentity();
+        stack.last().normal().setIdentity();
+        stack.scale(width, size, length);
+        stack.translate(0.0F, (-1.35F + (1.35F / size)) - drop, 0.0F);
+        this.theCow.modelPart.translateAndRotate(stack);
+        this.theBody.modelPart.translateAndRotate(stack);
+        this.theNeck.modelPart.translateAndRotate(stack);
+        this.theHead.modelPart.translateAndRotate(stack);
+        Matrix4f matrix = stack.last().pose();
+        toEntitySpace(matrix, 0.0F, 3.5F, -4.0F, this.cowModelData.headCentre);
+        toEntitySpace(matrix, 0.0F, 2.5F, -11.0F, this.cowModelData.muzzle);
+        this.cowModelData.headScale = size;
+        this.cowModelData.headRecorded = true;
+    }
+
+    private void toEntitySpace(Matrix4f matrix, float x, float y, float z, Vector3f into) {
+        Vector4f point = this.headPoint;
+        point.set(x / 16.0F, y / 16.0F, z / 16.0F, 1.0F);
+        point.transform(matrix);
+        into.set(-point.x(), 1.501F - point.y(), point.z());
     }
 
     private void shapeHorns(CowPhenotype cow, float hornGrowth) {

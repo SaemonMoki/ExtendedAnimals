@@ -42,6 +42,15 @@ public class EAPacketHandler {
         });
     }
 
+    public static void handlePat(ServerPlayer sender, int targetEntityId) {
+        if (sender == null || !sender.getMainHandItem().isEmpty()) {
+            return;
+        }
+        if (sender.level.getEntity(targetEntityId) instanceof EnhancedCow cow && cow.isAlive() && sender.distanceToSqr(cow) < 36.0D) {
+            cow.startPat(sender);
+        }
+    }
+
     public static void handleCarryToggle(ServerPlayer sender, int targetEntityId) {
         if (sender == null) {
             return;

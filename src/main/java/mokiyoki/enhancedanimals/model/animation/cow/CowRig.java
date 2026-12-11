@@ -42,6 +42,7 @@ public class CowRig extends AnimalRig {
 
     public boolean sleeping;
     public boolean grazing;
+    public boolean patted;
 
     public CowRig() {
         super(CowJoint.class);
@@ -58,6 +59,7 @@ public class CowRig extends AnimalRig {
         this.noAi = cow.isNoAi();
         this.sleeping = data.sleeping;
         this.grazing = cow.isGrazing();
+        this.patted = cow.isBeingPatted();
 
         setMeasurement(CommonMeasurement.HEIGHT, standingRootY());
         setMeasurement(CommonMeasurement.LEG_LENGTH, upperLegLength() + lowerLegLength());
@@ -213,6 +215,6 @@ public class CowRig extends AnimalRig {
                 String.format("horns %s L%d R%d growth %.2f  hump %d  ears %.1f (%s)", c.hornType, c.leftHornLength, c.rightHornLength, this.hornGrowth, c.hump,
                         c.earSize, c.averageEars ? "average" : "floppy"),
                 String.format("body width %.2f length %.2f  growth %.2f  %s", c.bodyWidth, c.bodyLength, this.growth, c.isFemale ? "cow" : "bull"),
-                String.format("flags sleeping %s grazing %s", this.sleeping, this.grazing));
+                String.format("flags sleeping %s grazing %s patted %s", this.sleeping, this.grazing, this.patted));
     }
 }

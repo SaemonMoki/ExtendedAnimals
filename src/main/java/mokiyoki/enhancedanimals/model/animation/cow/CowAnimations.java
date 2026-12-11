@@ -1,5 +1,6 @@
 package mokiyoki.enhancedanimals.model.animation.cow;
 
+import mokiyoki.enhancedanimals.entity.EnhancedCow;
 import mokiyoki.enhancedanimals.model.animation.Animator;
 import mokiyoki.enhancedanimals.model.animation.AnimationRule;
 import mokiyoki.enhancedanimals.model.animation.JointChain;
@@ -130,6 +131,13 @@ public class CowAnimations {
                         .allowOnlyWhen((body, status) -> !status.isMoving() && !body.grazing)
                         .addOnTop()
                         .fade(0.2F, 0.3F))
+
+                .rule(AnimationRule.of("pat", CowMoves::enjoyPat)
+                        .startWhen((body, status) -> body.patted)
+                        .forSeconds(EnhancedCow.PAT_SECONDS)
+                        .allowOnlyIn(STANDING)
+                        .addOnTop()
+                        .fade(0.2F, 0.4F))
 
                 .rule(AnimationRule.<CowRig>clip("tailSwish", CowClips.tailSwish())
                         .startEvery(4.0F, 30.0F)

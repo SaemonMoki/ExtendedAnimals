@@ -10,6 +10,7 @@ import mokiyoki.enhancedanimals.ai.general.EnhancedWanderingGoal;
 import mokiyoki.enhancedanimals.ai.general.EnhancedWaterAvoidingRandomWalkingEatingGoal;
 import mokiyoki.enhancedanimals.ai.general.GrazingGoal;
 import mokiyoki.enhancedanimals.ai.general.SeekShelterGoal;
+import mokiyoki.enhancedanimals.ai.general.StayForPatGoal;
 import mokiyoki.enhancedanimals.ai.general.StayShelteredGoal;
 import mokiyoki.enhancedanimals.entity.genetics.CowGeneticsInitialiser;
 import mokiyoki.enhancedanimals.entity.util.Colouration;
@@ -49,6 +50,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.LevelAccessor;
@@ -75,6 +79,10 @@ public class EnhancedCow extends EnhancedAnimalRideableAbstract {
     protected String cacheTexture;
 
     private static final int SEXLINKED_GENES_LENGTH = 2;
+    private static final byte PATTED_EVENT = 14;
+    private static final int PATTED_TICKS = 5;
+    public static final float PAT_SECONDS = 3.4F;
+    private static final int PAT_TICKS = Mth.ceil(PAT_SECONDS * 20.0F);
 
     protected boolean aiConfigured = false;
 
@@ -83,6 +91,12 @@ public class EnhancedCow extends EnhancedAnimalRideableAbstract {
 
     @OnlyIn(Dist.CLIENT)
     private CowModelData cowModelData;
+
+    private int pattedTimer;
+    private int heartsTimer;
+    @Nullable
+    private Player patter;
+    private int patEndTick;
 
     public EnhancedCow(EntityType<? extends EnhancedCow> entityType, Level worldIn) {
         super(entityType, worldIn, SEXLINKED_GENES_LENGTH, COW_AUTOSOMAL_GENES_LENGTH, true);
@@ -130,6 +144,12 @@ public class EnhancedCow extends EnhancedAnimalRideableAbstract {
     protected void customServerAiStep() {
         this.animalEatingTimer = this.grazingGoal.getEatingGrassTimer();
         super.customServerAiStep();
+        Player patter = getPatter();
+        if (patter != null) {
+            this.getNavigation().stop();
+            this.getMoveControl().setWantedPosition(this.getX(), this.getY(), this.getZ(), 0.0D);
+            this.getLookControl().setLookAt(patter, 30.0F, (float) this.getMaxHeadXRot());
+        }
     }
 
     protected void defineSynchedData() {
@@ -709,6 +729,61 @@ public class EnhancedCow extends EnhancedAnimalRideableAbstract {
         this.maxBagSize = maxBagSize;
     }
 
+    public void startPat(Player player) {
+        if (getPatter() != null || this.isAnimalSleeping() || this.isVehicle() || this.hurtTime > 0) {
+            return;
+        }
+        this.patter = player;
+        this.patEndTick = this.tickCount + PAT_TICKS;
+        this.getNavigation().stop();
+        this.level.broadcastEntityEvent(this, PATTED_EVENT);
+    }
+
+    @Nullable
+    public Player getPatter() {
+        if (this.patter != null && (this.tickCount >= this.patEndTick || !this.patter.isAlive() || this.hurtTime > 0 || this.isVehicle() || this.patter.distanceToSqr(this) > 64.0D)) {
+            this.patter = null;
+        }
+        return this.patter;
+    }
+
+    @Override
+    @OnlyIn(Dist.CLIENT)
+    public void handleEntityEvent(byte id) {
+        if (id == PATTED_EVENT) {
+            this.pattedTimer = PATTED_TICKS;
+            this.heartsTimer = PAT_TICKS / 2;
+        } else {
+            super.handleEntityEvent(id);
+        }
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private void spawnHeadHearts() {
+        Vec3 head = this.cowModelData != null ? this.cowModelData.headPosition(this, 1.0F) : null;
+        if (head == null) {
+            return;
+        }
+        for (int i = 0; i < 3; i++) {
+            this.level.addParticle(ParticleTypes.HEART, head.x + this.random.nextGaussian() * 0.15D, head.y + 0.3D + this.random.nextDouble() * 0.2D, head.z + this.random.nextGaussian() * 0.15D,
+                    0.0D, 0.0D, 0.0D);
+        }
+    }
+
+    @Override
+    protected void runLivingTickClient() {
+        super.runLivingTickClient();
+        this.pattedTimer = Math.max(0, this.pattedTimer - 1);
+        if (this.heartsTimer > 0 && --this.heartsTimer == 0) {
+            spawnHeadHearts();
+        }
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public boolean isBeingPatted() {
+        return this.pattedTimer > 0;
+    }
+
     @Override
     public InteractionResult mobInteract(Player entityPlayer, InteractionHand hand) {
         ItemStack itemStack = entityPlayer.getItemInHand(hand);
@@ -992,6 +1067,7 @@ public class EnhancedCow extends EnhancedAnimalRideableAbstract {
             this.wanderEatingGoal = new EnhancedWaterAvoidingRandomWalkingEatingGoal(this, 1.0D, 7, 0.001F, 120, 2, 50);
             this.goalSelector.addGoal(0, new FloatGoal(this));
             this.goalSelector.addGoal(1, new EnhancedPanicGoal(this, speed*1.5D));
+            this.goalSelector.addGoal(2, new StayForPatGoal(this));
             this.goalSelector.addGoal(2, new EnhancedBreedGoal(this, speed));
             this.goalSelector.addGoal(3, new EnhancedTemptGoal(this, speed, speed*1.25D, false, Items.CARROT_ON_A_STICK));
             this.goalSelector.addGoal(3, new EnhancedTemptGoal(this, speed,speed*1.25D, false, Items.AIR));

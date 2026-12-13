@@ -40,6 +40,7 @@ public class ModTags {
         public static final TagKey<Item> FULLSIZE_RAW_CHICKEN = forgeTag("raw_chickens");
         public static final TagKey<Item> SADDLES = forgeTag("saddles");
         public static final TagKey<Item> BRIDLES = tag("bridles");
+        public static final TagKey<Item> COLLARS = tag("collars");
         public static final TagKey<Item> BELL_COLLARS = tag("bell_collars");
         public static final TagKey<Item> BLANKETS = tag("blankets");
         public static final TagKey<Item> GENETIC_EGGS = tag("eggs");

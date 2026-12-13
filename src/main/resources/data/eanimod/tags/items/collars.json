@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "#eanimod:bell_collars",
+    "eanimod:collar_basic_cloth",
+    "eanimod:collar_basic_cloth_ironring",
+    "eanimod:collar_basic_cloth_goldring",
+    "eanimod:collar_basic_cloth_diamondring",
+    "eanimod:collar_basic_leather",
+    "eanimod:collar_basic_leather_ironring",
+    "eanimod:collar_basic_leather_goldring",
+    "eanimod:collar_basic_leather_diamondring"
+  ]
+}

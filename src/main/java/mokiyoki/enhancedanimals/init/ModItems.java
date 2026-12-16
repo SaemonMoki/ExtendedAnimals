@@ -412,6 +412,8 @@ public class ModItems {
     public static final RegistryObject<Item> COLLAR_BASIC_LEATHER_DIAMONDRING = ITEMS_DEFERRED_REGISTRY.register("collar_basic_leather_diamondring", () -> new CustomizableCollar(new Item.Properties().tab(EnhancedAnimals.GENETICS_ANIMALS_GROUP).stacksTo(1),10511680, false));
     public static final RegistryObject<Item> COLLAR_BASIC_LEATHER_DIAMONDBELL = ITEMS_DEFERRED_REGISTRY.register("collar_basic_leather_diamondbell", () -> new CustomizableCollar(new Item.Properties().tab(EnhancedAnimals.GENETICS_ANIMALS_GROUP).stacksTo(1),10511680, true));
 
+    public static final RegistryObject<Item> BRUSH = ITEMS_DEFERRED_REGISTRY.register("brush", () -> new Item(new Item.Properties().tab(EnhancedAnimals.GENETICS_ANIMALS_GROUP).stacksTo(1)));
+
     public static final RegistryObject<Item> ENHANCED_AXOLOTL_BUCKET = ITEMS_DEFERRED_REGISTRY.register("enhanced_axolotl_bucket", () -> new EnhancedAxolotlBucket(new Item.Properties().stacksTo(1), ModEntities.ENHANCED_AXOLOTL, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_AXOLOTL));
     public static final RegistryObject<Item> ENHANCED_AXOLOTL_EGG_BUCKET = ITEMS_DEFERRED_REGISTRY.register("enhanced_axolotl_egg_bucket", () -> new EnhancedAxolotlEggBucket(ModEntities.ENHANCED_AXOLOTL_EGG, () -> Fluids.WATER, () -> SoundEvents.BUCKET_EMPTY_AXOLOTL, new Item.Properties().stacksTo(1)));
 

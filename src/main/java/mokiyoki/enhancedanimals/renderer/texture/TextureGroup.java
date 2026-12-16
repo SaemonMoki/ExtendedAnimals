@@ -62,6 +62,12 @@ public class TextureGroup implements TextureNode {
         return new Mask(builder, mask);
     }
 
+    public Clip addClipGroup() {
+        TextureGrouping clip = TextureGrouping.withParts(TexturingType.CLIP_GROUP);
+        grouping.addGrouping(clip);
+        return new Clip(builder, clip);
+    }
+
     public Cutout addCutoutGroup() {
         TextureGrouping cutout = TextureGrouping.withParts(TexturingType.CUTOUT_GROUP);
         grouping.addGrouping(cutout);

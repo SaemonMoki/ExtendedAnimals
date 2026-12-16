@@ -153,6 +153,14 @@ public class TexturingUtils {
         }
     }
 
+    public static void applyClippedPixelLayer(NativeImage baseImage, NativeImage appliedImage) {
+        for(int i = 0; i < appliedImage.getHeight(); ++i) {
+            for(int j = 0; j < appliedImage.getWidth(); ++j) {
+                clipPixel(baseImage, j, i, appliedImage.getPixelRGBA(j, i));
+            }
+        }
+    }
+
     public static void multiplyPixelLayer(NativeImage baseImage, NativeImage appliedImage) {
         for(int i = 0; i < appliedImage.getHeight(); ++i) {
             for(int j = 0; j < appliedImage.getWidth(); ++j) {
@@ -309,6 +317,20 @@ public class TexturingUtils {
         int l = (int)(outGreen * 255.0F);
         int i1 = (int)(outRed * 255.0F);
         baseImage.setPixelRGBA(xIn, yIn, combine(j, k, l, i1));
+    }
+
+    private static void clipPixel(NativeImage baseImage, int xIn, int yIn, int colIn) {
+        int i = baseImage.getPixelRGBA(xIn, yIn);
+        int baseA = getA(i);
+        if (baseA == 0) {
+            return;
+        }
+        float layerA = (float)getA(colIn) * COLOUR_DEGREE;
+        float inverseLayerA = 1.0F - layerA;
+        int outB = (int)(getB(colIn) * layerA + getB(i) * inverseLayerA);
+        int outG = (int)(getG(colIn) * layerA + getG(i) * inverseLayerA);
+        int outR = (int)(getR(colIn) * layerA + getR(i) * inverseLayerA);
+        baseImage.setPixelRGBA(xIn, yIn, combine(baseA, outB, outG, outR));
     }
 
     private static void maskAlpha(int xIn, int yIn, NativeImage maskingImage, NativeImage nativeImage) {

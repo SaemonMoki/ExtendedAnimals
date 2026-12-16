@@ -3,7 +3,7 @@
 Every genetic animal has a slightly different body: longer legs, a lower body, a bigger comb, no tail.
 This framework lets you write an animation **once** and have it fit every one of those bodies.
 
-Chickens and cows (including mooshrooms and mooblooms) are on it. Other animals still use their old `setupAnim` code until they are ported.
+Chickens, cows (including mooshrooms and mooblooms) and pigs are on it. Other animals still use their old `setupAnim` code until they are ported.
 
 ---
 
@@ -31,9 +31,9 @@ works on a bantam, a creeper-legged hen and an upright game bird without any `if
 
 | Word | What it is | Where |
 |---|---|---|
-| `Joint` | A name for a body part, such as `NECK` or `WING_LEFT`. Moves only ever talk about joints. Each animal has its own enum of joints. | `Joint.java` (base), `chicken/ChickenJoint.java`, `cow/CowJoint.java` |
+| `Joint` | A name for a body part, such as `NECK` or `WING_LEFT`. Moves only ever talk about joints. Each animal has its own enum of joints. | `Joint.java` (base), `chicken/ChickenJoint.java`, `cow/CowJoint.java`, `pig/PigJoint.java` |
 | `ModelPartLinks` | Says which model part each joint is, and copies the finished pose onto them. Built once in the model constructor. | `ModelPartLinks.java` |
-| `AnimalRig` | One animal's body: rest pose, measurements, leg fitting. One per entity. | `AnimalRig.java` (base), `chicken/ChickenRig.java`, `cow/CowRig.java` |
+| `AnimalRig` | One animal's body: rest pose, measurements, leg fitting. One per entity. | `AnimalRig.java` (base), `chicken/ChickenRig.java`, `cow/CowRig.java`, `pig/PigRig.java` |
 | `Measurement` | A number worked out from the genes that any move can read. Shared ones are in `CommonMeasurement` (`LEG_LENGTH`, `SIT_DROP` …), and an animal can add its own. | `Measurement.java` (base), `CommonMeasurement.java`, `chicken/ChickenMeasurement.java` |
 | `Pose` | Position and rotation of every joint. Moves write into one. | `Pose.java` |
 | `Motion` | One of the six things a joint can do: `MOVE_X/Y/Z`, `ROTATE_X/Y/Z`. | `Motion.java` |
@@ -42,11 +42,11 @@ works on a bantam, a creeper-legged hen and an upright game bird without any `if
 | `MixMode` | `REPLACE` (default) or `ADD_ON_TOP`. | `MixMode.java` |
 | `PlayProgress` | The rule's own clock and random choices (`seconds()`, `chosenSide()`, `randomChoice()` …). | `PlayProgress.java` |
 | `AnimalStatus` | What the animal is doing this frame: time, movement, where the head looks, health, current state. | `AnimalStatus.java` |
-| `StateMachine` | The animal's state, such as `STANDING`, `ASLEEP` or `BROODING`, with timed transitions. | `StateMachine.java`, `chicken/ChickenState.java`, `cow/CowState.java` |
-| `Animator` | The state machine plus the ordered list of rules. One per species. | `chicken/ChickenAnimations.java`, `cow/CowAnimations.java` |
+| `StateMachine` | The animal's state, such as `STANDING`, `ASLEEP` or `BROODING`, with timed transitions. | `StateMachine.java`, `chicken/ChickenState.java`, `cow/CowState.java`, `pig/PigState.java` |
+| `Animator` | The state machine plus the ordered list of rules. One per species. | `chicken/ChickenAnimations.java`, `cow/CowAnimations.java`, `pig/PigAnimations.java` |
 | `AnimationInstance` | One animal's running copy of an animator: its body, timers and last pose. Kept in the model data. | `AnimationInstance.java` |
-| `KeyframeClip` | A keyframe animation, in the same format Blockbench exports. | `keyframe/`, `chicken/ChickenClips.java`, `cow/CowClips.java` |
-| Foot target | A *virtual* joint. Move it and the leg IK follows. Two legs: `FOOT_TARGET_LEFT/RIGHT`. Four legs: `FOOT_TARGET_FRONT_LEFT`, `..._FRONT_RIGHT`, `..._BACK_LEFT`, `..._BACK_RIGHT`. | `ChickenBody.fitLegsToGround`, `CowBody.fitLegsToGround` |
+| `KeyframeClip` | A keyframe animation, in the same format Blockbench exports. | `keyframe/`, `chicken/ChickenClips.java`, `cow/CowClips.java`, `pig/PigClips.java` |
+| Foot target | A *virtual* joint. Move it and the leg IK follows. Two legs: `FOOT_TARGET_LEFT/RIGHT`. Four legs: `FOOT_TARGET_FRONT_LEFT`, `..._FRONT_RIGHT`, `..._BACK_LEFT`, `..._BACK_RIGHT`. | `ChickenBody.fitLegsToGround`, `CowBody.fitLegsToGround`, `PigRig.fitLegsToGround` |
 
 ---
 
@@ -217,7 +217,7 @@ Transitions are checked in order, and the first one that completes wins. Rules r
 3. `XState`: an enum of the animal's states.
 4. `XAnimations.build()`: a state machine plus rules. Reuse `moves/` (`BipedWalk`, `QuadrupedWalk`, `EarBounce`, `HeadBob`, `WingFlap`) and write new shared moves there.
    Shared moves are told which joints to move, e.g. `QuadrupedWalk.create(ROOT, FOOT_TARGET_FRONT_LEFT, FOOT_TARGET_FRONT_RIGHT, FOOT_TARGET_BACK_LEFT, FOOT_TARGET_BACK_RIGHT)`.
-   Sheep, pigs, goats, llamas and horses can start from `CowRig`: four two-part legs with the same IK.
+   Sheep, goats, llamas and horses can start from `CowRig`: four two-part legs with the same IK. Animals with one-piece legs can start from `PigRig`.
 5. Register it in `ModAnimators`.
 6. In the model data, keep an `AnimationInstance<XBody>` and override `animationInstance()` so the debug panel can see it.
 7. In the model: build a `new ModelPartLinks(XJoint.class)` in the constructor, and make `setupAnim` call `body.update(...)` then `ModAnimators.X.get().animate(...)`.
@@ -245,10 +245,11 @@ All `/animdebug` commands are client-side. Run `/animdebug` on its own for the l
 | `/animdebug speed 0.25` | Slow motion, or fast-forward with a value above 1. |
 | `/animdebug pause` / `resume` | Freezes animation time so you can inspect a pose. |
 | `/animdebug play <rule>` | Forces a rule on for every animal that has it. Tab completes. A rule with `walk` in its name (`walk`, `walkTail`) also makes standing animals walk on the spot, and one with `gallop` or `run` in its name gallops on the spot, so the stride can be watched without moving them. Real walking is unaffected. |
-| `/animdebug state <state>` | Forces a state, e.g. `ASLEEP` (works for chickens and cows). Forcing `RUNNING` also gallops standing cows on the spot, with every running rule (knees, tail, ears, head). |
+| `/animdebug state <state>` | Forces a state, e.g. `ASLEEP` (works for chickens, cows and pigs). Forcing `RUNNING` also gallops standing cows on the spot, with every running rule (knees, tail, ears, head). |
 | `/animdebug stop` | Releases forced rules and states. |
 | `/animdebug lineup chicken` | Spawns a row of chickens that share one genome but differ in body: long legs, creeper legs, upright, level, bantam, crested, rumpless, a rooster, a chick and so on. They don't walk away. Needs cheats. |
 | `/animdebug lineup cow` | The same for cows: a bull, a calf, dwarfs, polled, long horns, wide and narrow bodies, a hump, floppy and small ears, hairy. |
+| `/animdebug lineup pig` | The same for pigs: a boar, a piglet, long and short bodies and snouts, floppy and erect ears, fat, muscled, curly and straight tails, waddles. |
 | `/animdebug lineup clear` | Removes them. |
 | `/animdebug reload` | Rebuilds every animator. |
 | `/animdebug off` | Turns everything off. |
@@ -336,3 +337,40 @@ Legs stay straight by default and swing from the hip (`StraightLeg`). Any rule c
 
 **Measurements** (`CommonMeasurement` only): `HEIGHT` (standing `ROOT` y), `LEG_LENGTH` (10, or 8 for dwarfs), `SIT_DROP` (how far `ROOT` drops to lie down), `GROWTH`.
 Cow-only traits are fields on `CowRig` (`phenotype`, `sleeping`, `grazing`, `hornGrowth`, `upperLegLength()` …).
+
+---
+
+## Pig reference
+
+**Model layout:** the pig's body cubes are built lying along +Y, so `bBody` carries a 90° X rotation. `bPig` (`ROOT`) is upright like the cow's, and the legs hang from it.
+Everything on the body (`BODY`, `BUTT`, `NECK`, `HEAD`, `EAR_*`, `SNOUT`, `JAW`, the tail) is in that turned frame: X rotation is still pitch (positive is nose down), but **Z rotation is yaw**: `-Z` on a pig joint turns it the way `+Y` turns a cow joint.
+
+**States** (`PigState`): `STANDING` → `ASLEEP` (lying on its belly, after 0.5–4 s of sleeping while still) → `ASLEEP_ON_SIDE` (after another 4–10 s).
+Waking or moving rolls it back from its side to `ASLEEP`, and it only stands up once it has been in `ASLEEP` for `ROLL_BACK_SECONDS` (1.2 s), so the roll back finishes first.
+Wallowing works the same way with its own two states: `STANDING` → `LYING_IN_MUD` as soon as the pig is wallowing, → `WALLOWING` (on its side, rubbing) after `EnhancedPig.WALLOW_LIE_DOWN_SECONDS` (3 s, the length of the lie-down clip), and back through `LYING_IN_MUD` when the wallow ends or it is moved.
+
+**Rules, in order (later wins):**
+
+| Rule | Plays | Moves |
+|---|---|---|
+| `walk` | while moving, standing | `QuadrupedWalk` in a four-beat `WALK` gait. Feet stride and lift, the body pitches and rolls a little. |
+| `turn` | while turning on the spot, standing, added on top | `QuadrupedTurn` side steps. |
+| `look` | while the head has a look target, standing | Looking down is all neck; looking up is shared 35/65 between neck and head. The neck takes 20% of the turn and the head the rest, up to 67.5°. |
+| `graze` | when grazing (4.5 s) | Neck goes down from 1.6 s and the head from 2 s, then it roots: the head nods, the snout flicks up and the jaw chews. |
+| `walkHead` | while moving, standing, added on top | `HeadBob` following the `walk` rule, with a small `dip` (0.05 rad). |
+| `earTwitch` | every 1.5–31.5 s, standing | One ear flicks. |
+| `sleepEarTwitch` | every 1.5–61.5 s, asleep | The same, less often. |
+| `lieDown` (clip) | in `ASLEEP`, `ASLEEP_ON_SIDE`, `LYING_IN_MUD` or `WALLOWING` | Front first: kneels by 1.4 s (`ROOT` down `KNEEL_DROP` and nose down 13.5°, front legs fold back 54°), then lies flat by 3 s (`ROOT` down `SIT_DROP`, front legs back 90°, back legs forward 90°). Turns on `FREE_LEGS` in the first 0.4 s. Standing up is the rule fading out over 1.5 s. |
+| `lieOnSide` | in `ASLEEP_ON_SIDE` | Rolls `ROOT` 90° onto a random side over 1.5 s, sits it at `SIDE_DROP`, swings one front and one back leg and splays the other two, and turns the head slightly. |
+| `wallow` | in `WALLOWING` | `lieOnSide`, then from `WALLOW_ROLL_SECONDS` (1.5 s) the rub eases in. The body arches slowly about every 3 s (neck and rump lift back) and leans up off the mud a little with each arch. `ROOT` doesn't move or pitch, so the body doesn't float. The head is held level and only dips into the mud in random bursts (1.5 s long, in about 60% of 2.6 s slots), scrubbing and nodding with the snout pushed down. Short random shivers (0.7 s, in about 45% of 3.4 s slots) jiggle the body, head and ears. Every 1.5–4 s the upper front leg paddles for 0.5–1 s. Strength varies by ±15%. The random bursts come from a stateless hash of the slot and the play's random value, so they don't need `randomlyOnOff`, which the kick uses. |
+| `mudShake` | starts on `shakingOffMud`, in `STANDING`, added on top, 2 s | A big shake after getting up, travelling nose to tail: a slight brace and crouch, the head rolls hard at 6 shakes a second with the ears lagging and flapping, then the body rolls about its middle (lagging the head), the rump follows further behind, and the tail spins. Dies down towards the end. |
+
+**Wallowing (server side):** standing on a block that makes pigs muddy no longer turns them `MUDDY` straight away. When the environment check finds a pig on mud and it isn't already `MUDDY`, `EnhancedPig.onMud` (overriding the new `EnhancedAnimalAbstract.onMud` hook) gives it an urge to wallow until the next check. `WallowInMudGoal` picks the urge up if the pig is still on the ground on mud, and isn't sleeping, angry, hurt, wet, ridden or riding. It holds the pig still and sets the synced `WALLOWING` flag for `EnhancedPig.WALLOW_SECONDS` (13.5 s: 3 s lying down, 1.5 s rolling over, 9 s rubbing). The pig turns `MUDDY` halfway through the rubbing (`WALLOW_MUDDY_AT_TICKS`, 9 s in). After the flag goes off, the goal holds the pig still for another `WALLOW_GET_UP_SECONDS` (2.8 s) while it rolls back and stands, then for `MUD_SHAKE_SECONDS` (2 s) while it shakes off. The shake is signalled by the synced `SHAKING_OFF_MUD` flag, which is only on for the first `MUD_SHAKE_SIGNAL_TICKS` (10) so the `startWhen` rule doesn't restart when it finishes. Mud splats (block particles of the block it lay in) fly up every 3–7 ticks while it rubs, and in a big spray through the shake. Anything on that list interrupting it ends the wallow early, and if that happens before the halfway point the pig doesn't get muddy. A pig that is already `MUDDY` and stands on mud just stays muddy, as before.
+
+**Joints** (`PigJoint`): `ROOT`, `BODY`, `BUTT`, `NECK`, `HEAD`, `SNOUT`, `JAW`, `EAR_LEFT/RIGHT`, `LEG_FRONT_LEFT` … `LEG_BACK_RIGHT`, `TAIL_ROOT`, `TAIL_0` … `TAIL_5`, the four foot targets, and `FREE_LEGS`.
+The legs are one piece each, front 8 px and back 6 px long, so they only ever aim straight at their foot target (`StraightLeg`), with the same `ROOT` pitch and roll handling as the cow.
+`FREE_LEGS` is a virtual joint like the cow's `KNEE_BEND`: 0 (the default) keeps the feet planted, 1 lets the legs follow only what the rules give them. Set it with `PigRig.freeLegs(pose, amount)`. Lying down and lying on the side need it, because the leg fitting would otherwise undo the folded legs and counter the 90° roll.
+The mouth position, the snout's genetic angle and the tusks never animate, so `ModelEnhancedPig.shapeMouth` sets them from the phenotype every frame.
+
+**Measurements:** `CommonMeasurement.HEIGHT` (16), `LEG_LENGTH` (7, the average of the front and back legs), `SIT_DROP` (6.2), `GROWTH`, and `PigMeasurement.KNEEL_DROP` (4.2), `SIDE_DROP` (4).
+Pig-only traits are fields on `PigRig` (`phenotype`, `sleeping`, `grazing`, `hipZ()` …).

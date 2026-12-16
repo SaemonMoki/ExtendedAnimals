@@ -2,6 +2,7 @@ package mokiyoki.enhancedanimals.renderer.texture;
 
 import mokiyoki.enhancedanimals.entity.util.Colouration;
 import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.nio.charset.StandardCharsets;
@@ -58,6 +59,7 @@ public class TextureGrouping {
         @Override
         public NativeImage resolve(TextureGrouping parent, String modLocation, ResourceManager manager, Colouration colouration, int x, int y) {
             if (layer.getTexture().isEmpty()) return null;
+            if (layer.isOptional() && !manager.hasResource(new ResourceLocation(modLocation + layer.getTexture()))) return null;
             createTexture(layer, modLocation, manager, x, y);
             parent.applyLayerSpecifics(layer, colouration);
             return layer.getTextureImage();
@@ -92,6 +94,13 @@ public class TextureGrouping {
 
     public static TextureGrouping merge() {
         return new TextureGrouping(TexturingType.MERGE_GROUP);
+    }
+
+    public static TextureGrouping clip(TextureGrouping base, TextureGrouping clipped) {
+        TextureGrouping group = withParts(TexturingType.CLIP_GROUP);
+        group.part(0).addGrouping(base);
+        group.part(1).addGrouping(clipped);
+        return group;
     }
 
     public static TextureGrouping average() {
@@ -135,6 +144,10 @@ public class TextureGrouping {
     private NativeImage processParts(String modLocation, ResourceManager manager, Colouration colouration, int x, int y) {
         NativeImage shape = part(0).processGrouping(modLocation, manager, colouration, x, y);
         NativeImage content = part(1).processGrouping(modLocation, manager, colouration, x, y);
+        if (texturingType == TexturingType.CLIP_GROUP) {
+            if (shape != null && content != null) applyClippedPixelLayer(shape, content);
+            return shape;
+        }
         if (content == null) return null;
         if (shape == null) return content;
         List<NativeImage> contents = new ArrayList<>(List.of(content));

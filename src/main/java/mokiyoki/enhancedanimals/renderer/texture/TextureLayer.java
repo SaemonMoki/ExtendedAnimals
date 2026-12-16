@@ -17,6 +17,8 @@ public class TextureLayer {
 
     private NativeImage textureImage;
 
+    private boolean optional;
+
     private final List<Effect> effects = new ArrayList<>();
 
     public TextureLayer(String texture) {
@@ -50,6 +52,14 @@ public class TextureLayer {
 
     public String getTexture() {
         return texture;
+    }
+
+    public boolean isOptional() {
+        return optional;
+    }
+
+    public void setOptional(boolean optional) {
+        this.optional = optional;
     }
 
     public void setTextureImage(NativeImage nativeImage) {

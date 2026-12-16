@@ -12,6 +12,7 @@ import mokiyoki.enhancedanimals.model.modeldata.Phenotype;
 import mokiyoki.enhancedanimals.model.modeldata.SaddleType;
 import mokiyoki.enhancedanimals.model.util.GAModel;
 import mokiyoki.enhancedanimals.model.util.WrappedModelPart;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderType;
@@ -31,6 +32,7 @@ public abstract class EnhancedAnimalModel<T extends EnhancedAnimalAbstract & Ler
     protected static final float PI_FRACTION = 1.0F/Mth.PI;
     protected static final float HALF_PI_FRACTION = 1.0F/Mth.HALF_PI;
     protected static final float WET = 0.5F;
+    private static final double DRYING_FADE_PER_TICK = 0.97D;
 
     protected WrappedModelPart eyes;
     protected WrappedModelPart chests;
@@ -148,17 +150,13 @@ public abstract class EnhancedAnimalModel<T extends EnhancedAnimalAbstract & Ler
     protected void hideEnviromentalCubes() {}
 
     protected void handleWetness(AnimalModelData modelData) {
-        float wet = -120F;
-        if (modelData.isWet) {
-            if (modelData.dryness != wet) {
-                modelData.dryness = wet;
-            }
-        } else if (modelData.dryness != 1F) {
-            if (modelData.dryness < 0F) {
-                modelData.dryness += 0.05F;
-            } else {
-                modelData.dryness = modelData.dryness < 0.5F ? 0.5F : lerpTo(0.01F, modelData.dryness, 1.0F);
-            }
+        if (modelData.isWet || modelData.wetTicks > EnhancedAnimalAbstract.DRYING_WET_TICKS) {
+            modelData.dryness = 0.0F;
+        } else if (modelData.wetTicks > 0) {
+            float dryingTicks = EnhancedAnimalAbstract.DRYING_WET_TICKS - modelData.wetTicks + Minecraft.getInstance().getFrameTime();
+            modelData.dryness = 1.0F - 0.5F * (float) Math.pow(DRYING_FADE_PER_TICK, dryingTicks);
+        } else {
+            modelData.dryness = 1.0F;
         }
     }
 
@@ -211,6 +209,7 @@ public abstract class EnhancedAnimalModel<T extends EnhancedAnimalAbstract & Ler
             animalModelData.isEating = -1;
         }
         animalModelData.isWet = enhancedAnimal.isWet();
+        animalModelData.wetTicks = enhancedAnimal.getWetTicks();
         additionalUpdateModelDataInfo(animalModelData, enhancedAnimal);
     }
 

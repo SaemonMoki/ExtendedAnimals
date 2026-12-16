@@ -28,6 +28,7 @@ public class AnimalModelData {
     public int sleepDelay = -1;
     public boolean isWet = false;
     public float dryness = 1.0F;
+    public int wetTicks = 0;
     public boolean hasEnviromentCubes = false;
 
     public AnimationInstance<?> animationInstance() {

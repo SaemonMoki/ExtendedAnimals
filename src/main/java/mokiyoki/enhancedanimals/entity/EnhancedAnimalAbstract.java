@@ -13,6 +13,7 @@ import mokiyoki.enhancedanimals.gui.EnhancedAnimalContainer;
 import mokiyoki.enhancedanimals.init.FoodSerialiser;
 import mokiyoki.enhancedanimals.init.ModItems;
 import mokiyoki.enhancedanimals.init.ModDataSerializers;
+import mokiyoki.enhancedanimals.init.ModParticles;
 import mokiyoki.enhancedanimals.init.ModTags;
 import mokiyoki.enhancedanimals.items.CustomizableAnimalEquipment;
 import mokiyoki.enhancedanimals.items.CustomizableBridle;
@@ -122,8 +123,13 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     private static final byte SEX_FEMALE = 1;
     private static final byte SEX_MALE = 2;
     private static final EntityDataAccessor<String> ENVIRONMENT_TEXTURE = SynchedEntityData.defineId(EnhancedAnimalAbstract.class, EntityDataSerializers.STRING);
+    private static final String CLIPPED_TEXTURE_SUFFIX = "_clipped";
     private static final int ENVIRONMENT_CHECK_INTERVAL = 200;
     private static final int GROW_MOSS_TICKS = 6000;
+    private static final int WET_DRIP_CHANCE = 5;
+    private static final int DRYING_DRIP_CHANCE_MULTIPLIER = 3;
+    public static final int SOAKED_WET_TICKS = 800;
+    public static final int DRYING_WET_TICKS = 280;
     private static final int DRY_MUD_TICKS = 2400;
     private static final int DIRTY_CHANCE = 600;
     private static final int DUSTY_CHANCE = 150;
@@ -176,6 +182,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     private int earTwitchTicker = 0;
     private int earTwitch = 0;
     private WetnessEffect wetness = WetnessEffect.DRY;
+    private int wetTicks;
 
     //Parent
 //    protected EnhancedAnimalAbstract parent = null;
@@ -193,6 +200,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     //Texture
     protected TextureGrouping enhancedAnimalTextureGrouping;
     protected TextureGrouping enhancedAnimalEnvironmentGrouping;
+    protected TextureGrouping enhancedAnimalEnvironmentClippedGrouping;
     protected Map<Equipment, TextureGrouping> enhancedAnimalEquipmentGrouping = new HashMap<>();
 
     protected final List<String> texturesIndexes = new ArrayList<>();
@@ -568,6 +576,10 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
         return this.wetness == WetnessEffect.WET;
     }
 
+    public int getWetTicks() {
+        return this.wetTicks;
+    }
+
     public EnvironmentEffect getEnvironmentEffect() {
         return this.environmentEffect;
     }
@@ -595,7 +607,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
         }
     }
 
-    private static boolean isMud(BlockState state) {
+    public static boolean isMud(BlockState state) {
         if (state.is(ModTags.Blocks.MUDDY)) {
             if (state.is(Blocks.FARMLAND)) {
                 return state.getValue(FarmBlock.MOISTURE) == FarmBlock.MAX_MOISTURE;
@@ -643,12 +655,26 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
         if (texture.isEmpty()) {
             this.environmentTexture = null;
             this.enhancedAnimalEnvironmentGrouping = null;
+            this.enhancedAnimalEnvironmentClippedGrouping = null;
         } else {
             this.environmentTexture = texture;
+            this.enhancedAnimalEnvironmentClippedGrouping = new TextureGrouping(TexturingType.MERGE_GROUP);
+            this.enhancedAnimalEnvironmentClippedGrouping.addTextureLayers(optionalLayer(clippedTexturePath(texture)));
             this.enhancedAnimalEnvironmentGrouping = new TextureGrouping(TexturingType.MERGE_GROUP);
-            this.enhancedAnimalEnvironmentGrouping.addTextureLayers(new TextureLayer(this.environmentTexture));
+            this.enhancedAnimalEnvironmentGrouping.addTextureLayers(optionalLayer(texture));
         }
         this.compiledEquipmentTexture = null;
+    }
+
+    private static TextureLayer optionalLayer(String texture) {
+        TextureLayer layer = new TextureLayer(texture);
+        layer.setOptional(true);
+        return layer;
+    }
+
+    private static String clippedTexturePath(String texture) {
+        int extension = texture.lastIndexOf('.');
+        return extension < 0 ? texture + CLIPPED_TEXTURE_SUFFIX : texture.substring(0, extension) + CLIPPED_TEXTURE_SUFFIX + texture.substring(extension);
     }
 
     public AIStatus getAIStatus() {
@@ -1110,6 +1136,27 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
 
         this.wetness = this.isInWaterRainOrBubble() ? WetnessEffect.WET : WetnessEffect.DRY;
 
+        if (this.wetness == WetnessEffect.WET) {
+            this.wetTicks = SOAKED_WET_TICKS + DRYING_WET_TICKS;
+        } else if (this.wetTicks > 0) {
+            this.wetTicks--;
+        }
+
+        if (this.wetTicks > 0) {
+            int dripChance = this.wetTicks > DRYING_WET_TICKS ? WET_DRIP_CHANCE : WET_DRIP_CHANCE * DRYING_DRIP_CHANCE_MULTIPLIER;
+            if (this.random.nextInt(dripChance) == 0 && !this.isUnderWater()) {
+                spawnDripParticle();
+            }
+        }
+    }
+
+    private void spawnDripParticle() {
+        float width = this.getBbWidth();
+        this.level.addParticle(ModParticles.WATER_DRIP.get(),
+                this.getX() + (this.random.nextDouble() - 0.5D) * width,
+                this.getY() + this.random.nextDouble() * this.getBbHeight(),
+                this.getZ() + (this.random.nextDouble() - 0.5D) * width,
+                0.0D, 0.0D, 0.0D);
     }
 
     protected void runEnvironmentTick() {
@@ -1132,7 +1179,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
 
         if (isMud(standingOn)) {
             this.scheduledToRun.remove(Schedules.DRY_MUD_SCHEDULE.funcName);
-            setEnvironmentEffect(EnvironmentEffect.MUDDY);
+            onMud(current, standingOn);
             return;
         }
 
@@ -1151,6 +1198,10 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
         if (isDirt(standingOn)) {
             rollDirtEffect(current, standingOn);
         }
+    }
+
+    protected void onMud(EnvironmentEffect current, BlockState standingOn) {
+        setEnvironmentEffect(EnvironmentEffect.MUDDY);
     }
 
     protected void rollDirtEffect(EnvironmentEffect current, BlockState standingOn) {
@@ -2112,7 +2163,11 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     public TextureGrouping getTextureGrouping() {
         TextureGrouping compiledGroup = new TextureGrouping(TexturingType.MERGE_GROUP);
         if (this.enhancedAnimalTextureGrouping != null) {
-            compiledGroup.addGrouping(this.enhancedAnimalTextureGrouping);
+            if (this.enhancedAnimalEnvironmentClippedGrouping != null) {
+                compiledGroup.addGrouping(TextureGrouping.clip(this.enhancedAnimalTextureGrouping, this.enhancedAnimalEnvironmentClippedGrouping));
+            } else {
+                compiledGroup.addGrouping(this.enhancedAnimalTextureGrouping);
+            }
         }
         if (this.enhancedAnimalEnvironmentGrouping != null) {
             compiledGroup.addGrouping(this.enhancedAnimalEnvironmentGrouping);

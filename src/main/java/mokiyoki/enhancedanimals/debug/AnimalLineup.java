@@ -6,7 +6,7 @@ import net.minecraft.world.entity.EntityType;
 import java.util.List;
 
 public abstract class AnimalLineup {
-    public static final List<AnimalLineup> ALL = List.of(new ChickenLineup(), new CowLineup());
+    public static final List<AnimalLineup> ALL = List.of(new ChickenLineup(), new CowLineup(), new PigLineup());
 
     public abstract String name();
 

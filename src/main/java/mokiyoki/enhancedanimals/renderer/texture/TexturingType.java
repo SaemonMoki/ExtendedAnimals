@@ -6,6 +6,7 @@ public enum TexturingType {
 
     MERGE_GROUP, //the default for groups, simply merges each image into each other via pixel blending
     MASK_GROUP, //the grouping used for alpha masking layering. The first image(grouped images) in the group is treated as the mask the other group will be applied against it
+    CLIP_GROUP, //the grouping used for clipped layering. The second group is merged onto the first group while keeping the first group's alpha, so it never fills its transparent areas
     AVERAGE_GROUP, //this grouping will average the individual pixels for all textures in the group
     CUTOUT_GROUP, //a layer that merges its textures to cutout the textures in its sub-group
     DYE_GROUP,

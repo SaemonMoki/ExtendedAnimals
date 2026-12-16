@@ -2,9 +2,15 @@ package mokiyoki.enhancedanimals.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.entity.EnhancedPig;
 import mokiyoki.enhancedanimals.entity.EnvironmentEffect;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
+import mokiyoki.enhancedanimals.model.animation.ModAnimators;
+import mokiyoki.enhancedanimals.model.animation.ModelPartLinks;
+import mokiyoki.enhancedanimals.model.animation.debug.SkeletonRecorder;
+import mokiyoki.enhancedanimals.model.animation.pig.PigJoint;
+import mokiyoki.enhancedanimals.model.animation.pig.PigRig;
+import mokiyoki.enhancedanimals.model.animation.pig.PigState;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.Phenotype;
 import mokiyoki.enhancedanimals.model.modeldata.PigModelData;
@@ -26,7 +32,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 
 @OnlyIn(Dist.CLIENT)
 public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel<T> {
@@ -95,12 +100,14 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
     private WrappedModelPart tail5;
 
     private PigModelData pigModelData;
+    private final ModelPartLinks partLinks;
+    private int renderingEntityId = -1;
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition base = meshdefinition.getRoot().addOrReplaceChild("base", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
-        PartDefinition bPig = base.addOrReplaceChild("bPig", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 16.0F, -4.0F, Mth.HALF_PI, 0.0F, 0.0F));
-        PartDefinition bBody = bPig.addOrReplaceChild("bBody", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, -2.0F));
+        PartDefinition bPig = base.addOrReplaceChild("bPig", CubeListBuilder.create(), PartPose.offset(0.0F, 16.0F, -4.0F));
+        PartDefinition bBody = bPig.addOrReplaceChild("bBody", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0F, 2.0F, 0.0F, Mth.HALF_PI, 0.0F, 0.0F));
         PartDefinition bButt = bBody.addOrReplaceChild("bButt", CubeListBuilder.create(), PartPose.offset(0.0F, 11.0F, 0.0F));
         PartDefinition bNeck = bBody.addOrReplaceChild("bNeck", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 9.5F));
         PartDefinition bHead = bNeck.addOrReplaceChild("bHead", CubeListBuilder.create(), PartPose.offset(0.0F, -7.0F, -4.0F));
@@ -110,8 +117,8 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
         PartDefinition bEarRight = bHead.addOrReplaceChild("bEarR", CubeListBuilder.create(), PartPose.offset(-4.0F, -3.0F, -3.0F));
         PartDefinition bLegFrontLeft = bPig.addOrReplaceChild("bLegFL", CubeListBuilder.create(), PartPose.offset(4.0F, 0.0F, 0.0F));
         PartDefinition bLegFrontRight = bPig.addOrReplaceChild("bLegFR", CubeListBuilder.create(), PartPose.offset(-4.0F, 0.0F, 0.0F));
-        PartDefinition bLegBackLeft = bPig.addOrReplaceChild("bLegBL", CubeListBuilder.create(), PartPose.offset(4.0F, 14.0F, -2.0F));
-        PartDefinition bLegBackRight = bPig.addOrReplaceChild("bLegBR", CubeListBuilder.create(), PartPose.offset(-4.0F, 14.0F, -2.0F));
+        PartDefinition bLegBackLeft = bPig.addOrReplaceChild("bLegBL", CubeListBuilder.create(), PartPose.offset(4.0F, 2.0F, 14.0F));
+        PartDefinition bLegBackRight = bPig.addOrReplaceChild("bLegBR", CubeListBuilder.create(), PartPose.offset(-4.0F, 2.0F, 14.0F));
         PartDefinition bTail = bBody.addOrReplaceChild("bTail", CubeListBuilder.create(), PartPose.offset(0.0F, 6.0F, 8.0F));
 
         bHead.addOrReplaceChild("eyes", CubeListBuilder.create()
@@ -654,6 +661,28 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
         this.stirrupNarrowRight.addChild(this.stirrup);
 
         this.theHead.addChild(this.enviromental_pile_head);
+
+        this.partLinks = new ModelPartLinks(PigJoint.class)
+                .bind(PigJoint.ROOT, this.thePig)
+                .bind(PigJoint.BODY, this.theBody)
+                .bind(PigJoint.BUTT, this.theButt)
+                .bind(PigJoint.NECK, this.theNeck)
+                .bind(PigJoint.HEAD, this.theHead)
+                .bind(PigJoint.SNOUT, this.theSnout)
+                .bind(PigJoint.JAW, this.jaw)
+                .bind(PigJoint.EAR_LEFT, this.theEarLeft)
+                .bind(PigJoint.EAR_RIGHT, this.theEarRight)
+                .bind(PigJoint.LEG_FRONT_LEFT, this.theLegFrontLeft)
+                .bind(PigJoint.LEG_FRONT_RIGHT, this.theLegFrontRight)
+                .bind(PigJoint.LEG_BACK_LEFT, this.theLegBackLeft)
+                .bind(PigJoint.LEG_BACK_RIGHT, this.theLegBackRight)
+                .bind(PigJoint.TAIL_ROOT, this.theTail)
+                .bind(PigJoint.TAIL_0, this.tail0)
+                .bind(PigJoint.TAIL_1, this.tail1)
+                .bind(PigJoint.TAIL_2, this.tail2)
+                .bind(PigJoint.TAIL_3, this.tail3)
+                .bind(PigJoint.TAIL_4, this.tail4)
+                .bind(PigJoint.TAIL_5, this.tail5);
     }
 
     private void resetCubes() {
@@ -734,7 +763,12 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
             poseStack.scale(finalPigSize, finalPigSize, finalPigSize);
             poseStack.translate(0.0F, -1.5F + 1.5F / finalPigSize, 0.0F);
 
+            AnimationInstance<PigRig> instance = this.pigModelData.animationInstance();
+            if (instance != null) {
+                SkeletonRecorder.begin(this.renderingEntityId, this.partLinks, instance.body());
+            }
             gaRender(this.thePig, mapOfScale, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+            SkeletonRecorder.end();
 
             poseStack.popPose();
         }
@@ -750,431 +784,67 @@ public class ModelEnhancedPig<T extends EnhancedPig> extends EnhancedAnimalModel
         this.enviromental_pile_head.hide();
     }
 
-    protected void saveAnimationValues(PigModelData data, PigPhenotype pig) {
-        Map<String, Vector3f> map = data.offsets;
-        map.put("bPig", this.getRotationVector(this.thePig));
-        map.put("bPigPos", this.getPosVector(this.thePig));
-        map.put("bBodyPos", this.getPosVector(this.theBody));
-        map.put("bSnout", this.getRotationVector(this.theSnout));
-        map.put("snoutRot", this.getRotationVector(this.snout));
-        map.put("snoutPos", this.getPosVector(this.snout));
-        map.put("jaw", this.getRotationVector(this.jaw));
-        map.put("bNeck", this.getRotationVector(this.theNeck));
-        map.put("bHead", this.getRotationVector(this.theHead));
-        if (data.growthAmount == 1.0F && !map.containsKey("bMouthPos")) {
-            map.put("bMouthPos",this.getPosVector(this.theMouth));
-            map.put("tuskPos",new Vector3f(-4.25F - (-2.5F * pig.snoutLength), -4.75F - (-2.5F * pig.snoutLength), 0.0F));
-        }
-        map.put("bEarL", this.getRotationVector(this.theEarLeft));
-        map.put("bEarR", this.getRotationVector(this.theEarRight));
-        map.put("bEarLPos", this.getPosVector(this.theEarLeft));
-        map.put("bEarRPos", this.getPosVector(this.theEarRight));
-        map.put("bLegFL", this.getRotationVector(this.theLegFrontLeft));
-        map.put("bLegFR", this.getRotationVector(this.theLegFrontRight));
-        map.put("bLegBL", this.getRotationVector(this.theLegBackLeft));
-        map.put("bLegBLPos", this.getPosVector(this.theLegBackLeft));
-        map.put("bLegBR", this.getRotationVector(this.theLegBackRight));
-        map.put("bLegBRPos", this.getPosVector(this.theLegBackRight));
-        map.put("bButtPos", this.getPosVector(this.theButt));
-        map.put("tail0", this.getRotationVector(this.tail0));
-        map.put("tail1", this.getRotationVector(this.tail1));
-        map.put("tail2", this.getRotationVector(this.tail2));
-        map.put("tail3", this.getRotationVector(this.tail3));
-        map.put("tail4", this.getRotationVector(this.tail4));
-        map.put("tail5", this.getRotationVector(this.tail5));
-    }
-
-    private void readInitialAnimationValues(PigModelData data, PigPhenotype pig) {
-        Map<String, Vector3f> map = data.offsets;
-        if (map.isEmpty()) {
-            calculateEars(pig);
-            calculateTail(pig);
-            this.theMouth.setY((-4.0F-data.growthAmount) - ((2.5F + (2.5F * data.growthAmount)) * pig.snoutLength));
-            this.theLegFrontLeft.setXRot(-Mth.HALF_PI);
-            this.theLegFrontRight.setXRot(-Mth.HALF_PI);
-            this.snout.setXRot(pig.snoutAngle);
-            this.snout.setZ(pig.snoutAngle < 0F ? 5F*pig.snoutAngle : 0F);
-            this.theLegBackLeft.setXRot(-Mth.HALF_PI);
-            this.theLegBackRight.setXRot(-Mth.HALF_PI);
-            this.theLegBackLeft.setY((pig.bodyLength+1)+pig.buttTranslation);
-            this.theLegBackRight.setY((pig.bodyLength+1)+pig.buttTranslation);;
-            this.theButt.setY((pig.bodyLength-2)+pig.buttTranslation);
-            this.thePig.setZ(-(pig.buttTranslation+2.5F));
-        } else {
-            this.theLegBackLeft.setY(map.get("bLegBLPos").y());
-            this.theLegBackRight.setY(map.get("bLegBRPos").y());;
-            this.theButt.setY(map.get("bButtPos").y());
-            this.thePig.setRotation(map.get("bPig"));
-            this.thePig.setPos(map.get("bPigPos"));
-            this.theNeck.setRotation(map.get("bNeck"));
-            this.theHead.setRotation(map.get("bHead"));
-            if (map.containsKey("bMouthPos")) {
-                this.theMouth.setPos(map.get("bMouthPos"));
-                this.tusksTopLeft.setY(map.get("tuskPos").x());
-                this.tusksTopRight.setY(map.get("tuskPos").x());
-                this.tusksBottomLeft.setY(map.get("tuskPos").y());
-                this.tusksBottomRight.setY(map.get("tuskPos").y());
-            } else {
-                this.theMouth.setY((-4.0F-data.growthAmount) - ((2.5F + (2.5F * data.growthAmount)) * pig.snoutLength));
-            }
-            this.theSnout.setRotation(map.get("bSnout"));
-            this.snout.setRotation(map.get("snoutRot"));
-            this.snout.setPos(map.get("snoutPos"));
-            this.jaw.setRotation(map.get("jaw"));
-            this.theEarLeft.setRotation(map.get("bEarL"));
-            this.theEarRight.setRotation(map.get("bEarR"));
-            this.theEarLeft.setPos(map.get("bEarLPos"));
-            this.theEarRight.setPos(map.get("bEarRPos"));
-            this.theLegFrontLeft.setRotation(map.get("bLegFL"));
-            this.theLegFrontRight.setRotation(map.get("bLegFR"));
-            this.theLegBackLeft.setRotation(map.get("bLegBL"));
-            this.theLegBackRight.setRotation(map.get("bLegBR"));
-            this.tail0.setRotation(map.get("tail0"));
-            this.tail1.setRotation(map.get("tail1"));
-            this.tail2.setRotation(map.get("tail2"));
-            this.tail3.setRotation(map.get("tail3"));
-            this.tail4.setRotation(map.get("tail4"));
-            this.tail5.setRotation(map.get("tail5"));
-        }
-    }
-
-    private void calculateTail(PigPhenotype pig) {
-        this.tail0.setXRot((1.5F * pig.tailCurlAmount) - Mth.HALF_PI);
-        this.tail1.setXRot(1.1111F * pig.tailCurlAmount);
-        this.tail2.setXRot(1.2222F * pig.tailCurlAmount);
-        this.tail3.setXRot(1.3333F * pig.tailCurlAmount);
-        this.tail4.setXRot(1.5F * pig.tailCurlAmount);
-        this.tail5.setXRot(0.1F * pig.tailCurlAmount);
-
-        if (pig.tailCurl) {
-            this.tail0.setYRot(0.3555F * pig.tailCurlAmount);
-            this.tail1.setYRot(0.3555F * pig.tailCurlAmount);
-            this.tail2.setYRot(0.3555F * pig.tailCurlAmount);
-            this.tail3.setYRot(0.3555F * pig.tailCurlAmount);
-        } else {
-            this.tail0.setYRot(-0.3555F * pig.tailCurlAmount);
-            this.tail1.setYRot(-0.3555F * pig.tailCurlAmount);
-            this.tail2.setYRot(-0.3555F * pig.tailCurlAmount);
-            this.tail3.setYRot(-0.3555F * pig.tailCurlAmount);
-        }
-    }
-
-    private void calculateEars(PigPhenotype pig) {
-        float earFlopMod = pig.earFlopMod; //[-1.0 = full droop, -0.65 = half droop, -0.25 = over eyes flop, 0 = stiff flop, 0.5F is half flop, 1 is no flop]
-
-        float earFlopContinuationMod;
-
-        if (earFlopMod < -0.25) {
-            earFlopContinuationMod = (1 + earFlopMod) / 0.75F;
-            earFlopMod = -0.25F;
-        } else {
-            earFlopContinuationMod = 1.0F;
-        }
-
-        this.theEarLeft.setXRot(((-(float) Math.PI / 2.0F) * earFlopMod * earFlopContinuationMod) + ((((float) Math.PI / 2.2F)) * (1.0F - earFlopContinuationMod)));
-        this.theEarRight.setXRot(((-(float) Math.PI / 2.0F) * earFlopMod * earFlopContinuationMod) + ((((float) Math.PI / 2.2F)) * (1.0F - earFlopContinuationMod)));
-
-        this.theEarLeft.setYRot(((float) Math.PI / 3F) * earFlopContinuationMod);
-        this.theEarRight.setYRot(-((float) Math.PI / 3F) * earFlopContinuationMod);
-
-        this.theEarLeft.setZRot((-((float) Math.PI / 10F) * earFlopContinuationMod) + (((float) Math.PI / 2.2F) * (1.0F - earFlopContinuationMod)));
-        this.theEarRight.setZRot((((float) Math.PI / 10F) * earFlopContinuationMod) - (((float) Math.PI / 2.2F) * (1.0F - earFlopContinuationMod)));
-
-        if (earFlopMod == -0.25F) {
-            this.theEarLeft.setZ(3.0F * earFlopContinuationMod);
-            this.theEarRight.setZ(3.0F * earFlopContinuationMod);
-        } else {
-            this.theEarLeft.setZ(3.0F);
-            this.theEarRight.setZ(3.0F);
-        }
-    }
-
-    /**
-     *      Animations
-     */
-    
     @Override
     public void setupAnim(T entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.pigModelData = getCreatePigModelData(entityIn);
+        if (this.pigModelData == null || this.pigModelData.getPhenotype() == null) {
+            return;
+        }
 
-        if (this.pigModelData!=null) {
-            PigPhenotype pig = this.pigModelData.getPhenotype();
-            readInitialAnimationValues(this.pigModelData, pig);
-            boolean isMoving = entityIn.getDeltaMovement().horizontalDistanceSqr() > 1.0E-7D || entityIn.xOld != entityIn.getX() || entityIn.zOld != entityIn.getZ();
+        AnimationInstance<PigRig> instance = this.pigModelData.animationInstance();
+        if (instance == null) {
+            instance = new AnimationInstance<>(new PigRig(), entityIn.getUUID().getLeastSignificantBits());
+            this.pigModelData.setAnimationInstance(instance);
+        }
 
-            if (this.pigModelData.earTwitchTimer <= ageInTicks) {
-                float[] oldRot;
-                boolean flag;
-                if (this.pigModelData.earTwitchSide) {
-                    oldRot = new float[]{this.theEarLeft.getXRot(), this.theEarLeft.getYRot(), this.theEarLeft.getZRot()};
-                    calculateEars(pig);
-                    flag = oldRot[0] == this.theEarLeft.getXRot() && oldRot[1] == this.theEarLeft.getYRot() && oldRot[2] == this.theEarLeft.getZRot();
-                } else {
-                    oldRot = new float[]{this.theEarRight.getXRot(), this.theEarRight.getYRot(), this.theEarRight.getZRot()};
-                    calculateEars(pig);
-                    flag = oldRot[0] == this.theEarRight.getXRot() && oldRot[1] == this.theEarRight.getYRot() && oldRot[2] == this.theEarRight.getZRot();
-                }
+        PigRig body = instance.body();
+        body.update(entityIn, this.pigModelData);
+        ModAnimators.PIG.get().animate(instance, this.partLinks, entityIn, ageInTicks, limbSwing, limbSwingAmount, netHeadYaw, headPitch, !body.noAi);
+        shapeMouth(this.pigModelData.getPhenotype(), this.pigModelData.growthAmount);
 
-                if (flag) {
-                    this.pigModelData.earTwitchSide = entityIn.getRandom().nextBoolean();
-                    this.pigModelData.earTwitchTimer = (int) ageInTicks + (entityIn.getRandom().nextInt(this.pigModelData.sleeping ? 60 : 30) * 20) + 30;
-                } else {
-                    if (this.pigModelData.earTwitchSide) {
-                        this.theEarLeft.setXRot(this.lerpTo(oldRot[0], this.theEarLeft.getXRot()));
-                        this.theEarLeft.setYRot(this.lerpTo(oldRot[1], this.theEarLeft.getYRot()));
-                        this.theEarLeft.setZRot(this.lerpTo(oldRot[2], this.theEarLeft.getZRot()));
-                    } else {
-                        this.theEarRight.setXRot(this.lerpTo(oldRot[0], this.theEarRight.getXRot()));
-                        this.theEarRight.setYRot(this.lerpTo(oldRot[1], this.theEarRight.getYRot()));
-                        this.theEarRight.setZRot(this.lerpTo(oldRot[2], this.theEarRight.getZRot()));
-                    }
-                }
-            } else if (this.pigModelData.earTwitchTimer <= ageInTicks + 30) {
-                twitchEarAnimation(this.pigModelData.earTwitchSide, (int)ageInTicks);
+        boolean settlingToSleep = body.sleeping && !instance.status().isMoving();
+        this.pigModelData.sleepDelay = settlingToSleep ? (instance.state() == PigState.STANDING ? 1 : 0) : -1;
+        this.renderingEntityId = entityIn.getId();
+
+        if (this.pigModelData.saddle != SaddleType.NONE) {
+            orientateSaddle(this.pigModelData.saddle);
+        }
+
+        handleWetness(this.pigModelData);
+    }
+
+    private void shapeMouth(PigPhenotype pig, float growth) {
+        this.theMouth.setY((-4.0F - growth) - ((2.5F + (2.5F * growth)) * pig.snoutLength));
+        this.snout.setXRot(pig.snoutAngle);
+        this.snout.setZ(pig.snoutAngle < 0.0F ? 5.0F * pig.snoutAngle : 0.0F);
+        float topTuskY = -4.25F + (2.5F * pig.snoutLength);
+        float bottomTuskY = -4.75F + (2.5F * pig.snoutLength);
+        this.tusksTopLeft.setY(topTuskY);
+        this.tusksTopRight.setY(topTuskY);
+        this.tusksBottomLeft.setY(bottomTuskY);
+        this.tusksBottomRight.setY(bottomTuskY);
+    }
+
+    private void orientateSaddle(SaddleType saddleType) {
+        switch (saddleType) {
+            case VANILLA -> {
+                this.stirrupNarrowLeft.setPos(8.0F, 0.0F, 0.0F);
+                this.stirrupNarrowRight.setPos(-8.0F, 0.0F, 0.0F);
             }
-
-            if (this.pigModelData.sleeping && !isMoving) {
-                if (this.thePig.getY() < 22.0F && this.thePig.getZRot() == 0.0F) {
-                    layDownAnimation();
-                } else {
-                    rollOnSideAnimation();
-                }
-            } else {
-
-                if (this.thePig.getY() != 16.0F) {
-                    if (this.thePig.getZRot() == 0.0F) {
-                        standUpAnimation();
-                    } else {
-                        rightSelfAnimation();
-                    }
-                }
-
-                boolean flag = true;
-                if (this.pigModelData.isEating != 0) {
-                    if (this.pigModelData.isEating == -1) {
-                        this.pigModelData.isEating = (int)ageInTicks + 90;
-                    } else if (this.pigModelData.isEating < ageInTicks) {
-                        this.pigModelData.isEating = 0;
-                    }
-                    flag = grazingAnimation(this.pigModelData.isEating - (int)ageInTicks);
-                }
-
-                if (flag) {
-                    if (netHeadYaw == 0 && headPitch == 0) {
-                        moveHeadAnimation();
-                    } else {
-                        headLookingAnimation(netHeadYaw, headPitch);
-                    }
-                }
-
-                if (isMoving) {
-                    walkingLegsAnimation(limbSwing, limbSwingAmount);
-                } else if (this.thePig.getY() == 16.0F ){
-                    standingLegsAnimation();
-                }
+            case ENGLISH -> {
+                this.saddleSideLeft.setPos(3.25F, -0.5F, -4.0F);
+                this.saddleSideRight.setPos(-3.25F, -0.5F, -4.0F);
+                this.saddleHorn.setPos(0.0F, -1.0F, -1.0F);
+                this.saddleHorn.setXRot(Mth.PI / 4.5F);
+                this.stirrupNarrowLeft.setPos(8.0F, -0.5F, -1.5F);
+                this.stirrupNarrowRight.setPos(-8.0F, -0.5F, -1.5F);
             }
-
-            if (this.pigModelData.saddle != SaddleType.NONE) {
-                switch (this.pigModelData.saddle) {
-                    case VANILLA -> {
-                        this.stirrupNarrowLeft.setPos(8.0F, 0.0F, 0.0F);
-                        this.stirrupNarrowRight.setPos(-8.0F, 0.0F, 0.0F);
-                    }
-                    case ENGLISH -> {
-                        this.saddleSideLeft.setPos(3.25F, -0.5F, -4.0F);
-                        this.saddleSideRight.setPos(-3.25F, -0.5F, -4.0F);
-                        this.saddleHorn.setPos(0.0F, -1.0F, -1.0F);
-                        this.saddleHorn.setXRot(Mth.PI / 4.5F);
-                        this.stirrupNarrowLeft.setPos(8.0F, -0.5F, -1.5F);
-                        this.stirrupNarrowRight.setPos(-8.0F, -0.5F, -1.5F);
-                    }
-                    case WESTERN -> {
-                        this.saddleSideLeft.setPos(5.0F, -1.0F, -5.25F);
-                        this.saddleSideRight.setPos(-5.0F, -1.0F, -5.25F);
-                        this.saddleHorn.setPos(0.0F, -2.0F, -2.0F);
-                        this.saddleHorn.setXRot(Mth.PI * 0.125F);
-                    }
-                }
+            case WESTERN -> {
+                this.saddleSideLeft.setPos(5.0F, -1.0F, -5.25F);
+                this.saddleSideRight.setPos(-5.0F, -1.0F, -5.25F);
+                this.saddleHorn.setPos(0.0F, -2.0F, -2.0F);
+                this.saddleHorn.setXRot(Mth.PI * 0.125F);
             }
-
-            handleWetness(this.pigModelData);
-
-           saveAnimationValues(this.pigModelData, pig);
-        }
-
-    }
-
-    private boolean grazingAnimation(float ticks) {
-        if (ticks < 50) {
-            float neckRot = this.theNeck.getXRot();
-            if (neckRot < Mth.HALF_PI*0.1F) {
-                this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), Mth.HALF_PI*0.2F));
-            } else if (neckRot < Mth.HALF_PI*0.17F){
-                this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), Mth.HALF_PI*0.2F));
-                this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), Mth.HALF_PI*0.1F));
-                this.theSnout.setXRot(this.lerpTo(this.theSnout.getXRot(), Mth.HALF_PI*0.0F));
-                this.jaw.setXRot(this.lerpTo(this.jaw.getXRot(), Mth.HALF_PI*-0.1F));
-            } else {
-                float loop = (float) Math.cos(ticks*0.5F);
-                if (loop > 0) {
-                    this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), Mth.HALF_PI*0.2F));
-                    this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), Mth.HALF_PI*0.3F));
-                    this.theSnout.setXRot(this.lerpTo(this.theSnout.getXRot(), Mth.HALF_PI*0.0F));
-                    this.jaw.setXRot(this.lerpTo(this.jaw.getXRot(), Mth.HALF_PI*-0.2F));
-                } else {
-                    this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), Mth.HALF_PI*0.2F));
-                    this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), Mth.HALF_PI*0.1F));
-                    this.theSnout.setXRot(this.lerpTo(this.theSnout.getXRot(), Mth.HALF_PI*-0.2F));
-                    this.jaw.setXRot(this.lerpTo(this.jaw.getXRot(), Mth.HALF_PI*-0.05F));
-                }
-            }
-            return false;
-        } else {
-            return true;
-        }
-    }
-
-    private void rightSelfAnimation() {
-        float zRot = this.thePig.getZRot();
-        this.thePig.setZRot(zRot > 0.0F ? Math.max(zRot - 0.01F, 0.0F) : Math.min(zRot + 0.01F, 0.0F));
-        if (this.thePig.getZRot()!=0.0F) {
-            this.thePig.setX(this.lerpTo(0.02F, this.thePig.getX(), 0.0F));
-            this.thePig.setY(this.lerpTo(0.02F, this.thePig.getY(), 22.0F));
-            this.thePig.setXRot(this.lerpTo(0.02F, this.thePig.getXRot(), Mth.HALF_PI));
-            this.theLegFrontLeft.setXRot(this.lerpTo(0.02F, this.theLegFrontLeft.getXRot(), 0.0F));
-            this.theLegFrontLeft.setYRot(this.lerpTo(0.02F, this.theLegFrontLeft.getYRot(), 0.0F));
-            this.theLegFrontRight.setXRot(this.lerpTo(0.02F, this.theLegFrontRight.getXRot(), 0.0F));
-            this.theLegFrontRight.setYRot(this.lerpTo(0.02F, this.theLegFrontRight.getYRot(), 0.0F));
-            this.theLegBackLeft.setXRot(this.lerpTo(0.02F, this.theLegBackLeft.getXRot(), -Mth.PI));
-            this.theLegBackLeft.setYRot(this.lerpTo(0.02F, this.theLegBackLeft.getYRot(), 0.0F));
-            this.theLegBackRight.setXRot(this.lerpTo(0.02F, this.theLegBackRight.getXRot(), -Mth.PI));
-            this.theLegBackRight.setYRot(this.lerpTo(0.02F, this.theLegBackRight.getYRot(), 0.0F));
-        } else {
-            this.thePig.setX(0.0F);
-            this.thePig.setY(22.0F);
-            this.thePig.setXRot(Mth.HALF_PI);
-            this.theLegFrontLeft.setXRot(0.0F);
-            this.theLegFrontLeft.setYRot(0.0F);
-            this.theLegFrontRight.setXRot(0.0F);
-            this.theLegFrontRight.setYRot(0.0F);
-            this.theLegBackLeft.setXRot(-Mth.PI);
-            this.theLegBackLeft.setYRot(0.0F);
-            this.theLegBackRight.setXRot(-Mth.PI);
-            this.theLegBackRight.setYRot(0.0F);
-        }
-    }
-
-    private void standUpAnimation() {
-        if (this.thePig.getY() < 20.0F) {
-            this.thePig.setY(this.lerpTo(0.02F,this.thePig.getY(), 16.0F));
-            this.thePig.setXRot(this.lerpTo(0.02F,this.thePig.getXRot(), Mth.HALF_PI));
-            this.theLegFrontLeft.setXRot(this.lerpTo(this.theLegFrontLeft.getXRot(), -Mth.HALF_PI));
-            this.theLegFrontRight.setXRot(this.lerpTo(this.theLegFrontRight.getXRot(), -Mth.HALF_PI));
-            this.theLegBackLeft.setXRot(this.lerpTo(0.05F,this.theLegBackLeft.getXRot(), -Mth.HALF_PI));
-            this.theLegBackRight.setXRot(this.lerpTo(0.05F,this.theLegBackRight.getXRot(), -Mth.HALF_PI));
-        } else {
-            this.thePig.setY(this.lerpTo(0.02F,this.thePig.getY(), 19.8F));
-            this.thePig.setXRot(this.lerpTo(0.02F,this.thePig.getXRot(), Mth.HALF_PI*0.85F));
-            this.theLegFrontLeft.setXRot(this.lerpTo(0.05F,this.theLegFrontLeft.getXRot(), -Mth.HALF_PI));
-            this.theLegFrontRight.setXRot(this.lerpTo(0.05F,this.theLegFrontRight.getXRot(), -Mth.HALF_PI));
-            this.theLegBackLeft.setXRot(this.lerpTo(0.05F, this.theLegBackLeft.getXRot(), -Mth.HALF_PI * 1.85F));
-            this.theLegBackRight.setXRot(this.lerpTo(0.05F, this.theLegBackRight.getXRot(), -Mth.HALF_PI * 1.85F));
-        }
-    }
-
-    private void layDownAnimation() {
-        if (this.thePig.getY() >= 20.0F) {
-            this.thePig.setY(this.lerpTo(0.02F, this.thePig.getY(), 22.2F));
-            this.thePig.setXRot(this.lerpTo(0.02F, this.thePig.getXRot(), Mth.HALF_PI));
-            this.theLegFrontLeft.setXRot(this.lerpTo(0.02F, this.theLegFrontLeft.getXRot(), 0.0F));
-            this.theLegFrontRight.setXRot(this.lerpTo(0.02F, this.theLegFrontRight.getXRot(), 0.0F));
-            this.theLegBackLeft.setXRot(this.lerpTo(0.02F, this.theLegBackLeft.getXRot(), -Mth.PI));
-            this.theLegBackRight.setXRot(this.lerpTo(0.02F, this.theLegBackRight.getXRot(), -Mth.PI));
-        } else {
-            this.thePig.setY(this.lerpTo(0.02F, this.thePig.getY(), 20.2F));
-            this.thePig.setXRot(this.lerpTo(0.02F, this.thePig.getXRot(), Mth.HALF_PI*1.15F));
-            this.theLegFrontLeft.setXRot(this.lerpTo(0.02F, this.theLegFrontLeft.getXRot(), -Mth.HALF_PI * 0.4F));
-            this.theLegFrontRight.setXRot(this.lerpTo(0.02F, this.theLegFrontRight.getXRot(), -Mth.HALF_PI * 0.4F));
-            this.theLegBackLeft.setXRot(this.lerpTo(this.theLegBackLeft.getXRot(), -Mth.HALF_PI));
-            this.theLegBackRight.setXRot(this.lerpTo(this.theLegBackRight.getXRot(), -Mth.HALF_PI));
-        }
-    }
-    private void rollOnSideAnimation() {
-        if (this.thePig.getZRot() == 0.0F) {
-            this.thePig.setZRot(ThreadLocalRandom.current().nextBoolean() ? 0.0001F : -0.0001F);
-        }
-        if (this.thePig.getZRot() > 0.0F) {
-            this.thePig.setZRot(this.lerpTo(this.thePig.getZRot(), Mth.HALF_PI));
-            this.theNeck.setZRot(this.lerpTo(this.theNeck.getZRot(), Mth.HALF_PI * 0.05F));
-            this.theHead.setZRot(this.lerpTo(this.theHead.getZRot(), Mth.HALF_PI * 0.1F));
-            this.theLegFrontLeft.setXRot(this.lerpTo(this.theLegFrontLeft.getXRot(), -Mth.HALF_PI * 0.75F));
-            this.theLegFrontRight.setXRot(this.lerpTo(this.theLegFrontRight.getXRot(), -Mth.HALF_PI));
-            this.theLegFrontRight.setYRot(this.lerpTo(this.theLegFrontRight.getYRot(), -Mth.HALF_PI * 0.25F));
-            this.theLegBackLeft.setXRot(this.lerpTo(this.theLegBackLeft.getXRot(), -Mth.HALF_PI * 1.25F));
-            this.theLegBackRight.setXRot(this.lerpTo(this.theLegBackRight.getXRot(), -Mth.HALF_PI));
-            this.theLegBackRight.setYRot(this.lerpTo(this.theLegBackRight.getYRot(), -Mth.HALF_PI * 0.25F));
-
-        } else {
-            this.thePig.setZRot(this.lerpTo(this.thePig.getZRot(), -Mth.HALF_PI));
-            this.theNeck.setZRot(this.lerpTo(this.theNeck.getZRot(), -Mth.HALF_PI * 0.05F));
-            this.theHead.setZRot(this.lerpTo(this.theHead.getZRot(), -Mth.HALF_PI * 0.1F));
-            this.theLegFrontLeft.setXRot(this.lerpTo(this.theLegFrontLeft.getXRot(), -Mth.HALF_PI));
-            this.theLegFrontLeft.setYRot(this.lerpTo(this.theLegFrontLeft.getYRot(), Mth.HALF_PI * 0.25F));
-            this.theLegFrontRight.setXRot(this.lerpTo(this.theLegFrontRight.getXRot(), -Mth.HALF_PI * 0.75F));
-            this.theLegBackLeft.setXRot(this.lerpTo(this.theLegBackLeft.getXRot(), -Mth.HALF_PI));
-            this.theLegBackLeft.setYRot(this.lerpTo(this.theLegBackLeft.getYRot(), Mth.HALF_PI * 0.25F));
-            this.theLegBackRight.setXRot(this.lerpTo(this.theLegBackRight.getXRot(), -Mth.HALF_PI * 1.25F));
-        }
-        this.thePig.setY(this.lerpTo(this.thePig.getY(), 20.0F));
-        this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), 0.0F));
-        this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), 0.0F));
-    }
-
-    private void headLookingAnimation(float netHeadYaw, float headPitch) {
-        netHeadYaw = (netHeadYaw * 0.017453292F);
-        headPitch = ((headPitch * 0.017453292F));
-        float lookRotX = Math.min((headPitch * 0.65F), 0.0F);
-        float lookRotZ = netHeadYaw * 0.2F;
-
-        this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), headPitch - lookRotX));
-        this.theNeck.setZRot(this.lerpTo(this.theNeck.getZRot(), -lookRotZ));
-        this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), lookRotX));
-        this.theHead.setZRot(this.lerpTo(this.theHead.getZRot(), -limit(netHeadYaw - lookRotZ, Mth.HALF_PI * 0.75F)));
-        this.jaw.setXRot(this.lerpTo(this.jaw.getXRot(), 0.0F));
-    }
-
-    private void moveHeadAnimation() {
-        this.lerpPart(this.theNeck, 0.0F, 0.0F, 0.0F);
-        this.lerpPart(this.theHead, 0.0F, 0.0F, 0.0F);
-        this.theSnout.setXRot(this.lerpTo(this.theSnout.getXRot(), 0.0F));
-        this.jaw.setXRot(this.lerpTo(this.jaw.getXRot(), 0.0F));
-    }
-
-    private void walkingLegsAnimation(float limbSwing, float limbSwingAmount) {
-        float f = -Mth.HALF_PI + ((Mth.cos(limbSwing * 0.6662F)) * 1.4F * limbSwingAmount);
-        float f1 = -Mth.HALF_PI + (Mth.cos(limbSwing * 0.6662F + Mth.PI) * 1.4F * limbSwingAmount);
-
-        this.theLegFrontLeft.setXRot(f);
-        this.theLegFrontRight.setXRot(f1);
-        this.theLegBackLeft.setXRot(f);
-        this.theLegBackRight.setXRot(f1);
-    }
-
-    private void standingLegsAnimation() {
-        this.theLegFrontLeft.setXRot(this.lerpTo(this.theLegFrontLeft.getXRot(), -Mth.HALF_PI));
-        this.theLegFrontRight.setXRot(this.lerpTo(this.theLegFrontRight.getXRot(), -Mth.HALF_PI));
-        this.theLegBackLeft.setXRot(this.lerpTo(this.theLegBackLeft.getXRot(), -Mth.HALF_PI));
-        this.theLegBackRight.setXRot(this.lerpTo(this.theLegBackRight.getXRot(), -Mth.HALF_PI));
-    }
-
-    private void twitchEarAnimation(boolean side, float ticks) {
-        boolean direction = Math.cos(ticks*0.8F) > 0;
-        if (side) {
-            this.theEarLeft.setXRot(this.theEarLeft.getXRot() + (direction ? 0.07F : -0.07F));
-            this.theEarLeft.setZRot(this.theEarLeft.getZRot() + (direction ? 0.05F : -0.05F));
-        } else {
-            this.theEarRight.setXRot(this.theEarRight.getXRot() + (direction ? -0.07F : 0.07F));
-            this.theEarRight.setZRot(this.theEarRight.getZRot() + (direction ? -0.05F : 0.05F));
         }
     }
 

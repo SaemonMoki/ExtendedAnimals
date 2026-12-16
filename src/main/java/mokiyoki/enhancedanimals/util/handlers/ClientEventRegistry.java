@@ -19,6 +19,8 @@ import mokiyoki.enhancedanimals.model.ModelEnhancedRabbit;
 import mokiyoki.enhancedanimals.model.ModelEnhancedSheep;
 import mokiyoki.enhancedanimals.model.ModelEnhancedTurtle;
 import mokiyoki.enhancedanimals.particle.FeatherParticle;
+import mokiyoki.enhancedanimals.particle.MudSplatParticle;
+import mokiyoki.enhancedanimals.particle.WaterDripParticle;
 import mokiyoki.enhancedanimals.renderer.ChickenNestTileEntityRenderer;
 import mokiyoki.enhancedanimals.renderer.EggCartonTileEntityRenderer;
 import mokiyoki.enhancedanimals.renderer.EnhancedLlamaSpitRenderer;
@@ -88,6 +90,8 @@ public class ClientEventRegistry {
     @SubscribeEvent
     public static void registerParticleFactories(ParticleFactoryRegisterEvent event) {
         Minecraft.getInstance().particleEngine.register(ModParticles.FEATHER.get(), new FeatherParticle.Provider());
+        Minecraft.getInstance().particleEngine.register(ModParticles.MUD_SPLAT.get(), new MudSplatParticle.Provider());
+        Minecraft.getInstance().particleEngine.register(ModParticles.WATER_DRIP.get(), WaterDripParticle.Provider::new);
     }
 
     @SubscribeEvent

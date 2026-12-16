@@ -12,6 +12,7 @@ import mokiyoki.enhancedanimals.entity.genetics.PigGeneticsInitialiser;
 import mokiyoki.enhancedanimals.ai.general.EnhancedWanderingGoal;
 import mokiyoki.enhancedanimals.ai.general.GrazingGoal;
 import mokiyoki.enhancedanimals.ai.general.pig.GrazingGoalPig;
+import mokiyoki.enhancedanimals.ai.general.pig.WallowInMudGoal;
 import mokiyoki.enhancedanimals.init.FoodSerialiser;
 import mokiyoki.enhancedanimals.init.ModBlocks;
 import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
@@ -51,6 +52,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.LevelAccessor;
@@ -75,6 +80,23 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
     private static final String MUD_FLOWER_TEXTURE = "equipment/blanket/mud/flower.png";
     private static final int MUD_FLOWER_CHANCE = 5;
     private static final int ROOTING_DIRTY_CHANCE = 3;
+    private static final EntityDataAccessor<Boolean> WALLOWING = SynchedEntityData.<Boolean>defineId(EnhancedPig.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SHAKING_OFF_MUD = SynchedEntityData.<Boolean>defineId(EnhancedPig.class, EntityDataSerializers.BOOLEAN);
+
+    public static final float WALLOW_LIE_DOWN_SECONDS = 3.0F;
+    public static final float WALLOW_ROLL_SECONDS = 1.5F;
+    public static final float WALLOW_RUB_SECONDS = 9.0F;
+    public static final float WALLOW_GET_UP_SECONDS = 2.8F;
+    public static final float WALLOW_SECONDS = WALLOW_LIE_DOWN_SECONDS + WALLOW_ROLL_SECONDS + WALLOW_RUB_SECONDS;
+    public static final int WALLOW_TICKS = Mth.ceil(WALLOW_SECONDS * 20.0F);
+    public static final int WALLOW_MUDDY_AT_TICKS = Mth.ceil((WALLOW_LIE_DOWN_SECONDS + WALLOW_ROLL_SECONDS + WALLOW_RUB_SECONDS * 0.5F) * 20.0F);
+    public static final int WALLOW_GET_UP_TICKS = Mth.ceil(WALLOW_GET_UP_SECONDS * 20.0F);
+    public static final int WALLOW_RUB_START_TICKS = Mth.ceil((WALLOW_LIE_DOWN_SECONDS + WALLOW_ROLL_SECONDS) * 20.0F);
+    public static final float MUD_SHAKE_SECONDS = 2.0F;
+    public static final int MUD_SHAKE_START_TICKS = WALLOW_TICKS + WALLOW_GET_UP_TICKS;
+    public static final int MUD_SHAKE_TICKS = Mth.ceil(MUD_SHAKE_SECONDS * 20.0F);
+    public static final int MUD_SHAKE_SIGNAL_TICKS = 10;
+    private static final int WALLOW_URGE_TICKS = 200;
 
     //avalible UUID spaces : [ S X 6 7 - 8 9 10 11 - 12 13 14 15 - 16 17 18 19 - 20 21 22 23 24 25 26 27 28 29 30 31 ]
 
@@ -85,6 +107,7 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
     private UUID angerTargetUUID;
     private int angerLevel;
     private boolean mudFlower;
+    private int wallowUrgeUntil = -1;
 
     private GrazingGoal grazingGoal;
 
@@ -142,6 +165,7 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
         this.goalSelector.addGoal(4, new EnhancedTemptGoal(this, 1.0D, 1.2D, false, Items.CARROT_ON_A_STICK));
         this.goalSelector.addGoal(4, new EnhancedTemptGoal(this, 1.0D, 1.2D, false, Items.AIR));
         this.goalSelector.addGoal(5, new MeleeAttackGoal(this, 1.0D, true));
+        this.goalSelector.addGoal(6, new WallowInMudGoal(this));
         this.goalSelector.addGoal(6, new FollowParentGoal(this, 1.1D));
         this.goalSelector.addGoal(7, new StayShelteredGoal(this, 6000, 7500, napmod));
         this.goalSelector.addGoal(8, new SeekShelterGoal(this, 1.0D, 6000, 7500, napmod));
@@ -239,6 +263,46 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
     @Override
     protected String getEnvironmentEffectTexture(EnvironmentEffect effect) {
         return effect == EnvironmentEffect.MUDDY && this.mudFlower ? MUD_FLOWER_TEXTURE : super.getEnvironmentEffectTexture(effect);
+    }
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(WALLOWING, Boolean.FALSE);
+        this.entityData.define(SHAKING_OFF_MUD, Boolean.FALSE);
+    }
+
+    @Override
+    protected void onMud(EnvironmentEffect current, BlockState standingOn) {
+        if (current == EnvironmentEffect.MUDDY) {
+            super.onMud(current, standingOn);
+        } else if (!isWallowing()) {
+            this.wallowUrgeUntil = this.tickCount + WALLOW_URGE_TICKS;
+        }
+    }
+
+    public boolean wantsToWallow() {
+        return this.tickCount < this.wallowUrgeUntil;
+    }
+
+    public void clearWallowUrge() {
+        this.wallowUrgeUntil = -1;
+    }
+
+    public boolean isWallowing() {
+        return this.entityData.get(WALLOWING);
+    }
+
+    public void setWallowing(boolean wallowing) {
+        this.entityData.set(WALLOWING, wallowing);
+    }
+
+    public boolean isShakingOffMud() {
+        return this.entityData.get(SHAKING_OFF_MUD);
+    }
+
+    public void setShakingOffMud(boolean shaking) {
+        this.entityData.set(SHAKING_OFF_MUD, shaking);
     }
 
     public void rootedUpDirt() {
@@ -498,7 +562,7 @@ public class EnhancedPig extends EnhancedAnimalRideableAbstract {
         return 400 + this.random.nextInt(400);
     }
 
-    private boolean isAngry() {
+    public boolean isAngry() {
         return this.angerLevel > 0;
     }
 

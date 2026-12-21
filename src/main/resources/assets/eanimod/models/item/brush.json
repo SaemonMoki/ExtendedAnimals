@@ -47,7 +47,7 @@
       },
       "thirdperson_righthand": {
         "rotation": [ 112.5, 0, 0 ],
-        "translation": [ 0, 0, 3 ],
+        "translation": [ 0, -2, 3 ],
         "scale": [ 0.55, 0.55, 0.55 ]
       },
       "firstperson_righthand": {

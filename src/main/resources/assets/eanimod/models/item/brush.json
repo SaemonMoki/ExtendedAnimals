@@ -1,0 +1,74 @@
+{
+  "loader": "forge:separate-perspective",
+  "gui_light": "front",
+  "base": {
+    "textures": {
+      "0": "eanimod:items/brush_block",
+      "particle": "eanimod:items/brush_block"
+    },
+    "elements": [
+      {
+        "from": [4, 0, 2],
+        "to": [12, 3, 14],
+        "rotation": {"angle": 0, "axis": "y", "origin": [4, 0, 2]},
+        "faces": {
+          "north": {"uv": [2, 12, 10, 15], "texture": "#0"},
+          "east": {"uv": [0, 12, 12, 15], "texture": "#0"},
+          "south": {"uv": [2, 12, 10, 15], "texture": "#0"},
+          "west": {"uv": [0, 12, 12, 15], "texture": "#0"},
+          "up": {"uv": [8, 0, 16, 12], "texture": "#0"},
+          "down": {"uv": [8, 0, 16, 12], "texture": "#0"}
+        }
+      },
+      {
+        "from": [4, 3, 2],
+        "to": [12, 5, 14],
+        "rotation": {"angle": 0, "axis": "y", "origin": [4, 3, 2]},
+        "faces": {
+          "north": {"uv": [12, 12, 16, 14], "texture": "#0"},
+          "east": {"uv": [12, 12, 16, 14], "texture": "#0"},
+          "south": {"uv": [12, 12, 16, 14], "texture": "#0"},
+          "west": {"uv": [12, 12, 16, 14], "texture": "#0"},
+          "up": {"uv": [0, 0, 8, 12], "texture": "#0"},
+          "down": {"uv": [0, 0, 1, 1], "texture": "#0"}
+        }
+      }
+    ],
+    "display": {
+      "ground": {
+        "rotation": [ 0, 0, 0 ],
+        "translation": [ 0, 2, 0],
+        "scale":[ 0.5, 0.5, 0.5 ]
+      },
+      "head": {
+        "rotation": [ 0, 180, 0 ],
+        "translation": [ 0, 13, 7],
+        "scale":[ 1, 1, 1]
+      },
+      "thirdperson_righthand": {
+        "rotation": [ 112.5, 0, 0 ],
+        "translation": [ 0, -2, 3 ],
+        "scale": [ 0.55, 0.55, 0.55 ]
+      },
+      "firstperson_righthand": {
+        "rotation": [ 112.5, 0, 25 ],
+        "translation": [ 1.13, 0.2, 1.13],
+        "scale": [ 0.68, 0.68, 0.68 ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "eanimod:items/brush"
+      }
+    },
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "eanimod:items/brush"
+      }
+    }
+  }
+}

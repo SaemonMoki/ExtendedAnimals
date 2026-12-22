@@ -2,9 +2,14 @@ package mokiyoki.enhancedanimals.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.entity.EnhancedTurtle;
 import mokiyoki.enhancedanimals.entity.EnvironmentEffect;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
+import mokiyoki.enhancedanimals.model.animation.ModAnimators;
+import mokiyoki.enhancedanimals.model.animation.ModelPartLinks;
+import mokiyoki.enhancedanimals.model.animation.debug.SkeletonRecorder;
+import mokiyoki.enhancedanimals.model.animation.turtle.TurtleJoint;
+import mokiyoki.enhancedanimals.model.animation.turtle.TurtleRig;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.Phenotype;
 import mokiyoki.enhancedanimals.model.modeldata.TurtleModelData;
@@ -48,6 +53,8 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
     private WrappedModelPart legBackRight;
 
     private TurtleModelData turtleModelData;
+    private final ModelPartLinks partLinks;
+    private int renderingEntityId = -1;
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
@@ -195,6 +202,15 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
 
         this.theHead.addChild(this.enviromental_pile_head);
         this.theBody.addChild(this.enviromental_pile_body);
+
+        this.partLinks = new ModelPartLinks(TurtleJoint.class)
+                .bind(TurtleJoint.ROOT, this.theTurtle)
+                .bind(TurtleJoint.BODY, this.theBody)
+                .bind(TurtleJoint.HEAD, this.theHead)
+                .bind(TurtleJoint.LEG_FRONT_LEFT, this.theLegFrontLeft)
+                .bind(TurtleJoint.LEG_FRONT_RIGHT, this.theLegFrontRight)
+                .bind(TurtleJoint.LEG_BACK_LEFT, this.theLegBackLeft)
+                .bind(TurtleJoint.LEG_BACK_RIGHT, this.theLegBackRight);
     }
 
     @Override
@@ -222,50 +238,34 @@ public class ModelEnhancedTurtle<T extends EnhancedTurtle> extends EnhancedAnima
             poseStack.scale(size, size, size);
             poseStack.translate(0.0F, -1.5F + 1.5F/(size), 0.0F);
 
+            AnimationInstance<TurtleRig> instance = this.turtleModelData.animationInstance();
+            if (instance != null) {
+                SkeletonRecorder.begin(this.renderingEntityId, this.partLinks, instance.body());
+            }
             gaRender(this.theTurtle, mapOfScale, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+            SkeletonRecorder.end();
 
             poseStack.popPose();
         }
     }
 
-    protected Map<String, Vector3f> saveAnimationValues(TurtlePhenotype animal) {
-        return new HashMap<>();
-    }
-
-    private void setupInitialAnimationValues(T entityIn, TurtleModelData modelData, TurtlePhenotype turtle) {}
-
     @Override
     public void setupAnim(T entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.turtleModelData = getCreateTurtleModelData(entityIn);
-
-        if (this.turtleModelData != null) {
-            this.theHead.setXRot((headPitch * (Mth.PI / 180F))-Mth.HALF_PI);
-            this.theHead.setZRot(-netHeadYaw * (Mth.PI / 180F));
-
-            if (!entityIn.isInWater() && entityIn.isOnGround()) {
-                float f = entityIn.isDigging() ? 4.0F : 1.0F;
-                float f1 = entityIn.isDigging() ? 2.0F : 1.0F;
-                float f2 = 5.0F;
-                this.theLegFrontLeft.setYRot(Mth.cos(f * limbSwing * 5.0F) * 8.0F * limbSwingAmount * f1);
-                this.theLegFrontLeft.setZRot(0.0F);
-                this.theLegFrontRight.setYRot(Mth.cos(f * limbSwing * 5.0F + (float)Math.PI) * 8.0F * limbSwingAmount * f1);
-                this.theLegFrontRight.setZRot(0.0F);
-                this.theLegBackLeft.setXRot(0.0F);
-                this.theLegBackLeft.setYRot(Mth.cos(limbSwing * 5.0F) * 3.0F * limbSwingAmount);
-                this.theLegBackRight.setXRot(0.0F);
-                this.theLegBackRight.setYRot(Mth.cos(limbSwing * 5.0F + (float)Math.PI) * 3.0F * limbSwingAmount);
-            } else {
-                this.theLegFrontLeft.setYRot(0.0F);
-                this.theLegFrontLeft.setZRot(Mth.cos(limbSwing * 0.6662F * 0.6F) * 0.5F * limbSwingAmount);
-                this.theLegFrontRight.setYRot(0.0F);
-                this.theLegFrontRight.setZRot(Mth.cos(limbSwing * 0.6662F * 0.6F + (float)Math.PI) * 0.5F * limbSwingAmount);
-                this.theLegBackLeft.setXRot(Mth.cos(limbSwing * 0.6662F * 0.6F + (float)Math.PI) * 0.5F * limbSwingAmount);
-                this.theLegBackLeft.setYRot(0.0F);
-                this.theLegBackRight.setXRot(Mth.cos(limbSwing * 0.6662F * 0.6F) * 0.5F * limbSwingAmount);
-                this.theLegBackRight.setYRot(0.0F);
-            }
+        if (this.turtleModelData == null || this.turtleModelData.getPhenotype() == null) {
+            return;
         }
 
+        AnimationInstance<TurtleRig> instance = this.turtleModelData.animationInstance();
+        if (instance == null) {
+            instance = new AnimationInstance<>(new TurtleRig(), entityIn.getUUID().getLeastSignificantBits());
+            this.turtleModelData.setAnimationInstance(instance);
+        }
+
+        TurtleRig body = instance.body();
+        body.update(entityIn, this.turtleModelData);
+        ModAnimators.TURTLE.get().animate(instance, this.partLinks, entityIn, ageInTicks, limbSwing, limbSwingAmount, netHeadYaw, headPitch, !body.noAi);
+        this.renderingEntityId = entityIn.getId();
     }
 
     private TurtleModelData getCreateTurtleModelData(T enhancedTurtle) {

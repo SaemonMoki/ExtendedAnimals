@@ -2,8 +2,13 @@ package mokiyoki.enhancedanimals.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.entity.EnhancedRabbit;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
+import mokiyoki.enhancedanimals.model.animation.ModAnimators;
+import mokiyoki.enhancedanimals.model.animation.ModelPartLinks;
+import mokiyoki.enhancedanimals.model.animation.debug.SkeletonRecorder;
+import mokiyoki.enhancedanimals.model.animation.rabbit.RabbitJoint;
+import mokiyoki.enhancedanimals.model.animation.rabbit.RabbitRig;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.Phenotype;
 import mokiyoki.enhancedanimals.model.modeldata.RabbitModelData;
@@ -83,6 +88,8 @@ public class ModelEnhancedRabbit<T extends EnhancedRabbit> extends EnhancedAnima
     private WrappedModelPart tail;
 
     private RabbitModelData rabbitModelData;
+    private final ModelPartLinks partLinks;
+    private int renderingEntityId = -1;
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
@@ -422,6 +429,26 @@ public class ModelEnhancedRabbit<T extends EnhancedRabbit> extends EnhancedAnima
         this.theFootBackLeft.addChild(this.footBackLeft);
 
         this.theTail.addChild(this.tail);
+
+        this.partLinks = new ModelPartLinks(RabbitJoint.class)
+                .bind(RabbitJoint.ROOT, this.theRabbit)
+                .bind(RabbitJoint.BODY, this.theBody)
+                .bind(RabbitJoint.BUTT, this.theButt)
+                .bind(RabbitJoint.NECK, this.theNeck)
+                .bind(RabbitJoint.HEAD, this.theHead)
+                .bind(RabbitJoint.NOSE, this.theNose)
+                .bind(RabbitJoint.NOSE_TIP, this.nose)
+                .bind(RabbitJoint.EAR_LEFT, this.theEarLeft)
+                .bind(RabbitJoint.EAR_RIGHT, this.theEarRight)
+                .bind(RabbitJoint.LEG_FRONT_LEFT, this.theLegFrontLeft)
+                .bind(RabbitJoint.LEG_FRONT_RIGHT, this.theLegFrontRight)
+                .bind(RabbitJoint.LEG_BACK_LEFT, this.theLegBackLeft)
+                .bind(RabbitJoint.LEG_BACK_RIGHT, this.theLegBackRight)
+                .bind(RabbitJoint.TIBIA_BACK_LEFT, this.theTibiaBackLeft)
+                .bind(RabbitJoint.TIBIA_BACK_RIGHT, this.theTibiaBackRight)
+                .bind(RabbitJoint.FOOT_BACK_LEFT, this.theFootBackLeft)
+                .bind(RabbitJoint.FOOT_BACK_RIGHT, this.theFootBackRight)
+                .bind(RabbitJoint.TAIL, this.theTail);
     }
 
     private void resetCubes() {
@@ -512,222 +539,36 @@ public class ModelEnhancedRabbit<T extends EnhancedRabbit> extends EnhancedAnima
             poseStack.scale(finalRabbitSize, finalRabbitSize, finalRabbitSize);
             poseStack.translate(0.0F, -1.45F + 1.45F / finalRabbitSize, 0.0F);
 
+            AnimationInstance<RabbitRig> instance = this.rabbitModelData.animationInstance();
+            if (instance != null) {
+                SkeletonRecorder.begin(this.renderingEntityId, this.partLinks, instance.body());
+            }
             gaRender(this.theRabbit, mapOfScale, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+            SkeletonRecorder.end();
 
             poseStack.popPose();
-        }
-    }
-
-    protected void saveAnimationValues(RabbitModelData data) {
-        Map<String, Vector3f> map = data.offsets;
-        map.put("bBody", this.getRotationVector(this.theBody));
-        map.put("bButt", this.getRotationVector(this.theButt));
-        map.put("bLegFL", this.getRotationVector(this.theLegFrontLeft));
-        map.put("bLegFR", this.getRotationVector(this.theLegFrontRight));
-        map.put("bLegBL", this.getRotationVector(this.theLegBackLeft));
-        map.put("bLegBR", this.getRotationVector(this.theLegBackRight));
-        map.put("bTibiaBL", this.getRotationVector(this.theTibiaBackLeft));
-        map.put("bTibiaBR", this.getRotationVector(this.theTibiaBackRight));
-        map.put("bFootBL", this.getRotationVector(this.theFootBackLeft));
-        map.put("bFootBR", this.getRotationVector(this.theFootBackRight));
-        map.put("bEarLPos", this.getPosVector(this.theEarLeft));
-        map.put("bEarL", this.getRotationVector(this.theEarLeft));
-        map.put("bEarRPos", this.getPosVector(this.theEarRight));
-        map.put("bEarR", this.getRotationVector(this.theEarRight));
-        map.put("bNose", this.getPosVector(this.theNose));
-    }
-
-
-
-    private void readInitialAnimationValues(RabbitModelData data, RabbitPhenotype rabbit) {
-        Map<String, Vector3f> map = data.offsets;
-        if (map.isEmpty()) {
-            this.theEarLeft.setPos(1.0F + (rabbit.lopL*3.0F), rabbit.lopL, -2.5F);
-            this.theEarLeft.setRotation(rabbit.lop[0] ? -Mth.HALF_PI*(2.1F-rabbit.lopL) : 0.0F, rabbit.lop[0] ? -Mth.HALF_PI : 0.0F, rabbit.lop[0] ? -Mth.HALF_PI : 0.0F);
-            this.theEarRight.setPos(-(1.0F + (rabbit.lopR*3.0F)), rabbit.lopR, -2.5F);
-            this.theEarRight.setRotation(rabbit.lop[1] ? -Mth.HALF_PI*(2.1F-rabbit.lopR) : 0.0F, rabbit.lop[1] ? Mth.HALF_PI : 0.0F, rabbit.lop[1] ? Mth.HALF_PI : 0.0F);
-            this.theNose.setZ(rabbit.dwarf ? -8.0F : -9.0F);
-        } else {
-            this.theBody.setRotation(map.get("bBody"));
-            this.theButt.setRotation(map.get("bButt"));
-            this.theLegFrontLeft.setRotation(map.get("bLegFL"));
-            this.theLegFrontRight.setRotation(map.get("bLegFR"));
-            this.theLegBackLeft.setRotation(map.get("bLegBL"));
-            this.theLegBackRight.setRotation(map.get("bLegBR"));
-            this.theTibiaBackLeft.setRotation(map.get("bTibiaBL"));
-            this.theTibiaBackRight.setRotation(map.get("bTibiaBR"));
-            this.theFootBackLeft.setRotation(map.get("bFootBL"));
-            this.theFootBackRight.setRotation(map.get("bFootBR"));
-            this.theEarLeft.setPos(map.get("bEarLPos"));
-            this.theEarLeft.setRotation(map.get("bEarL"));
-            this.theEarRight.setPos(map.get("bEarRPos"));
-            this.theEarRight.setRotation(map.get("bEarR"));
-            this.theNose.setPos(map.get("bNose"));
         }
     }
 
     @Override
     public void setupAnim(T entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.rabbitModelData = getCreateRabbitModelData(entityIn);
-
-        if (this.rabbitModelData != null) {
-            RabbitPhenotype rabbit =this. rabbitModelData.getPhenotype();
-            readInitialAnimationValues(this.rabbitModelData, rabbit);
-
-            this.theNeck.setXRot(headPitch * 0.017453292F * 0.5F);
-            this.theNeck.setYRot(netHeadYaw * 0.017453292F * 0.5F);
-            this.theHead.setXRot(headPitch * 0.017453292F * 0.5F);
-            this.theHead.setYRot(netHeadYaw * 0.017453292F * 0.5F);
-            this.nose.setY(1.6F+ this.rabbitModelData.noseTwitch);
-
-            boolean fallState = entityIn.getY() < entityIn.yOld;
-            float health = entityIn.getHealth()/entityIn.getMaxHealth();
-            animateEars(Math.abs(this.theHead.getYRot()), rabbit.lop, rabbit.lopL, rabbit.lopR, fallState, health);
-
-            animateHop((float) Math.sin(entityIn.getJumpCompletion(ageInTicks-(int)ageInTicks) * Mth.PI));
-
-            handleWetness(this.rabbitModelData);
-
-            saveAnimationValues(this.rabbitModelData);
+        if (this.rabbitModelData == null || this.rabbitModelData.getPhenotype() == null) {
+            return;
         }
 
-    }
-
-    private void animateHop(float hop) {
-        if (hop == 0.0F) {
-            this.theBody.setXRot(0.0F);
-            this.theButt.setXRot(0.0F);
-            this.theLegFrontLeft.setXRot(-Mth.HALF_PI);
-            this.theLegFrontRight.setXRot(this.theLegFrontLeft.getXRot());
-            this.theLegBackLeft.setXRot(Mth.HALF_PI * -0.2F);
-            this.theLegBackRight.setXRot(this.theLegBackLeft.getXRot());
-            this.theTibiaBackLeft.setXRot(0.0F);
-            this.theTibiaBackRight.setXRot(0.0F);
-            this.theFootBackLeft.setXRot(Mth.HALF_PI * -0.8F);
-            this.theFootBackRight.setXRot(this.theFootBackLeft.getXRot());
-        } else {
-            this.theBody.setXRot(hop * 30.0F * Mth.DEG_TO_RAD);
-            this.theButt.setXRot(hop * -15.0F * Mth.DEG_TO_RAD);
-            this.theLegFrontLeft.setXRot(-1.6F - (hop * -40.0F - 11.0F) * Mth.DEG_TO_RAD);
-            this.theLegFrontRight.setXRot(this.theLegFrontLeft.getXRot());
-            this.theLegBackLeft.setXRot(Mth.HALF_PI * (-0.2F + (0.6F * hop)));
-            this.theLegBackRight.setXRot(this.theLegBackLeft.getXRot());
-            this.theTibiaBackLeft.setXRot(-0.25F * hop);
-            this.theTibiaBackLeft.setXRot(this.theTibiaBackLeft.getXRot());
-            this.theFootBackLeft.setXRot(Mth.HALF_PI * (-0.8F + (0.8F * hop)));
-            this.theFootBackRight.setXRot(this.theFootBackLeft.getXRot());
-        }
-    }
-
-    private void animateEars(float yaw, boolean[] lop, float lopL, float lopR, boolean fallState, float health) {
-        if (yaw!=0) {
-            this.animateListening(Math.min(yaw, Mth.HALF_PI*0.25F), lop, lopL, lopR, fallState);
-        } else {
-            if (health != 1.0F) {
-                this.pinnedBackEars(lop, health);
-            } else {
-                this.neutralEars(lop, lopL, lopR, fallState);
-            }
-        }
-    }
-
-    private void animateListening(float yaw, boolean[] lop, float lopL, float lopR, boolean fallState) {
-        if (lop[0]) {
-            this.theEarLeft.setY(this.lerpTo(this.theEarLeft.getY(), 0.0F));
-            float xRot = this.theEarLeft.getXRot();
-            float goal = -Mth.HALF_PI*(2.1F-lopL);
-            if (!fallState && xRot != goal) {
-                if (xRot < goal) {
-                    this.theEarLeft.setXRot(xRot + 0.025F);
-                } else {
-                    this.theEarLeft.setXRot(goal);
-                }
-            } else if (fallState) {
-                this.theEarLeft.setXRot(xRot > -Mth.PI ? xRot - 0.025F : -Mth.PI);
-            }
-        } else {
-            this.theEarLeft.setXRot(this.lerpTo(this.theEarLeft.getXRot(), 0.0F));
-            this.theEarLeft.setYRot(this.lerpTo(this.theEarLeft.getYRot(), yaw));
-            this.theEarLeft.setZRot(this.lerpTo(this.theEarLeft.getZRot(), 0.0F));
+        AnimationInstance<RabbitRig> instance = this.rabbitModelData.animationInstance();
+        if (instance == null) {
+            instance = new AnimationInstance<>(new RabbitRig(), entityIn.getUUID().getLeastSignificantBits());
+            this.rabbitModelData.setAnimationInstance(instance);
         }
 
-        if (lop[1]) {
-            this.theEarRight.setY(this.lerpTo(this.theEarRight.getY(), 0.0F));
-            float xRot = this.theEarRight.getXRot();
-            float goal = -Mth.HALF_PI*(2.1F-lopR);
-            if (!fallState && xRot != goal) {
-                if (xRot < goal) {
-                    this.theEarRight.setXRot(xRot + 0.025F);
-                } else {
-                    this.theEarRight.setXRot(goal);
-                }
-            } else if (fallState) {
-                this.theEarRight.setXRot(xRot > -Mth.PI ? xRot - 0.025F : -Mth.PI);
-            }
-        } else {
-            this.theEarRight.setXRot(this.lerpTo(this.theEarRight.getXRot(), 0.0F));
-            this.theEarRight.setYRot(this.lerpTo(this.theEarRight.getYRot(), -yaw));
-            this.theEarRight.setZRot(this.lerpTo(this.theEarRight.getZRot(), 0.0F));
-        }
-    }
+        RabbitRig body = instance.body();
+        body.update(entityIn, this.rabbitModelData, ageInTicks);
+        ModAnimators.RABBIT.get().animate(instance, this.partLinks, entityIn, ageInTicks, limbSwing, limbSwingAmount, netHeadYaw, headPitch, !body.noAi);
+        this.renderingEntityId = entityIn.getId();
 
-    private void neutralEars(boolean[] lop, float lopL, float lopR, boolean fallState) {
-        if (lop[0]) {
-            this.theEarLeft.setY(this.lerpTo(this.theEarLeft.getY(), 1.0F));
-            float xRot = this.theEarLeft.getXRot();
-            float goal = -Mth.HALF_PI*(2.1F-lopL);
-            if (!fallState && xRot != goal) {
-                if (xRot < goal) {
-                    this.theEarLeft.setXRot(this.theEarLeft.getXRot() + 0.025F);
-                } else {
-                    this.theEarLeft.setXRot(goal);
-                }
-            } else if (fallState) {
-                this.theEarLeft.setXRot(xRot > -Mth.PI ? xRot - 0.025F : -Mth.PI);
-//                this.theEarLeft.setXRot(xRot > -Mth.PI ? this.theEarLeft.getXRot()-0.01F : -Mth.PI);
-            }
-//            this.theEarLeft.setXRot(hop == 0.0F ? -Mth.HALF_PI*(2.1F-lopL) : (this.theEarLeft.getXRot() > -Mth.PI ? this.theEarLeft.getXRot()-0.01F : -Mth.PI));
-        } else {
-            this.theEarLeft.setXRot(this.lerpTo(this.theEarLeft.getXRot(), -0.675F));
-            this.theEarLeft.setYRot(this.lerpTo(this.theEarLeft.getYRot(), -0.9F));
-            this.theEarLeft.setZRot(this.lerpTo(this.theEarLeft.getZRot(), 0.7F));
-        }
-
-        if (lop[1]) {
-            this.theEarRight.setY(this.lerpTo(this.theEarRight.getY(), 1.0F));
-            float xRot = this.theEarRight.getXRot();
-            float goal = -Mth.HALF_PI*(2.1F-lopR);
-            if (!fallState && xRot != goal) {
-                if (xRot < goal) {
-                    this.theEarRight.setXRot(xRot + 0.025F);
-                } else {
-                    this.theEarRight.setXRot(goal);
-                }
-            } else if (fallState) {
-                this.theEarRight.setXRot(xRot > -Mth.PI ? xRot - 0.025F : -Mth.PI);
-            }
-        } else {
-            this.theEarRight.setXRot(this.lerpTo(this.theEarRight.getXRot(), -0.675F));
-            this.theEarRight.setYRot(this.lerpTo(this.theEarRight.getYRot(), 0.9F));
-            this.theEarRight.setZRot(this.lerpTo(this.theEarRight.getZRot(), -0.7F));
-        }
-    }
-
-    private void pinnedBackEars(boolean[] lop, float health) {
-        if (!lop[0]) {
-            this.theEarLeft.setXRot(this.lerpTo(this.theEarLeft.getXRot(), -1.35F));
-            this.theEarLeft.setYRot(this.lerpTo(this.theEarLeft.getYRot(), -0.4F));
-            this.theEarLeft.setZRot(this.lerpTo(this.theEarLeft.getZRot(), Mth.HALF_PI));
-
-//            this.theEarLeft.setXRot(this.lerpTo(this.theEarLeft.getXRot(), health <= 0.5F ? -1.35F : -(0.675F + (0.675F*health*2.0F))));
-//            this.theEarLeft.setYRot(this.lerpTo(this.theEarLeft.getYRot(), health <= 0.5F ? -0.4F : -(0.4F + (0.5F*health*2.0F))));
-//            this.theEarLeft.setZRot(this.lerpTo(this.theEarLeft.getZRot(), health <= 0.5F ? Mth.HALF_PI : 1.4F - (0.7F*health*2.0F)));
-        }
-        if (!lop[1]) {
-            this.theEarRight.setXRot(this.lerpTo(this.theEarRight.getXRot(), -1.35F));
-            this.theEarRight.setYRot(this.lerpTo(this.theEarRight.getYRot(), 0.4F));
-            this.theEarRight.setZRot(this.lerpTo(this.theEarRight.getZRot(), -Mth.HALF_PI));
-        }
+        handleWetness(this.rabbitModelData);
     }
 
     private RabbitModelData getCreateRabbitModelData(T enhancedRabbit) {

@@ -2,8 +2,14 @@ package mokiyoki.enhancedanimals.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.entity.EnhancedLlama;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
+import mokiyoki.enhancedanimals.model.animation.ModAnimators;
+import mokiyoki.enhancedanimals.model.animation.ModelPartLinks;
+import mokiyoki.enhancedanimals.model.animation.debug.SkeletonRecorder;
+import mokiyoki.enhancedanimals.model.animation.llama.LlamaJoint;
+import mokiyoki.enhancedanimals.model.animation.llama.LlamaRig;
+import mokiyoki.enhancedanimals.model.animation.llama.LlamaState;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
 import mokiyoki.enhancedanimals.model.modeldata.LlamaModelData;
 import mokiyoki.enhancedanimals.model.modeldata.LlamaPhenotype;
@@ -25,7 +31,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 
 @OnlyIn(Dist.CLIENT)
 public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalModel<T> {
@@ -51,6 +56,10 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
     protected WrappedModelPart theEarRight;
     protected WrappedModelPart theNeck;
     protected WrappedModelPart theBody;
+    protected WrappedModelPart theShoulderFrontLeft;
+    protected WrappedModelPart theShoulderFrontRight;
+    protected WrappedModelPart theHipBackLeft;
+    protected WrappedModelPart theHipBackRight;
     protected WrappedModelPart theLegFrontLeft;
     protected WrappedModelPart theLegBottomFrontLeft;
     protected WrappedModelPart theToeFrontLeft;
@@ -140,6 +149,8 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
     private WrappedModelPart blanket5;
 
     private LlamaModelData llamaModelData;
+    private final ModelPartLinks partLinks;
+    private int renderingEntityId = -1;
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
@@ -150,18 +161,22 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
         PartDefinition bHead = bNeck.addOrReplaceChild("bHead", CubeListBuilder.create(), PartPose.offset(0.0F, -8.0F, 0.0F));
         PartDefinition bEarLeft = bHead.addOrReplaceChild("bEarL", CubeListBuilder.create(), PartPose.offset(-1.0F, -6.0F, 1.0F));
         PartDefinition bEarRight = bHead.addOrReplaceChild("bEarR", CubeListBuilder.create(), PartPose.offset(1.0F, -6.0F, 1.0F));
-        PartDefinition bLegFrontLeft = bLlama.addOrReplaceChild("bLegFL", CubeListBuilder.create(), PartPose.offset(3.0F, 0.0F, 3.0F));
-            bLlama.addOrReplaceChild("bLegBFL", CubeListBuilder.create(), PartPose.offset(0.0F, 6.0F, -3.0F));
-        PartDefinition bLegFrontRight = bLlama.addOrReplaceChild( "bLegFR", CubeListBuilder.create(), PartPose.offset(-6.0F, 0.0F, 3.0F));
-            bLlama.addOrReplaceChild( "bLegBFR", CubeListBuilder.create(), PartPose.offset(0.0F, 6.0F, -3.0F));
-        PartDefinition bLegBackLeft = bLlama.addOrReplaceChild("bLegBL", CubeListBuilder.create(), PartPose.offset(3.0F, 0.0F, 15.0F));
+        bLlama.addOrReplaceChild("bShoulderFL", CubeListBuilder.create(), PartPose.offset(4.5F, -6.0F, 1.5F));
+        bLlama.addOrReplaceChild("bShoulderFR", CubeListBuilder.create(), PartPose.offset(-4.5F, -6.0F, 1.5F));
+        bLlama.addOrReplaceChild("bHipBL", CubeListBuilder.create(), PartPose.offset(4.5F, -4.0F, 16.5F));
+        bLlama.addOrReplaceChild("bHipBR", CubeListBuilder.create(), PartPose.offset(-4.5F, -4.0F, 16.5F));
+        PartDefinition bLegFrontLeft = bLlama.addOrReplaceChild("bLegFL", CubeListBuilder.create(), PartPose.offset(0.0F, 6.0F, 0.0F));
+            bLlama.addOrReplaceChild("bLegBFL", CubeListBuilder.create(), PartPose.offset(0.0F, 6.0F, 0.0F));
+        PartDefinition bLegFrontRight = bLlama.addOrReplaceChild( "bLegFR", CubeListBuilder.create(), PartPose.offset(0.0F, 6.0F, 0.0F));
+            bLlama.addOrReplaceChild( "bLegBFR", CubeListBuilder.create(), PartPose.offset(0.0F, 6.0F, 0.0F));
+        PartDefinition bLegBackLeft = bLlama.addOrReplaceChild("bLegBL", CubeListBuilder.create(), PartPose.offset(0.0F, 4.0F, 0.0F));
             bLlama.addOrReplaceChild("bLegBBL", CubeListBuilder.create(), PartPose.offset(0.0F, 6.0F, 0.0F));
-        PartDefinition bLegBackRight = bLlama.addOrReplaceChild("bLegBR", CubeListBuilder.create(), PartPose.offset(-6.0F, 0.0F, 15.0F));
+        PartDefinition bLegBackRight = bLlama.addOrReplaceChild("bLegBR", CubeListBuilder.create(), PartPose.offset(0.0F, 4.0F, 0.0F));
             bLlama.addOrReplaceChild("bLegBBR", CubeListBuilder.create(), PartPose.offset(0.0F, 6.0F, 0.0F));
-        PartDefinition bToeFrontLeft = bLegFrontLeft.addOrReplaceChild("bToeFL", CubeListBuilder.create(), PartPose.offset(1.5F, 4.0F, 2.0F));
-        PartDefinition bToeFrontRight = bLegFrontRight.addOrReplaceChild("bToeFR", CubeListBuilder.create(), PartPose.offset(1.5F, 4.0F, 2.0F));
-        PartDefinition bToeBackLeft = bLegBackLeft.addOrReplaceChild("bToeBL", CubeListBuilder.create(), PartPose.offset(1.5F, 4.0F, 2.0F));
-        PartDefinition bToeBackRight = bLegBackRight.addOrReplaceChild("bToeBR", CubeListBuilder.create(), PartPose.offset(1.5F, 4.0F, 2.0F));
+        PartDefinition bToeFrontLeft = bLegFrontLeft.addOrReplaceChild("bToeFL", CubeListBuilder.create(), PartPose.offset(0.0F, 4.0F, 0.5F));
+        PartDefinition bToeFrontRight = bLegFrontRight.addOrReplaceChild("bToeFR", CubeListBuilder.create(), PartPose.offset(0.0F, 4.0F, 0.5F));
+        PartDefinition bToeBackLeft = bLegBackLeft.addOrReplaceChild("bToeBL", CubeListBuilder.create(), PartPose.offset(0.0F, 4.0F, 0.5F));
+        PartDefinition bToeBackRight = bLegBackRight.addOrReplaceChild("bToeBR", CubeListBuilder.create(), PartPose.offset(0.0F, 4.0F, 0.5F));
         PartDefinition bTail = bBody.addOrReplaceChild("bTail", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 16.0F));
 
         bHead.addOrReplaceChild("eyes", CubeListBuilder.create()
@@ -269,125 +284,125 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
         bLegFrontLeft.addOrReplaceChild("legFL", CubeListBuilder.create()
                         .texOffs(0, 68)
                         .addBox(0.0F, 0.0F, -3.0F, 3, 6, 3, new CubeDeformation(0.01F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, 1.5F)
         );
         bLegFrontLeft.addOrReplaceChild("legBFL", CubeListBuilder.create()
                         .texOffs(0, 88)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 5, 3),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegFrontLeft.addOrReplaceChild("legFL1", CubeListBuilder.create()
                         .texOffs(0, 68)
                         .addBox(0.0F, 0.0F, -3.0F, 3, 7, 3, new CubeDeformation(0.5F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, 1.5F)
         );
         bLegFrontLeft.addOrReplaceChild("legFL2", CubeListBuilder.create()
                         .texOffs(0, 68)
                         .addBox(0.0F, 0.0F, -3.0F, 3, 7, 3, new CubeDeformation(1.0F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, 1.5F)
         );
         bLegFrontLeft.addOrReplaceChild("legFL3", CubeListBuilder.create()
                         .texOffs(0, 68)
                         .addBox(0.0F, 0.0F, -3.0F, 3, 7, 3, new CubeDeformation(1.5F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, 1.5F)
         );
         bLegFrontLeft.addOrReplaceChild("legFL4", CubeListBuilder.create()
                         .texOffs(0, 68)
                         .addBox(0.0F, 0.0F, -3.0F, 3, 7, 3, new CubeDeformation(2.0F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, 1.5F)
         );
 
         bLegFrontRight.addOrReplaceChild("legFR", CubeListBuilder.create()
                         .texOffs(12, 68)
                         .addBox(0.0F, 0.0F, -3.0F, 3, 6, 3, new CubeDeformation(0.01F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, 1.5F)
         );
         bLegFrontRight.addOrReplaceChild("legBFR", CubeListBuilder.create()
                         .texOffs(12, 88)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 5, 3),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegFrontRight.addOrReplaceChild("legFR1", CubeListBuilder.create()
                         .texOffs(12, 68)
                         .addBox(0.0F, 0.0F, -3.0F, 3, 7, 3, new CubeDeformation(0.5F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, 1.5F)
         );
         bLegFrontRight.addOrReplaceChild("legFR2", CubeListBuilder.create()
                         .texOffs(12, 68)
                         .addBox(0.0F, 0.0F, -3.0F, 3, 7, 3, new CubeDeformation(1.0F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, 1.5F)
         );
         bLegFrontRight.addOrReplaceChild("legFR3", CubeListBuilder.create()
                         .texOffs(12, 68)
                         .addBox(0.0F, 0.0F, -3.0F, 3, 7, 3, new CubeDeformation(1.5F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, 1.5F)
         );
         bLegFrontRight.addOrReplaceChild("legFR4", CubeListBuilder.create()
                         .texOffs(12, 68)
                         .addBox(0.0F, 0.0F, -3.0F, 3, 7, 3, new CubeDeformation(2.0F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, 1.5F)
         );
 
         bLegBackLeft.addOrReplaceChild("legBL", CubeListBuilder.create()
                         .texOffs(0, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 6, 3, new CubeDeformation(0.01F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegBackLeft.addOrReplaceChild("legBBL", CubeListBuilder.create()
                         .texOffs(0, 96)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 5, 3),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegBackLeft.addOrReplaceChild("legBL1", CubeListBuilder.create()
                         .texOffs(0, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(0.5F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegBackLeft.addOrReplaceChild("legBL2", CubeListBuilder.create()
                         .texOffs(0, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(1.0F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegBackLeft.addOrReplaceChild("legBL3", CubeListBuilder.create()
                         .texOffs(0, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(1.5F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegBackLeft.addOrReplaceChild("legBL4", CubeListBuilder.create()
                         .texOffs(0, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(2.0F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
 
         bLegBackRight.addOrReplaceChild("legBR", CubeListBuilder.create()
                         .texOffs(12, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 6, 3, new CubeDeformation(0.01F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegBackRight.addOrReplaceChild("legBBR", CubeListBuilder.create()
                         .texOffs(12, 96)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 5, 3),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegBackRight.addOrReplaceChild("legBR1", CubeListBuilder.create()
                         .texOffs(12, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(0.5F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegBackRight.addOrReplaceChild("legBR2", CubeListBuilder.create()
                         .texOffs(12, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(1.0F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegBackRight.addOrReplaceChild("legBR3", CubeListBuilder.create()
                         .texOffs(12, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(1.5F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
         bLegBackRight.addOrReplaceChild("legBR4", CubeListBuilder.create()
                         .texOffs(12, 78)
                         .addBox(0.0F, 0.0F, 0.0F, 3, 7, 3, new CubeDeformation(2.0F)),
-                PartPose.ZERO
+                PartPose.offset(-1.5F, 0.0F, -1.5F)
         );
 
         bToeFrontLeft.addOrReplaceChild("toeOFL", CubeListBuilder.create()
@@ -639,6 +654,10 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
 
         this.theLlama = new WrappedModelPart(bLlama, "bLlama");
         this.theBody = new WrappedModelPart(bBody, "bBody");
+        this.theShoulderFrontLeft = new WrappedModelPart("bShoulderFL", bLlama);
+        this.theShoulderFrontRight = new WrappedModelPart("bShoulderFR", bLlama);
+        this.theHipBackLeft = new WrappedModelPart("bHipBL", bLlama);
+        this.theHipBackRight = new WrappedModelPart("bHipBR", bLlama);
         this.theNeck = new WrappedModelPart(bNeck, "bNeck");
         this.theHead = new WrappedModelPart(bHead, "bHead");
         this.theEarLeft = new WrappedModelPart(bEarLeft, "bEarL");
@@ -727,10 +746,14 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
         this.theNeck.addChild(this.theHead);
         this.theHead.addChild(this.theEarLeft);
         this.theHead.addChild(this.theEarRight);
-        this.theLlama.addChild(this.theLegFrontLeft);
-        this.theLlama.addChild(this.theLegFrontRight);
-        this.theLlama.addChild(this.theLegBackLeft);
-        this.theLlama.addChild(this.theLegBackRight);
+        this.theLlama.addChild(this.theShoulderFrontLeft);
+        this.theLlama.addChild(this.theShoulderFrontRight);
+        this.theLlama.addChild(this.theHipBackLeft);
+        this.theLlama.addChild(this.theHipBackRight);
+        this.theShoulderFrontLeft.addChild(this.theLegFrontLeft);
+        this.theShoulderFrontRight.addChild(this.theLegFrontRight);
+        this.theHipBackLeft.addChild(this.theLegBackLeft);
+        this.theHipBackRight.addChild(this.theLegBackRight);
         this.theLegFrontLeft.addChild(this.theLegBottomFrontLeft);
         this.theLegFrontRight.addChild(this.theLegBottomFrontRight);
         this.theLegBackLeft.addChild(this.theLegBottomBackLeft);
@@ -881,6 +904,30 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
         this.stirrupNarrowLeft.addChild(this.stirrup);
         this.stirrupNarrowRight.addChild(this.stirrup);
         this.collar.addChild(this.collarHardware);
+
+        this.partLinks = new ModelPartLinks(LlamaJoint.class)
+                .bind(LlamaJoint.ROOT, this.theLlama)
+                .bind(LlamaJoint.BODY, this.theBody)
+                .bind(LlamaJoint.NECK, this.theNeck)
+                .bind(LlamaJoint.HEAD, this.theHead)
+                .bind(LlamaJoint.EAR_LEFT, this.theEarLeft)
+                .bind(LlamaJoint.EAR_RIGHT, this.theEarRight)
+                .bind(LlamaJoint.SHOULDER_FRONT_LEFT, this.theShoulderFrontLeft)
+                .bind(LlamaJoint.SHOULDER_FRONT_RIGHT, this.theShoulderFrontRight)
+                .bind(LlamaJoint.HIP_BACK_LEFT, this.theHipBackLeft)
+                .bind(LlamaJoint.HIP_BACK_RIGHT, this.theHipBackRight)
+                .bind(LlamaJoint.UPPER_LEG_FRONT_LEFT, this.theLegFrontLeft)
+                .bind(LlamaJoint.UPPER_LEG_FRONT_RIGHT, this.theLegFrontRight)
+                .bind(LlamaJoint.UPPER_LEG_BACK_LEFT, this.theLegBackLeft)
+                .bind(LlamaJoint.UPPER_LEG_BACK_RIGHT, this.theLegBackRight)
+                .bind(LlamaJoint.LOWER_LEG_FRONT_LEFT, this.theLegBottomFrontLeft)
+                .bind(LlamaJoint.LOWER_LEG_FRONT_RIGHT, this.theLegBottomFrontRight)
+                .bind(LlamaJoint.LOWER_LEG_BACK_LEFT, this.theLegBottomBackLeft)
+                .bind(LlamaJoint.LOWER_LEG_BACK_RIGHT, this.theLegBottomBackRight)
+                .bind(LlamaJoint.TOE_FRONT_LEFT, this.theToeFrontLeft)
+                .bind(LlamaJoint.TOE_FRONT_RIGHT, this.theToeFrontRight)
+                .bind(LlamaJoint.TOE_BACK_LEFT, this.theToeBackLeft)
+                .bind(LlamaJoint.TOE_BACK_RIGHT, this.theToeBackRight);
     }
 
     private void resetCubes() {
@@ -995,367 +1042,52 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
             poseStack.scale(llamaSize, llamaSize, llamaSize);
             poseStack.translate(0.0F, (-1.45F + 1.45F / (llamaSize))-d, 0.0F);
 
+            AnimationInstance<LlamaRig> instance = this.llamaModelData.animationInstance();
+            if (instance != null) {
+                SkeletonRecorder.begin(this.renderingEntityId, this.partLinks, instance.body());
+            }
             gaRender(this.theLlama, mapOfScale, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+            SkeletonRecorder.end();
 
             poseStack.popPose();
-        }
-    }
-
-    protected Map<String, Vector3f> saveAnimationValues(LlamaModelData data, LlamaPhenotype llama) {
-        Map<String, Vector3f> map = data.offsets;
-        map.put("bLlama", this.getRotationVector(this.theLlama));
-        map.put("bLlamaPos", this.getPosVector(this.theLlama));
-        map.put("bBodyPos", this.getPosVector(this.theBody));
-        map.put("bNeck", this.getRotationVector(this.theNeck));
-        map.put("bNeckPos", this.getPosVector(this.theNeck));
-        map.put("bHead", this.getRotationVector(this.theHead));
-        map.put("bHeadPos", this.getPosVector(this.theHead));
-        map.put("bLlamaFL", this.getRotationVector(this.theLegFrontLeft));
-        map.put("bLlamaFR", this.getRotationVector(this.theLegFrontRight));
-        map.put("bLlamaBL", this.getRotationVector(this.theLegBackLeft));
-        map.put("bLlamaBR", this.getRotationVector(this.theLegBackRight));
-        map.put("bLlamaBFL", this.getRotationVector(this.theLegBottomFrontLeft));
-        map.put("bLlamaBFR", this.getRotationVector(this.theLegBottomFrontRight));
-        map.put("bLlamaBBL", this.getRotationVector(this.theLegBottomBackLeft));
-        map.put("bLlamaBBR", this.getRotationVector(this.theLegBottomBackRight));
-        map.put("bEarL", this.getRotationVector(this.theEarLeft));
-        map.put("bEarR", this.getRotationVector(this.theEarRight));
-        map.put("earT", new Vector3f(this.earTopLeft.getX(), 0.0F, 0.0F));
-        if (data.growthAmount == 1.0F) {
-            map.put("nose", new Vector3f(0.0F, llama.nosePlacement, 0.0F));
-        }
-        return map;
-    }
-
-    private void readInitialAnimationValues(LlamaModelData data, LlamaPhenotype llama) {
-        Map<String, Vector3f> map = data.offsets;
-        if (map.isEmpty()) {
-            this.theBody.setY(/*llama.suri ? (Math.max(data.coatlength, 0)*0.5F) - 10.0F : */-10.0F);
-            this.chests.setY(-8.0F - (Math.max(data.coatlength, 0)));
-            this.theNeck.setY(3.0F);
-            this.earTopLeft.setX(llama.banana ? 0.5F : 0.0F);
-            this.earTopRight.setX(-this.earTopLeft.getX());
-            this.nose.setPos(0.0F, llama.nosePlacement, 1.0F - data.growthAmount);
-        } else {
-            this.theLlama.setRotation(map.get("bLlama"));
-            this.theLlama.setPos(map.get("bLlamaPos"));
-            this.theBody.setY(map.get("bBodyPos").y());
-            this.theNeck.setRotation(map.get("bNeck"));
-            this.theNeck.setPos(map.get("bNeckPos"));
-            this.theHead.setRotation(map.get("bHead"));
-            this.theHead.setPos(map.get("bHeadPos"));
-            this.theLegFrontLeft.setRotation(map.get("bLlamaFL"));
-            this.theLegFrontRight.setRotation(map.get("bLlamaFR"));
-            this.theLegBackLeft.setRotation(map.get("bLlamaBL"));
-            this.theLegBackRight.setRotation(map.get("bLlamaBR"));
-            this.theLegBottomFrontLeft.setRotation(map.get("bLlamaBFL"));
-            this.theLegBottomFrontRight.setRotation(map.get("bLlamaBFR"));
-            this.theLegBottomBackLeft.setRotation(map.get("bLlamaBBL"));
-            this.theLegBottomBackRight.setRotation(map.get("bLlamaBBR"));
-            this.chests.setY(-8.0F - (Math.max(data.coatlength, 0)));
-            this.theEarLeft.setRotation(map.get("bEarL"));
-            this.theEarRight.setRotation(map.get("bEarR"));
-            this.earTopLeft.setX(map.get("earT").x());
-            this.earTopRight.setX(-map.get("earT").x());
-            if (map.containsKey("nose")) {
-                this.nose.setPos(map.get("nose"));
-            } else {
-                this.nose.setPos(0.0F, llama.nosePlacement, 1.0F - data.growthAmount);
-            }
         }
     }
 
     @Override
     public void setupAnim(T entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.llamaModelData = getCreateLlamaModelData(entityIn);
-
-        if (this.llamaModelData != null) {
-            LlamaPhenotype llama = this.llamaModelData.getPhenotype();
-            readInitialAnimationValues(this.llamaModelData, llama);
-
-            boolean isMoving = entityIn.getDeltaMovement().horizontalDistanceSqr() > 1.0E-7D || entityIn.xOld != entityIn.getX() || entityIn.zOld != entityIn.getZ();
-
-            if (this.llamaModelData.earTwitchTimer <= ageInTicks) {
-                if (this.theEarLeft.getZRot() != 0.0F || this.theEarRight.getZRot() != 0.0F || this.theEarLeft.getYRot() != 0.0F || this.theEarRight.getYRot() != 0.0F) {
-                    this.theEarLeft.setZRot(this.lerpTo(0.1F, this.theEarLeft.getZRot(), 0.0F));
-                    this.theEarRight.setZRot(this.lerpTo(0.1F,this.theEarRight.getZRot(), 0.0F));
-                    this.theEarLeft.setYRot(this.lerpTo(0.15F, this.theEarLeft.getYRot(), 0.0F));
-                    this.theEarRight.setYRot(this.lerpTo(0.15F, this.theEarRight.getYRot(), 0.0F));
-                } else {
-                    this.llamaModelData.earTwitchSide = entityIn.getRandom().nextBoolean();
-                    this.llamaModelData.earTwitchTimer = (int) ageInTicks + (entityIn.getRandom().nextInt(this.llamaModelData.sleeping ? 60 : 30) * 20) + 30;
-                }
-            } else if (this.llamaModelData.earTwitchTimer <= ageInTicks + 30) {
-                twitchEarAnimation(this.llamaModelData.earTwitchSide, (int)ageInTicks);
-            }
-
-            if (!isMoving && this.llamaModelData.sleeping) {
-                if (this.llamaModelData.sleepDelay == -1) {
-                    this.llamaModelData.sleepDelay = (int) ageInTicks + ((entityIn.getRandom().nextInt(10)) * 20) + 10;
-                } else if (this.llamaModelData.sleepDelay <= ageInTicks+50) {
-                    if (this.llamaModelData.sleepDelay <= ageInTicks) {
-                        this.llamaModelData.sleepDelay = 0;
-                        layDownAnimation(true);
-                    } else {
-                        layDownAnimation(false);
-                        headLookingAnimation(netHeadYaw, headPitch);
-                    }
-                }
-            } else {
-                if (this.llamaModelData.sleepDelay != -1) {
-                    this.llamaModelData.sleepDelay = -1;
-                }
-                if (this.theLlama.getY() > 12.0F) {
-                    standUpAnimation(isMoving, limbSwing, limbSwingAmount);
-                }
-
-                if (isMoving) {
-                    walkingLegsAnimation(limbSwing, limbSwingAmount);
-                } else if (this.theLlama.getY() <= 12.0F){
-                    standingLegsAnimation();
-                }
-
-                boolean flag = true;
-                if (this.llamaModelData.isEating != 0) {
-                    if (this.llamaModelData.isEating == -1) {
-                        this.llamaModelData.isEating = (int)ageInTicks + 90;
-                    } else if (this.llamaModelData.isEating < ageInTicks) {
-                        this.llamaModelData.isEating = 0;
-                    }
-                    flag = grazingAnimation(this.llamaModelData.isEating - (int)ageInTicks);
-                }
-
-                if (flag) {
-                    if (netHeadYaw == 0 && headPitch == 0) {
-                        moveHeadAnimation();
-                    } else {
-                        headLookingAnimation(netHeadYaw, headPitch);
-                    }
-                }
-            }
-
-            articulateLegs();
-
-            if (this.llamaModelData.saddle != SaddleType.NONE) {
-                orientateSaddle(this.llamaModelData.coatlength >= 1 ? this.llamaModelData.coatlength / 1.825F : this.llamaModelData.coatlength, this.llamaModelData.saddle);
-            }
-
-            handleWetness(this.llamaModelData);
-
-            saveAnimationValues(this.llamaModelData, llama);
+        if (this.llamaModelData == null || this.llamaModelData.getPhenotype() == null) {
+            return;
         }
 
-    }
-    private void quickUp() {
-        this.theLlama.setY(this.theLlama.getY()-0.05F);
-        if (this.theLlama.getY() <= 12.0F) {
-            this.theLlama.setY(12.0F);
-            this.theLlama.setXRot(0.0F);
-            this.theLegFrontLeft.setXRot(0.0F);
-            this.theLegFrontRight.setXRot(0.0F);
-            this.theLegBackLeft.setXRot(0.0F);
-            this.theLegBackRight.setXRot(0.0F);
-        } else {
-            this.theLlama.setXRot(this.lerpTo(0.1F,this.theLlama.getXRot(), 0.0F));
-            this.theLegFrontLeft.setXRot(this.lerpTo(0.1F, this.theLegFrontLeft.getXRot(), 0.0F));
-            this.theLegFrontRight.setXRot(this.lerpTo(0.1F, this.theLegFrontRight.getXRot(), 0.0F));
-            this.theLegBackLeft.setXRot(this.lerpTo(0.1F,this.theLegBackLeft.getXRot(), 0.0F));
-            this.theLegBackRight.setXRot(this.lerpTo(0.1F,this.theLegBackRight.getXRot(), 0.0F));
+        AnimationInstance<LlamaRig> instance = this.llamaModelData.animationInstance();
+        if (instance == null) {
+            instance = new AnimationInstance<>(new LlamaRig(), entityIn.getUUID().getLeastSignificantBits());
+            this.llamaModelData.setAnimationInstance(instance);
         }
-    }
 
-    private void standUpAnimation(boolean isMoving, float limbSwing, float limbSwingAmount) {
-        if (this.theLlama.getY() <= 16.5F) {
-            //part 2
-            if (this.theLlama.getY() == 16.5F) {
-                float l = this.theLegFrontLeft.getXRot();
-                float r = this.theLegFrontRight.getXRot();
-                if (l <= Mth.HALF_PI * -0.8F || r <= Mth.HALF_PI * -0.8F) {
-                    this.theLlama.setY(this.lerpTo(0.1F, this.theLlama.getY(), 12.0F));
-                    this.theLlama.setXRot(this.lerpTo(0.05F, this.theLlama.getXRot(), 0.0F));
-                    if (isMoving) {
-                        walkingLegsAnimation(limbSwing, limbSwingAmount);
-                    } else {
-                        standingLegsAnimation();
-                    }
-                } else if (l == r) {
-                    if (ThreadLocalRandom.current().nextBoolean()) {
-                        this.theLegFrontLeft.setXRot(l - 0.001F);
-                    } else {
-                        this.theLegFrontRight.setXRot(r - 0.001F);
-                    }
-                } else if (l < r) {
-                    this.theLegFrontLeft.setXRot(this.lerpTo(l, Mth.HALF_PI * -0.9F));
-                } else {
-                    this.theLegFrontRight.setXRot(this.lerpTo(r, Mth.HALF_PI * -0.9F));
-                }
-            } else {
-                this.theLlama.setY(this.lerpTo(0.1F, this.theLlama.getY(), 12.0F));
-                this.theLlama.setXRot(this.lerpTo(0.05F, this.theLlama.getXRot(), 0.0F));
-                if (isMoving) {
-                    walkingLegsAnimation(limbSwing, limbSwingAmount);
-                } else {
-                    standingLegsAnimation();
-                }
-            }
-        } else {
-            //part 1
-        this.theLlama.setY(this.lerpTo(0.1F, this.theLlama.getY(), 15.5F));
-        this.theLlama.setXRot(this.lerpTo(this.theLlama.getXRot(), Mth.HALF_PI * -0.1F));
-        this.theLegFrontLeft.setXRot(this.lerpTo(this.theLegFrontLeft.getXRot(), Mth.HALF_PI * 0.1F));
-        this.theLegFrontRight.setXRot(this.lerpTo(this.theLegFrontRight.getXRot(), Mth.HALF_PI * 0.1F));
-        this.theLegBottomFrontLeft.setXRot(this.lerpTo(this.theLegBottomFrontLeft.getXRot(), Mth.HALF_PI * 0.9F));
-        this.theLegBottomFrontRight.setXRot(this.lerpTo(this.theLegBottomFrontRight.getXRot(), Mth.HALF_PI * 0.9F));
-        this.theLegBackLeft.setXRot(this.lerpTo(this.theLegBackLeft.getXRot(), Mth.HALF_PI * -0.87F));
-        this.theLegBackRight.setXRot(this.lerpTo(this.theLegBackRight.getXRot(), Mth.HALF_PI * -0.87F));
-        this.theLegBottomBackLeft.setXRot(this.lerpTo(this.theLegBottomBackLeft.getXRot(), Mth.HALF_PI * 0.2F));
-        this.theLegBottomBackRight.setXRot(this.lerpTo(this.theLegBottomBackRight.getXRot(), Mth.HALF_PI * 0.2F));
-            if (theLlama.getY() < 16.5F) {
-                this.theLlama.setY(16.5F);
-            }
+        LlamaRig body = instance.body();
+        body.update(entityIn, this.llamaModelData);
+        ModAnimators.LLAMA.get().animate(instance, this.partLinks, entityIn, ageInTicks, limbSwing, limbSwingAmount, netHeadYaw, headPitch, !body.noAi);
+        shapeFixedParts(this.llamaModelData, this.llamaModelData.getPhenotype());
+
+        boolean settlingToSleep = body.sleeping && !instance.status().isMoving();
+        this.llamaModelData.sleepDelay = settlingToSleep ? (instance.state() == LlamaState.STANDING ? 1 : 0) : -1;
+        this.renderingEntityId = entityIn.getId();
+
+        if (this.llamaModelData.saddle != SaddleType.NONE) {
+            orientateSaddle(this.llamaModelData.coatlength >= 1 ? this.llamaModelData.coatlength / 1.825F : this.llamaModelData.coatlength, this.llamaModelData.saddle);
         }
+
+        handleWetness(this.llamaModelData);
     }
 
-    private void layDownAnimation(boolean asleep) {
-        if (asleep) {
-            this.theNeck.setYRot(this.lerpTo(this.theNeck.getYRot(), 0.0F));
-            this.theHead.setYRot(this.lerpTo(this.theHead.getYRot(), 0.0F));
-        }
-        float v = this.theLlama.getY();
-        if (v >= 18.75F) {
-            if (v < 21.5F) {
-                this.theLlama.setY(18.75F + ((this.theLegBottomFrontLeft.getXRot()/Mth.PI * 0.85F)*3.25F));
-            } else if (v > 21.5F) {
-                this.theLlama.setY(21.25F);
-            }
-//            this.theLlama.setY(21.25F);
-            if (asleep) {
-                this.theNeck.setY(this.lerpTo(this.theNeck.getY(), 6.0F));
-                this.theHead.setY(this.lerpTo(this.theHead.getY(), -13.0F));
-                this.theHead.setZ(this.lerpTo(this.theHead.getZ(), 0.0F));
-                this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), Mth.HALF_PI * 1.35F));
-                this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), Mth.HALF_PI * -1.35F));
-            }
-                //part 2
-            this.theLlama.setXRot(this.lerpTo(0.05F, this.theLlama.getXRot(), 0.0F));
-            this.theLegFrontLeft.setXRot(this.lerpTo(0.05F, this.theLegFrontLeft.getXRot(), Mth.HALF_PI*-0.7F));
-            this.theLegFrontRight.setXRot(this.lerpTo(0.05F, this.theLegFrontRight.getXRot(), Mth.HALF_PI*-0.7F));
-            this.theLegBottomFrontLeft.setXRot(this.lerpTo(0.05F, this.theLegBottomFrontLeft.getXRot(), Mth.PI * 0.85F));
-            this.theLegBottomFrontRight.setXRot(this.lerpTo(0.05F, this.theLegBottomFrontRight.getXRot(), Mth.PI * 0.85F));
-            this.theLegBackLeft.setXRot(this.lerpTo(0.05F, this.theLegBackLeft.getXRot(), Mth.HALF_PI * -1.3F));
-            this.theLegBackRight.setXRot(this.lerpTo(0.05F, this.theLegBackRight.getXRot(), Mth.HALF_PI * -1.3F));
-            this.theLegBottomBackLeft.setXRot(this.lerpTo(0.05F, this.theLegBottomBackLeft.getXRot(), Mth.HALF_PI * 0.3F));
-            this.theLegBottomBackRight.setXRot(this.lerpTo(0.05F, this.theLegBottomBackRight.getXRot(), Mth.HALF_PI * 0.3F));
-        } else {
-            //part1  -  y starts at 12.0F
-            this.theLlama.setY(12.0F + ((this.theLegBottomFrontLeft.getXRot()/Mth.HALF_PI)*7.8F));
-            this.theLlama.setXRot(this.lerpTo(this.theLlama.getXRot(), Mth.HALF_PI * 0.3F));
-            this.theLegFrontLeft.setXRot(this.lerpTo(this.theLegFrontLeft.getXRot(), Mth.HALF_PI * -0.3F));
-            this.theLegFrontRight.setXRot(this.lerpTo(this.theLegFrontRight.getXRot(), Mth.HALF_PI * -0.3F));
-            this.theLegBottomFrontLeft.setXRot(this.lerpTo(this.theLegBottomFrontLeft.getXRot(), Mth.HALF_PI));
-            this.theLegBottomFrontRight.setXRot(this.lerpTo(this.theLegBottomFrontRight.getXRot(), Mth.HALF_PI));
-            this.theLegBackLeft.setXRot(this.lerpTo(this.theLegBackLeft.getXRot(), Mth.HALF_PI * -0.3F));
-            this.theLegBackRight.setXRot(this.lerpTo(this.theLegBackRight.getXRot(), Mth.HALF_PI * -0.3F));
-            this.theLegBottomBackLeft.setXRot(this.lerpTo(this.theLegBottomBackLeft.getXRot(), 0.0F));
-            this.theLegBottomBackRight.setXRot(this.lerpTo(this.theLegBottomBackRight.getXRot(), 0.0F));
-        }
-    }
-
-    private boolean grazingAnimation(float ticks) {
-        if (ticks < 50) {
-            float neckRot = this.theNeck.getXRot();
-//            this.theNeck.setY(this.lerpTo(this.theNeck.getY(), 0.0F));
-            if (neckRot < Mth.HALF_PI) {
-                this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), Mth.HALF_PI*1.55F));
-            } else if (neckRot < Mth.HALF_PI*1.25F){
-                this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), Mth.HALF_PI*1.55F));
-                this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), -Mth.HALF_PI*0.5F));
-                this.theNeck.setY(this.lerpTo(this.theNeck.getY(), 4.0F));
-                this.theHead.setY(this.lerpTo(this.theHead.getY(), -9.0F));
-                this.theHead.setZ(this.lerpTo(this.theHead.getZ(), -2.0F));
-//                this.jaw.setXRot(this.lerpTo(this.jaw.getXRot(), Mth.HALF_PI*-0.1F));
-            } else {
-                float loop = (float) Math.cos(ticks*0.5F);
-                this.theNeck.setY(this.lerpTo(this.theNeck.getY(), 7.0F));
-                this.theHead.setY(this.lerpTo(this.theHead.getY(), -10.0F));
-                this.theHead.setZ(this.lerpTo(this.theHead.getZ(), -3.0F));
-                if (loop > 0) {
-                    this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), Mth.HALF_PI*1.55F));
-                    this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), -Mth.HALF_PI));
-//                    this.jaw.setXRot(this.lerpTo(this.jaw.getXRot(), Mth.HALF_PI*-0.2F));
-                } else {
-                    this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), Mth.HALF_PI*1.5F));
-                    this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), -Mth.HALF_PI*0.75F));
-//                    this.jaw.setXRot(this.lerpTo(this.jaw.getXRot(), Mth.HALF_PI*-0.05F));
-                }
-            }
-            return false;
-        } else {
-            return true;
-        }
-    }
-
-    private void moveHeadAnimation() {
-        this.theNeck.setY(this.lerpTo(this.theNeck.getY(), 3.0F));
-        this.theHead.setY(this.lerpTo(this.theHead.getY(), -8.0F));
-        this.theHead.setZ(this.lerpTo(this.theHead.getZ(), 0.0F));
-        this.lerpPart(this.theNeck, 0.0F, 0.0F, 0.0F);
-        this.lerpPart(this.theHead, 0.0F, 0.0F, 0.0F);
-    }
-
-    private void headLookingAnimation(float netHeadYaw, float headPitch) {
-        netHeadYaw = (netHeadYaw * 0.017453292F);
-        headPitch = ((headPitch * 0.017453292F));
-        float lookRotX = Math.min((headPitch * 0.85F), 0.0F);
-        float lookRotY = netHeadYaw * 0.5F;
-
-        this.theNeck.setY(this.lerpTo(this.theNeck.getY(), 3.0F));
-        this.theHead.setY(this.lerpTo(this.theHead.getY(), -8.0F));
-        this.theHead.setZ(this.lerpTo(this.theHead.getZ(), 0.0F));
-        this.theNeck.setXRot(this.lerpTo(this.theNeck.getXRot(), headPitch - lookRotX));
-        this.theNeck.setYRot(this.lerpTo(this.theNeck.getYRot(), lookRotY));
-        this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), lookRotX));
-        this.theHead.setYRot(this.lerpTo(this.theHead.getYRot(), limit(netHeadYaw - lookRotY, Mth.HALF_PI * 0.75F)));
-    }
-
-    private void walkingLegsAnimation(float limbSwing, float limbSwingAmount) {
-        float f = ((Mth.cos(limbSwing * 0.6662F)) * 1.4F * limbSwingAmount);
-        float f1 = (Mth.cos(limbSwing * 0.6662F + Mth.PI) * 1.4F * limbSwingAmount);
-
-        this.theLegFrontLeft.setXRot(f);
-        this.theLegFrontRight.setXRot(f1);
-        this.theLegBackLeft.setXRot(f);
-        this.theLegBackRight.setXRot(f1);
-        this.theLegBottomFrontLeft.setXRot(this.lerpTo(this.theLegBottomFrontLeft.getXRot(), 0.0F));
-        this.theLegBottomFrontRight.setXRot(this.lerpTo(this.theLegBottomFrontRight.getXRot(), 0.0F));
-        this.theLegBottomBackLeft.setXRot(this.lerpTo(this.theLegBottomBackLeft.getXRot(), 0.0F));
-        this.theLegBottomBackRight.setXRot(this.lerpTo(this.theLegBottomBackRight.getXRot(), 0.0F));
-    }
-
-    private void standingLegsAnimation() {
-        this.theLegFrontLeft.setXRot(this.lerpTo(this.theLegFrontLeft.getXRot(), 0.0F));
-        this.theLegFrontRight.setXRot(this.lerpTo(this.theLegFrontRight.getXRot(), 0.0F));
-        this.theLegBackLeft.setXRot(this.lerpTo(this.theLegBackLeft.getXRot(), 0.0F));
-        this.theLegBackRight.setXRot(this.lerpTo(this.theLegBackRight.getXRot(), 0.0F));
-        this.theLegBottomFrontLeft.setXRot(this.lerpTo(this.theLegBottomFrontLeft.getXRot(), 0.0F));
-        this.theLegBottomFrontRight.setXRot(this.lerpTo(this.theLegBottomFrontRight.getXRot(), 0.0F));
-        this.theLegBottomBackLeft.setXRot(this.lerpTo(this.theLegBottomBackLeft.getXRot(), 0.0F));
-        this.theLegBottomBackRight.setXRot(this.lerpTo(this.theLegBottomBackRight.getXRot(), 0.0F));
-    }
-
-    private void twitchEarAnimation(boolean side, float ticks) {
-        boolean direction = Math.cos(ticks*0.8F) > 0;
-        if (side) {
-            this.theEarLeft.setZRot(this.lerpTo(0.15F, this.theEarLeft.getZRot(), Mth.HALF_PI * 0.5F * (direction?-1F:-0.5F)));
-            this.theEarLeft.setYRot(this.lerpTo(0.15F, this.theEarLeft.getYRot(), Mth.HALF_PI * 0.5F * (direction?1F:0.5F)));
-            this.theEarRight.setZRot(this.lerpTo(0.15F, this.theEarRight.getZRot(), 0.0F));
-            this.theEarRight.setYRot(this.lerpTo(0.15F, this.theEarRight.getYRot(), 0.0F));
-        } else {
-            this.theEarRight.setZRot(this.lerpTo(0.15F, this.theEarRight.getZRot(), Mth.HALF_PI * 0.5F * (direction?1F:0.5F)));
-            this.theEarRight.setYRot(this.lerpTo(0.15F, this.theEarRight.getYRot(), Mth.HALF_PI * 0.5F * (direction?-1F:-0.5F)));
-            this.theEarLeft.setZRot(this.lerpTo(0.15F, this.theEarLeft.getZRot(), 0.0F));
-            this.theEarLeft.setYRot(this.lerpTo(0.15F, this.theEarLeft.getYRot(), 0.0F));
-        }
+    private void shapeFixedParts(LlamaModelData data, LlamaPhenotype llama) {
+        this.chests.setY(-8.0F - Math.max(data.coatlength, 0));
+        float earTip = llama.banana ? 0.5F : 0.0F;
+        this.earTopLeft.setX(earTip);
+        this.earTopRight.setX(-earTip);
+        this.nose.setPos(0.0F, llama.nosePlacement, 1.0F - data.growthAmount);
     }
 
     private void orientateSaddle(float coatLength, SaddleType saddleType) {
@@ -1383,61 +1115,6 @@ public class ModelEnhancedLlama<T extends EnhancedLlama> extends EnhancedAnimalM
                 this.stirrupWideLeft.setX(7.5F + coatLength);
                 this.stirrupWideRight.setX(-7.5F - coatLength);
             }
-        }
-    }
-
-    private void articulateLegs() {
-        float flag = this.theLegBottomFrontLeft.getXRot();
-        if (flag > 0.0F) {
-            this.theLegBottomFrontLeft.setZ(-3.0F + (6.0F * (Math.min(flag, Mth.PI * 0.7F) / Mth.PI * 0.7F)));
-            this.theToeFrontLeft.setXRot(flag * 0.5F);
-            this.theToeFrontLeft.setZ(2.0F + (-1.0F * flag));
-        } else if (this.theLegBottomFrontLeft.getZ() != -3.0F) {
-            this.theLegBottomFrontLeft.setZ(-3.0F);
-            this.theToeFrontLeft.setXRot(0.0F);
-            this.theToeFrontLeft.setZ(2.0F);
-        }
-        flag = this.theLegBottomFrontRight.getXRot();
-        if (flag > 0.0F) {
-            this.theLegBottomFrontRight.setZ(-3.0F + (6.0F * (Math.min(flag, Mth.PI * 0.7F) / Mth.PI * 0.7F)));
-            this.theToeFrontRight.setXRot(flag * 0.5F);
-            this.theToeFrontRight.setZ(2.0F + (-1.0F * flag));
-        } else if (this.theLegBottomFrontRight.getZ() != -3.0F) {
-            this.theLegBottomFrontRight.setZ(-3.0F);
-            this.theToeFrontRight.setXRot(0.0F);
-            this.theToeFrontRight.setZ(2.0F);
-        }
-        flag = this.theLegBottomBackLeft.getXRot();
-        if (flag > 0.0F) {
-            this.theLegBackLeft.setY(flag * -1.0F);
-            this.theLegBackLeft.setZ(15.0F + (flag * 6.0F));
-            this.theLegBottomBackLeft.setZ(3.0F * flag);
-            this.theLegBottomBackLeft.setY(6.0F - (11.0F * flag));
-            this.theToeBackLeft.setXRot(flag * 3.5F);
-            this.theToeBackLeft.setZ(2.0F + (-3.0F * flag));
-        } else if (flag == 0.0F) {
-            this.theLegBackLeft.setY(0.0F);
-            this.theLegBackLeft.setZ(15.0F);
-            this.theLegBottomBackLeft.setY(6.0F);
-            this.theLegBottomBackLeft.setZ(0.0F);
-            this.theToeBackLeft.setXRot(0.0F);
-            this.theToeBackLeft.setZ(2.0F);
-        }
-        flag = this.theLegBottomBackRight.getXRot();
-        if (flag > 0.0F) {
-            this.theLegBackRight.setY(flag * -1.0F);
-            this.theLegBackRight.setZ(15.0F + (flag * 6.0F));
-            this.theLegBottomBackRight.setY(6.0F - (11.0F * flag));
-            this.theLegBottomBackRight.setZ(3.0F * flag);
-            this.theToeBackRight.setXRot(flag * 3.5F);
-            this.theToeBackRight.setZ(2.0F + (-3.0F * flag));
-        } else if (flag == 0.0F) {
-            this.theLegBackRight.setY(0.0F);
-            this.theLegBackRight.setZ(15.0F);
-            this.theLegBottomBackRight.setY(6.0F);
-            this.theLegBottomBackRight.setZ(0.0F);
-            this.theToeBackRight.setXRot(0.0F);
-            this.theToeBackRight.setZ(2.0F);
         }
     }
 

@@ -19,6 +19,8 @@ public class AnimationInstance<R extends AnimalRig> {
     float clock;
     float lastAge = Float.NaN;
     float fakeLimbSwing;
+    float lastRawLimbSwing = Float.NaN;
+    float scaledLimbSwing;
 
     public AnimationInstance(R body, long seed) {
         this.body = body;

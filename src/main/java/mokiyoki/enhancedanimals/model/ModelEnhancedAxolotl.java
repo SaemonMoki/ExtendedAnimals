@@ -2,8 +2,13 @@ package mokiyoki.enhancedanimals.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Vector3f;
 import mokiyoki.enhancedanimals.entity.EnhancedAxolotl;
+import mokiyoki.enhancedanimals.model.animation.AnimationInstance;
+import mokiyoki.enhancedanimals.model.animation.ModAnimators;
+import mokiyoki.enhancedanimals.model.animation.ModelPartLinks;
+import mokiyoki.enhancedanimals.model.animation.axolotl.AxolotlJoint;
+import mokiyoki.enhancedanimals.model.animation.axolotl.AxolotlRig;
+import mokiyoki.enhancedanimals.model.animation.debug.SkeletonRecorder;
 import mokiyoki.enhancedanimals.model.modeldata.*;
 import mokiyoki.enhancedanimals.model.util.ModelHelper;
 import mokiyoki.enhancedanimals.model.modeldata.AnimalModelData;
@@ -28,7 +33,6 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Function;
 
 @OnlyIn(Dist.CLIENT)
@@ -69,6 +73,8 @@ public class ModelEnhancedAxolotl<T extends EnhancedAxolotl> extends EnhancedAni
     protected WrappedModelPart collar;
 
     private AxolotlModelData axolotlModelData;
+    private final ModelPartLinks partLinks;
+    private int renderingEntityId = -1;
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
@@ -331,6 +337,19 @@ public class ModelEnhancedAxolotl<T extends EnhancedAxolotl> extends EnhancedAni
         this.theTail.addChild(this.tail16);
 
         this.theBody.addChild(this.collar);
+
+        this.partLinks = new ModelPartLinks(AxolotlJoint.class)
+                .bind(AxolotlJoint.ROOT, this.theAxolotl)
+                .bind(AxolotlJoint.BODY, this.theBody)
+                .bind(AxolotlJoint.HEAD, this.theHead)
+                .bind(AxolotlJoint.GILLS_TOP, this.theGillsTop)
+                .bind(AxolotlJoint.GILLS_LEFT, this.theGillsLeft)
+                .bind(AxolotlJoint.GILLS_RIGHT, this.theGillsRight)
+                .bind(AxolotlJoint.LEG_FRONT_LEFT, this.theLegFrontLeft)
+                .bind(AxolotlJoint.LEG_FRONT_RIGHT, this.theLegFrontRight)
+                .bind(AxolotlJoint.LEG_BACK_LEFT, this.theLegBackLeft)
+                .bind(AxolotlJoint.LEG_BACK_RIGHT, this.theLegBackRight)
+                .bind(AxolotlJoint.TAIL, this.theTail);
     }
 
     @Override
@@ -421,7 +440,12 @@ public class ModelEnhancedAxolotl<T extends EnhancedAxolotl> extends EnhancedAni
             poseStack.scale(size, size, size);
             poseStack.translate(0.0F, -1.5F + 1.5F/(size), 0.0F);
 
+            AnimationInstance<AxolotlRig> instance = this.axolotlModelData.animationInstance();
+            if (instance != null) {
+                SkeletonRecorder.begin(this.renderingEntityId, this.partLinks, instance.body());
+            }
             gaRender(this.theAxolotl, axolotlModelData.growthAmount == 1.0F ? null : mapOfScale, poseStack, vertexConsumer, packedLightIn, packedOverlayIn, red, green, blue, alpha);
+            SkeletonRecorder.end();
 
             poseStack.popPose();
         }
@@ -430,213 +454,20 @@ public class ModelEnhancedAxolotl<T extends EnhancedAxolotl> extends EnhancedAni
     @Override
     public void setupAnim(T entityIn, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.axolotlModelData = getCreateAxolotlModelData(entityIn);
-        if (this.axolotlModelData != null && this.axolotlModelData.getPhenotype() != null) {
-            AxolotlPhenotype axolotl = this.axolotlModelData.getPhenotype();
-            this.setupInitialAnimationValues(this.axolotlModelData, netHeadYaw, headPitch, axolotl);
-
-            if (entityIn.isPlayingDead()) {
-                this.setupPlayDeadAnimation(ageInTicks);
-            } else {
-                if (this.theAxolotl.getZRot()!=0.0F) {
-                    this.theAxolotl.setZRot(this.lerpTo(this.theAxolotl.getZRot(), 0.0F));
-                }
-                boolean isMoving = entityIn.getDeltaMovement().horizontalDistanceSqr() > 1.0E-7D || entityIn.getXRot() != entityIn.xRotO || entityIn.getYRot() != entityIn.yRotO || entityIn.xOld != entityIn.getX() || entityIn.zOld != entityIn.getZ();
-                if (entityIn.isInWaterOrBubble()) {
-                    if (isMoving) {
-                        this.setupSwimmingAnimation(ageInTicks, headPitch);
-                    } else {
-                        this.setupWaterHoveringAnimation(ageInTicks);
-                    }
-                } else {
-                    if (entityIn.isOnGround()) {
-                        if (isMoving) {
-                            this.setupGroundCrawlingAnimation(ageInTicks, netHeadYaw);
-                        } else {
-                            this.setupLayStillOnGroundAnimation(ageInTicks, netHeadYaw);
-                        }
-                    }
-                }
-            }
-
-
-            this.saveAnimationValues(this.axolotlModelData);
+        if (this.axolotlModelData == null || this.axolotlModelData.getPhenotype() == null) {
+            return;
         }
 
-    }
-
-    protected void saveAnimationValues(AnimalModelData data) {
-        Map<String, Vector3f> map = data.offsets;
-        map.put("bHead", this.getRotationVector(this.theHead));
-        map.put("bHeadPos", this.getPosVector(this.theHead));
-        map.put("bAxolotl", this.getRotationVector(this.theAxolotl));
-        map.put("bAxolotlPos", this.getPosVector(this.theAxolotl));
-        map.put("bLegFL", this.getRotationVector(this.theLegFrontLeft));
-        map.put("bLegFR", this.getRotationVector(this.theLegFrontRight));
-        map.put("bLegBL", this.getRotationVector(this.theLegBackLeft));
-        map.put("bLegBR", this.getRotationVector(this.theLegBackRight));
-        map.put("top_gills", this.getRotationVector(this.theGillsTop));
-        map.put("left_gills", this.getRotationVector(this.theGillsLeft));
-        map.put("right_gills", this.getRotationVector(this.theGillsRight));
-        map.put("bTailPos", this.getPosVector(this.theTail));
-        map.put("bTail", this.getRotationVector(this.theTail));
-        map.put("backLegs", new Vector3f(0.0F, 0.0F, this.theLegBackLeft.getZ()));
-    }
-
-    private void setupInitialAnimationValues(AnimalModelData data, float netHeadYaw, float headPitch, AxolotlPhenotype axolotl) {
-        Map<String, Vector3f> map = data.offsets;
-        if (map.isEmpty()) {
-            this.theAxolotl.setRotation(headPitch * -Mth.DEG_TO_RAD, netHeadYaw * Mth.DEG_TO_RAD, 0.0F);
-            this.theAxolotl.setPos(0.0F, 20.0F, 4.0F);
-            this.theHead.setPos(0.0F, 0.0F, 0.0F);
-            this.theTail.setRotation(0.0F, 0.0F, 0.0F);
-            if (axolotl.isLong) {
-                if (axolotl.tailLength == AxolotlTailLength.EXTRALONG) {
-                    this.theTail.setZ(14.0F);
-                    this.theLegBackLeft.setZ(3.0F);
-                    this.theLegBackRight.setZ(3.0F);
-                } else {
-                    this.theTail.setZ(12.0F);
-                    this.theLegBackLeft.setZ(1.0F);
-                    this.theLegBackRight.setZ(1.0F);
-                }
-            } else {
-                this.theTail.setZ(10.0F);
-                this.theLegBackLeft.setZ(-1.0F);
-                this.theLegBackRight.setZ(-1.0F);
-            }
-        } else {
-            this.setRotationFromVector(this.theAxolotl, map.get("bAxolotl"));
-            this.setOffsetFromVector(this.theAxolotl, map.get("bAxolotlPos"));
-            this.setRotationFromVector(this.theHead, map.get("bHead"));
-            this.setOffsetFromVector(this.theHead, map.get("bHeadPos"));
-            this.setRotationFromVector(this.theLegFrontLeft, map.get("bLegFL"));
-            this.setRotationFromVector(this.theLegFrontRight, map.get("bLegFR"));
-            this.setRotationFromVector(this.theLegBackLeft, map.get("bLegBL"));
-            this.setRotationFromVector(this.theLegBackRight, map.get("bLegBR"));
-            this.setRotationFromVector(this.theGillsTop, map.get("top_gills"));
-            this.setRotationFromVector(this.theGillsLeft, map.get("left_gills"));
-            this.setRotationFromVector(this.theGillsRight, map.get("right_gills"));
-            this.setOffsetFromVector(this.theTail, map.get("bTailPos"));
-            this.setRotationFromVector(this.theTail, map.get("bTail"));
-            this.theLegBackLeft.setZ(map.get("backLegs").z());
-            this.theLegBackRight.setZ(map.get("backLegs").z());
+        AnimationInstance<AxolotlRig> instance = this.axolotlModelData.animationInstance();
+        if (instance == null) {
+            instance = new AnimationInstance<>(new AxolotlRig(), entityIn.getUUID().getLeastSignificantBits());
+            this.axolotlModelData.setAnimationInstance(instance);
         }
-    }
 
-    private void setupLayStillOnGroundAnimation(float ageInTicks, float netHeadYaw) {
-        float f = ageInTicks * 0.09F;
-        float f1 = Mth.sin(f);
-        float f2 = Mth.cos(f);
-        float f3 = f1 * f1 - 2.0F * f1;
-        float f4 = f2 * f2 - 3.0F * f1;
-        this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), -0.09F * f3));
-        this.theHead.setYRot(this.lerpTo(this.theHead.getYRot(), 0.0F));
-        float headZRot = this.theHead.getZRot();
-        if (headZRot == 0.0F) {
-            this.theHead.setZRot(ThreadLocalRandom.current().nextBoolean() ? 0.0001F : -0.0001F);
-        } if (headZRot > 0.0F) {
-            this.theHead.setZRot(this.lerpTo(this.theHead.getZRot(), 0.2F));
-        } else {
-            this.theHead.setZRot(this.lerpTo(this.theHead.getZRot(), -0.2F));
-        }
-        this.theTail.setYRot(this.lerpTo(this.theTail.getYRot(), -0.1F + 0.1F * f3));
-        this.theGillsTop.setXRot(this.lerpTo(this.theGillsTop.getXRot(), 0.6F + 0.05F * f4));
-        this.theGillsLeft.setYRot(this.lerpTo(this.theGillsLeft.getYRot(), -this.theGillsTop.getXRot()));
-        this.theGillsRight.setYRot(this.lerpTo(this.theGillsRight.getYRot(), -this.theGillsLeft.getYRot()));
-        this.lerpPart(this.theLegBackLeft, 1.1F, -1.0F, -0.0F);
-        this.lerpPart(this.theLegFrontLeft, 0.8F, -2.3F, 0.5F);
-        this.applyMirrorLegRotations();
-        this.theAxolotl.setXRot(this.lerpTo(0.2F, this.theAxolotl.getXRot(), 0.0F));
-        this.theAxolotl.setYRot(this.lerpTo(this.theAxolotl.getYRot(), netHeadYaw * Mth.DEG_TO_RAD));
-        this.theAxolotl.setZRot(this.lerpTo(this.theAxolotl.getZRot(), 0.0F));
-    }
-
-    private void setupGroundCrawlingAnimation(float ageInTicks, float netHeadYaw) {
-        float f = ageInTicks * 0.11F;
-        float f1 = Mth.cos(f);
-        float f2 = (f1 * f1 - 2.0F * f1) / 5.0F;
-        float f3 = 0.7F * f1;
-        this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), 0.0F));
-        this.theHead.setYRot(this.lerpTo(this.theHead.getYRot(), 0.09F * f1));
-        this.theHead.setZRot(this.lerpTo(this.theHead.getZRot(), 0.0F));
-        this.theTail.setYRot(this.lerpTo(this.theTail.getYRot(), this.theHead.getYRot()));
-        this.theGillsTop.setXRot(this.lerpTo(this.theGillsTop.getXRot(), 0.6F - 0.08F * (f1 * f1 + 2.0F * Mth.sin(f))));
-        this.theGillsLeft.setYRot(this.lerpTo(this.theGillsLeft.getYRot(), -this.theGillsTop.getXRot()));
-        this.theGillsRight.setYRot(this.lerpTo(this.theGillsRight.getYRot(), -this.theGillsLeft.getYRot()));
-        this.lerpPart(this.theLegBackRight, 0.9424779F, 1.5F - f2, -0.1F);
-        this.lerpPart(this.theLegFrontRight, 1.0995574F, ((float)Math.PI / 2F) - f3, 0.0F);
-        this.lerpPart(this.theLegBackLeft, this.theLegBackRight.getXRot(), -1.0F - f2, 0.0F);
-        this.lerpPart(this.theLegFrontLeft, this.theLegFrontRight.getXRot(), (-(float)Math.PI / 2F) - f3, 0.0F);
-        this.theAxolotl.setXRot(this.lerpTo(0.2F, this.theAxolotl.getXRot(), 0.0F));
-        this.theAxolotl.setYRot(this.lerpTo(this.theAxolotl.getYRot(), netHeadYaw * ((float)Math.PI / 180F)));
-        this.theAxolotl.setZRot(this.lerpTo(this.theAxolotl.getZRot(), 0.0F));
-    }
-
-    private void setupWaterHoveringAnimation(float ageInTicks) {
-        float f = ageInTicks * 0.075F;
-        float f1 = Mth.cos(f);
-        float f2 = Mth.sin(f) * 0.15F;
-        this.theAxolotl.setXRot(this.lerpTo(this.theAxolotl.getXRot(), -0.15F + 0.075F * f1));
-        this.theAxolotl.setYRot(this.lerpTo(this.theAxolotl.getYRot(), 0.0F));
-        this.theAxolotl.setY(22.0F - f2);
-        this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), -this.theAxolotl.getXRot()));
-        this.theGillsTop.setXRot(this.lerpTo(this.theGillsTop.getXRot(), 0.2F * f1));
-        this.theGillsLeft.setYRot(this.lerpTo(this.theGillsLeft.getYRot(), -0.3F * f1 - 0.19F));
-        this.theGillsRight.setYRot(this.lerpTo(this.theGillsRight.getYRot(), -this.theGillsLeft.getYRot()));
-        this.lerpPart(this.theLegBackRight, 2.3561945F - f1 * 0.11F, 0.47123894F, 1.7278761F);
-        this.lerpPart(this.theLegFrontRight, (Mth.HALF_PI * 0.5F) - f1 * 0.2F, 2.042035F, 0.0F);
-        this.applyMirrorLegRotations();
-        this.theTail.setYRot(this.lerpTo(this.theTail.getYRot(), 0.5F * f1));
-        this.theHead.setYRot(this.lerpTo(this.theHead.getYRot(), 0.0F));
-        this.theHead.setYRot(this.lerpTo(this.theHead.getZRot(), 0.0F));
-    }
-
-    private void setupSwimmingAnimation(float ageInTicks, float headPitch) {
-        float f = ageInTicks * 0.33F;
-        float f1 = Mth.sin(f);
-        float f2 = Mth.cos(f);
-        float f3 = 0.13F * f1;
-        this.theAxolotl.setXRot(this.lerpTo(0.1F, this.theAxolotl.getXRot(), headPitch * ((float)Math.PI / 180F) + f3));
-        this.theAxolotl.setYRot(this.lerpTo(this.theAxolotl.getYRot(), 0.0F));
-        this.theHead.setXRot(-f3 * 1.8F);
-        this.theAxolotl.setY(20.0F - (0.2F * f2));
-        this.theGillsTop.setXRot(this.lerpTo(this.theGillsTop.getXRot(), -0.5F * f1 - 0.8F));
-        this.theGillsLeft.setYRot(this.lerpTo(this.theGillsLeft.getYRot(), 0.3F * f1 + 0.9F));
-        this.theGillsRight.setYRot(this.lerpTo(this.theGillsRight.getYRot(), -this.theGillsLeft.getYRot()));
-        this.theTail.setYRot(this.lerpTo(this.theTail.getYRot(), 0.3F * Mth.cos(f * 0.9F)));
-        this.lerpPart(this.theLegBackRight, 1.8849558F, -0.4F * f1, ((float)Math.PI / 2F));
-        this.lerpPart(this.theLegFrontRight, 1.8849558F, -0.2F * f2 - 0.1F, ((float)Math.PI / 2F));
-        this.applyMirrorLegRotations();
-        this.theHead.setYRot(this.lerpTo(this.theHead.getYRot(), 0.0F));
-        this.theHead.setZRot(this.lerpTo(this.theHead.getZRot(), 0.0F));
-    }
-
-    private void setupPlayDeadAnimation(float ageInTicks) {
-        this.lerpPart(this.theLegBackRight, 1.4137167F, 1.0995574F, ((float)Math.PI / 4F));
-        this.lerpPart(this.theLegFrontRight, Mth.HALF_PI * 0.5F, 2.042035F, 0.0F);
-        this.theAxolotl.setXRot(this.lerpTo(this.theAxolotl.getXRot(), -0.15F));
-        float axolotlZRot = this.theAxolotl.getZRot();
-        if (axolotlZRot == 0.0F) {
-            this.theAxolotl.setZRot(ThreadLocalRandom.current().nextBoolean() ? 0.0001F : -0.0001F);
-        } else if (axolotlZRot > 0.0F) {
-            this.theAxolotl.setZRot(this.lerpTo(axolotlZRot, 0.35F));
-        } else {
-            this.theAxolotl.setZRot(this.lerpTo(axolotlZRot, -0.35F));
-        }
-        this.applyMirrorLegRotations();
-        this.theAxolotl.setYRot(this.lerpTo(this.theAxolotl.getYRot(), ageInTicks * Mth.DEG_TO_RAD));
-        this.theHead.setXRot(this.lerpTo(this.theHead.getXRot(), 0.0F));
-        this.theHead.setYRot(this.lerpTo(this.theHead.getYRot(), 0.0F));
-        this.theHead.setZRot(this.lerpTo(this.theHead.getZRot(), 0.0F));
-        this.theTail.setYRot(this.lerpTo(this.theTail.getYRot(), 0.0F));
-        this.lerpPart(this.theGillsTop, 0.0F, 0.0F, 0.0F);
-        this.lerpPart(this.theGillsLeft, 0.0F, 0.0F, 0.0F);
-        this.lerpPart(this.theGillsRight, 0.0F, 0.0F, 0.0F);
-    }
-
-    private void applyMirrorLegRotations() {
-        this.lerpPart(this.theLegBackLeft, this.theLegBackRight.getXRot(), -this.theLegBackRight.getYRot(), -this.theLegBackRight.getZRot());
-        this.lerpPart(this.theLegFrontLeft, this.theLegFrontRight.getXRot(), -this.theLegFrontRight.getYRot(), -this.theLegFrontRight.getZRot());
+        AxolotlRig body = instance.body();
+        body.update(entityIn, this.axolotlModelData);
+        ModAnimators.AXOLOTL.get().animate(instance, this.partLinks, entityIn, ageInTicks, limbSwing, limbSwingAmount, netHeadYaw, headPitch, !body.noAi);
+        this.renderingEntityId = entityIn.getId();
     }
 
     private AxolotlModelData getCreateAxolotlModelData(T enhancedAxolotl) {

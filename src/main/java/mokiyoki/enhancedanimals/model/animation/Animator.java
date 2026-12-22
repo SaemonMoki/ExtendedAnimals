@@ -10,15 +10,19 @@ import java.util.List;
 
 public class Animator<R extends AnimalRig> {
     private static final float MAX_STEP_SECONDS = 0.25F;
+    private static final float MAX_SCALED_SWING_PER_TICK = 1.0F;
+    private static final float LIMB_SWING_JUMP = 5.0F;
 
     private final String name;
     private final StateMachine<R> states;
     private final List<AnimationRule<R>> rules;
+    private final float limbSwingScale;
 
-    private Animator(String name, StateMachine<R> states, List<AnimationRule<R>> rules) {
+    private Animator(String name, StateMachine<R> states, List<AnimationRule<R>> rules, float limbSwingScale) {
         this.name = name;
         this.states = states;
         this.rules = rules;
+        this.limbSwingScale = limbSwingScale;
     }
 
     public static <R extends AnimalRig> Builder<R> builder(String name) {
@@ -44,6 +48,7 @@ public class Animator<R extends AnimalRig> {
 
         //real time since the last frame, capped so a lag spike doesn't make everything jump
         float deltaSeconds = Float.isNaN(instance.lastAge) ? 0.0F : Mth.clamp((ageInTicks - instance.lastAge) / 20.0F, 0.0F, MAX_STEP_SECONDS);
+        float deltaTicks = deltaSeconds * 20.0F;
         instance.lastAge = ageInTicks;
         deltaSeconds *= AnimationDebug.timeScale();
         instance.clock += deltaSeconds;
@@ -53,6 +58,9 @@ public class Animator<R extends AnimalRig> {
             instance.fakeLimbSwing += deltaSeconds * 20.0F * fakeSwingAmount;
             limbSwing = instance.fakeLimbSwing;
             limbSwingAmount = fakeSwingAmount;
+        } else if (this.limbSwingScale != 1.0F) {
+            limbSwing = scaledLimbSwing(instance, limbSwing, deltaTicks);
+            limbSwingAmount = Math.min(limbSwingAmount * this.limbSwingScale, MAX_SCALED_SWING_PER_TICK);
         }
 
         R body = instance.body;
@@ -110,6 +118,15 @@ public class Animator<R extends AnimalRig> {
         body.fitLegsToGround(instance.result, instance.rest, status);
         partLinks.apply(instance.result);
         return instance.result;
+    }
+
+    private float scaledLimbSwing(AnimationInstance<R> instance, float limbSwing, float deltaTicks) {
+        float advanced = limbSwing - instance.lastRawLimbSwing;
+        if (!Float.isNaN(instance.lastRawLimbSwing) && advanced >= 0.0F && advanced < LIMB_SWING_JUMP) {
+            instance.scaledLimbSwing += Math.min(advanced * this.limbSwingScale, MAX_SCALED_SWING_PER_TICK * deltaTicks);
+        }
+        instance.lastRawLimbSwing = limbSwing;
+        return instance.scaledLimbSwing;
     }
 
     private void updatePlayback(AnimationRule<R> rule, PlayProgress play, R body, AnimalStatus status, float deltaSeconds) {
@@ -176,6 +193,7 @@ public class Animator<R extends AnimalRig> {
         private final String name;
         private StateMachine<R> states;
         private final List<AnimationRule<R>> rules = new ArrayList<>();
+        private float limbSwingScale = 1.0F;
 
         private Builder(String name) {
             this.name = name;
@@ -186,13 +204,18 @@ public class Animator<R extends AnimalRig> {
             return this;
         }
 
+        public Builder<R> limbSwingScale(float limbSwingScale) {
+            this.limbSwingScale = limbSwingScale;
+            return this;
+        }
+
         public Builder<R> rule(AnimationRule<R> rule) {
             this.rules.add(rule);
             return this;
         }
 
         public Animator<R> build() {
-            return new Animator<>(this.name, this.states, Collections.unmodifiableList(new ArrayList<>(this.rules)));
+            return new Animator<>(this.name, this.states, Collections.unmodifiableList(new ArrayList<>(this.rules)), this.limbSwingScale);
         }
     }
 }

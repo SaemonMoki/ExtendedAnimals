@@ -49,6 +49,6 @@ The two rules cross-fade over about 0.3 s, but their footfalls are timed differe
 ## Missing features
 
 - **Flat ground only:** legs fit to a fixed `GROUND_Y`, so hooves float or sink on stairs, slabs and slopes. There is no terrain probing yet.
-- **Three animals:** only chickens, cows and pigs use the framework. The other animals are still on the old per-model code.
+- **Eight animals:** chickens, cows, pigs, sheep, llamas, turtles, axolotls and rabbits use the framework. Horses are still on the old per-model code.
 - **No tests in the repo:** the randomized `Pose` equivalence test only existed in a scratch folder. It's worth adding as a unit test.
 - **Missing cow behaviours:** no reaction to being hit, no turning on the spot, and no swimming. The walk plays in water with legs fitted to an imaginary floor.

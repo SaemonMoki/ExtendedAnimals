@@ -39,6 +39,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LerpingModel;
 import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -73,6 +74,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.NonNullList;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
@@ -130,6 +132,9 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     private static final int DRYING_DRIP_CHANCE_MULTIPLIER = 3;
     public static final int SOAKED_WET_TICKS = 800;
     public static final int DRYING_WET_TICKS = 280;
+    private static final byte WASHED_EVENT = 15;
+    private static final int WASH_TICKS = 16;
+    private static final float WASH_DRIP_DENSITY = 14.0F;
     private static final int DRY_MUD_TICKS = 2400;
     private static final int DIRTY_CHANCE = 600;
     private static final int DUSTY_CHANCE = 150;
@@ -183,6 +188,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     private int earTwitch = 0;
     private WetnessEffect wetness = WetnessEffect.DRY;
     private int wetTicks;
+    private int washTicks;
 
     //Parent
 //    protected EnhancedAnimalAbstract parent = null;
@@ -1148,6 +1154,32 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
                 spawnDripParticle();
             }
         }
+
+        if (this.washTicks > 0) {
+            this.washTicks--;
+            spawnWashParticles();
+        }
+    }
+
+    private void spawnWashParticles() {
+        float width = this.getBbWidth();
+        float height = this.getBbHeight();
+        float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
+        float sin = Mth.sin(yaw);
+        float cos = Mth.cos(yaw);
+        int count = Mth.ceil(width * height * WASH_DRIP_DENSITY);
+
+        for (int i = 0; i < count; i++) {
+            boolean overBack = this.random.nextInt(3) == 0;
+            double along = (this.random.nextDouble() - 0.5D) * width * 1.5D;
+            double across = overBack ? (this.random.nextDouble() - 0.5D) * width : (this.random.nextBoolean() ? 0.5D : -0.5D) * width * (0.9D + this.random.nextDouble() * 0.2D);
+            double up = height * (overBack ? 1.0D + this.random.nextDouble() * 0.3D : 0.7D + this.random.nextDouble() * 0.3D);
+            this.level.addParticle(ModParticles.WATER_DRIP.get(),
+                    this.getX() + across * cos - along * sin,
+                    this.getY() + up,
+                    this.getZ() + across * sin + along * cos,
+                    0.0D, 0.0D, 0.0D);
+        }
     }
 
     private void spawnDripParticle() {
@@ -1357,6 +1389,21 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
                 }
             }
 
+        }
+
+        if (itemStack.is(Items.WATER_BUCKET) && !hand.equals(InteractionHand.OFF_HAND)) {
+            if (!this.level.isClientSide) {
+                if (!entityPlayer.getAbilities().instabuild) {
+                    entityPlayer.setItemInHand(hand, new ItemStack(Items.BUCKET));
+                }
+                setEnvironmentEffect(EnvironmentEffect.CLEAN);
+                this.level.broadcastEntityEvent(this, WASHED_EVENT);
+            } else {
+                this.wetness = WetnessEffect.WET;
+                this.wetTicks = SOAKED_WET_TICKS + DRYING_WET_TICKS;
+            }
+
+            return InteractionResult.SUCCESS;
         }
 
         if (this.level.isClientSide) {
@@ -2042,6 +2089,8 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     public void handleEntityEvent(byte id) {
         if (id == 10) {
             this.animalEatingTimer = 40;
+        } else if (id == WASHED_EVENT) {
+            this.washTicks = WASH_TICKS;
         } else {
             super.handleEntityEvent(id);
         }

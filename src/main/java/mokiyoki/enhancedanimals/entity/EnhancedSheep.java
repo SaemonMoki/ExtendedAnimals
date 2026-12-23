@@ -251,15 +251,6 @@ public class EnhancedSheep extends EnhancedAnimalChestedAbstract implements net.
     }
 
     @Override
-    protected void usePlayerItem(Player player, InteractionHand hand, ItemStack itemStack) {
-        if (itemStack.is(Items.WATER_BUCKET) && this.getFleeceDyeColour() != DyeColor.WHITE) {
-            player.setItemInHand(hand, new ItemStack(Items.BUCKET));
-        } else {
-            super.usePlayerItem(player, hand, itemStack);
-        }
-    }
-
-    @Override
     public void aiStep() {
         super.aiStep();
 
@@ -1160,10 +1151,6 @@ public class EnhancedSheep extends EnhancedAnimalChestedAbstract implements net.
 
             } else if (item == Items.WATER_BUCKET && this.getFleeceDyeColour() != DyeColor.WHITE) {
                 this.setFleeceDyeColour(DyeColor.WHITE);
-                if (!entityPlayer.getAbilities().instabuild) {
-                    entityPlayer.setItemInHand(hand, new ItemStack(Items.BUCKET));
-                }
-                return InteractionResult.SUCCESS;
             } else if (item instanceof DyeItem) {
                 DyeColor enumdyecolor = ((DyeItem)item).getDyeColor();
                 if (enumdyecolor != this.getFleeceDyeColour()) {

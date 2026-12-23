@@ -1,5 +1,5 @@
 {
-  "parent": "eanimod:husbandry/colours_to_dye_for",
+  "parent": "eanimod:husbandry/root",
   "display": {
     "icon": {
       "item": "minecraft:water_bucket"
@@ -23,7 +23,7 @@
           "items": ["minecraft:water_bucket"]
         },
         "entity": {
-          "type": "eanimod:enhanced_sheep"
+          "type": "#eanimod:genetic_animals"
         }
       }
     }

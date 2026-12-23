@@ -1,5 +1,5 @@
 {
-  "parent": "eanimod:husbandry/root",
+  "parent": "eanimod:husbandry/sheep/discovery",
   "display": {
     "icon": {
       "item": "minecraft:red_dye"

@@ -33,20 +33,18 @@ public class ModelEnhancedAxolotlEgg<T extends EnhancedAxolotlEgg> extends Entit
         super(renderType);
         this.root = modelPart;
         this.egg = modelPart.getChild("egg");
-        this.embryo = modelPart.getChild("embryo");
-        this.root.children.put("egg", this.egg);
-        this.egg.children.put("embryo", this.embryo);
+        this.embryo = this.egg.getChild("embryo");
     }
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
-        partdefinition.addOrReplaceChild("egg",
+        PartDefinition egg = partdefinition.addOrReplaceChild("egg",
             CubeListBuilder.create()
                     .texOffs(0, 0).addBox(-3.0F, -3.0F, -3.0F, 6, 6, 6)
             , PartPose.ZERO
         );
-        partdefinition.addOrReplaceChild("embryo",
+        egg.addOrReplaceChild("embryo",
                 CubeListBuilder.create()
                         .texOffs(0, 12).addBox(-2.0F, -2.0F, -2.0F, 4, 4, 4)
                 , PartPose.ZERO

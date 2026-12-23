@@ -450,5 +450,21 @@
   "eanimod.advancements.husbandry.loose_hay.title": "Loose Hay",
   "eanimod.advancements.husbandry.loose_hay.description": "Cut open a hay bale with shears, an axe or a sword so animals can eat from it",
   "eanimod.advancements.husbandry.hands_full.title": "Hands Full",
-  "eanimod.advancements.husbandry.hands_full.description": "Pick up an animal by pressing %s with empty hands"
+  "eanimod.advancements.husbandry.hands_full.description": "Pick up an animal by pressing %s with empty hands",
+  "eanimod.advancements.husbandry.axolotl.discovery.title": "",
+  "eanimod.advancements.husbandry.axolotl.discovery.description": "",
+  "eanimod.advancements.husbandry.chicken.discovery.title": "That's Not A Duck!",
+  "eanimod.advancements.husbandry.chicken.discovery.description": "Spot your first chicken.",
+  "eanimod.advancements.husbandry.cow.discovery.title": "",
+  "eanimod.advancements.husbandry.cow.discovery.description": "",
+  "eanimod.advancements.husbandry.llama.discovery.title": "",
+  "eanimod.advancements.husbandry.llama.discovery.description": "",
+  "eanimod.advancements.husbandry.pig.discovery.title": "",
+  "eanimod.advancements.husbandry.pig.discovery.description": "",
+  "eanimod.advancements.husbandry.rabbit.discovery.title": "",
+  "eanimod.advancements.husbandry.rabbit.discovery.description": "",
+  "eanimod.advancements.husbandry.sheep.discovery.title": "",
+  "eanimod.advancements.husbandry.sheep.discovery.description": "",
+  "eanimod.advancements.husbandry.turtle.discovery.title": "",
+  "eanimod.advancements.husbandry.turtle.discovery.description": ""
 }

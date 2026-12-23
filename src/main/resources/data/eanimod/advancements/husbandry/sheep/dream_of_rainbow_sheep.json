@@ -1,5 +1,5 @@
 {
-  "parent": "eanimod:husbandry/colours_to_dye_for",
+  "parent": "eanimod:husbandry/sheep/colours_to_dye_for",
   "display": {
     "icon": {
       "item": "minecraft:red_dye"

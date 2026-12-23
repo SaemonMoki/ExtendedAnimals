@@ -1,5 +1,5 @@
 {
-  "parent": "eanimod:husbandry/root",
+  "parent": "eanimod:husbandry/general",
   "display": {
     "icon": {
       "item": "eanimod:unboundhay_block"

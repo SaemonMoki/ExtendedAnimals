@@ -1,0 +1,28 @@
+{
+  "parent": "eanimod:husbandry/root",
+  "display": {
+    "icon": {
+      "item": "eanimod:collar_basic_leather"
+    },
+    "title": {
+      "translate": "eanimod.advancements.husbandry.animals.title"
+    },
+    "description": {
+      "translate": ""
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "animals": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "animals"
+    ]
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "parent": "eanimod:husbandry/inventoried",
+  "parent": "eanimod:husbandry/equipment",
   "display": {
     "icon": {
       "item": "eanimod:saddle_basicpomel_leather"

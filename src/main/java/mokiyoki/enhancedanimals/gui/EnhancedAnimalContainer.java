@@ -1,17 +1,20 @@
 package mokiyoki.enhancedanimals.gui;
 
 import mokiyoki.enhancedanimals.entity.EnhancedAnimalAbstract;
+import mokiyoki.enhancedanimals.init.ModCriteriaTriggers;
 import mokiyoki.enhancedanimals.items.CustomizableBridle;
 import mokiyoki.enhancedanimals.items.CustomizableCollar;
 import mokiyoki.enhancedanimals.items.CustomizableSaddleEnglish;
 import mokiyoki.enhancedanimals.items.CustomizableSaddleVanilla;
 import mokiyoki.enhancedanimals.items.CustomizableSaddleWestern;
 import mokiyoki.enhancedanimals.util.EnhancedAnimalInfo;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +23,8 @@ import net.minecraft.world.item.Items;
 import static mokiyoki.enhancedanimals.util.handlers.EventRegistry.ENHANCED_ANIMAL_CONTAINER;
 
 public class EnhancedAnimalContainer extends AbstractContainerMenu {
+    private static final int LAST_EQUIPMENT_SLOT = 6;
+
     private Container inventory;
     public EnhancedAnimalAbstract enhancedAnimal;
     public EnhancedAnimalInfo animalInfo;
@@ -411,6 +416,34 @@ public class EnhancedAnimalContainer extends AbstractContainerMenu {
             return true;
         }
         return false;
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        if (!(player instanceof ServerPlayer serverPlayer)) {
+            super.clicked(slotId, button, clickType, player);
+            return;
+        }
+
+        ItemStack[] previousEquipment = new ItemStack[LAST_EQUIPMENT_SLOT + 1];
+        for (int i = 0; i <= LAST_EQUIPMENT_SLOT; i++) {
+            previousEquipment[i] = this.inventory.getItem(i).copy();
+        }
+
+        super.clicked(slotId, button, clickType, player);
+
+        for (int i = 0; i <= LAST_EQUIPMENT_SLOT; i++) {
+            ItemStack equipment = this.inventory.getItem(i);
+            if (ItemStack.matches(previousEquipment[i], equipment)) {
+                continue;
+            }
+            if (!previousEquipment[i].isEmpty()) {
+                ModCriteriaTriggers.UNEQUIPPED_ANIMAL.trigger(serverPlayer, this.enhancedAnimal, previousEquipment[i]);
+            }
+            if (!equipment.isEmpty()) {
+                ModCriteriaTriggers.EQUIPPED_ANIMAL.trigger(serverPlayer, this.enhancedAnimal, equipment);
+            }
+        }
     }
 
     public ItemStack quickMoveStack(Player playerIn, int index) {

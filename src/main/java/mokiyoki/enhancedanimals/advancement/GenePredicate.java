@@ -28,6 +28,18 @@ public record GenePredicate(int gene, List<MinMaxBounds.Ints> alleles) {
         return (wanted.matches(first) && otherWanted.matches(second)) || (wanted.matches(second) && otherWanted.matches(first));
     }
 
+    public int count(int[] genes, boolean hasTwoAlleles) {
+        if (!this.matches(genes)) {
+            return 0;
+        }
+        if (this.alleles.size() == 2 || !hasTwoAlleles) {
+            return 1;
+        }
+
+        MinMaxBounds.Ints wanted = this.alleles.get(0);
+        return wanted.matches(genes[this.gene]) && wanted.matches(genes[this.gene + 1]) ? 2 : 1;
+    }
+
     public static List<GenePredicate> listFromJson(JsonObject json, String key) {
         List<GenePredicate> predicates = new ArrayList<>();
         if (json.has(key)) {

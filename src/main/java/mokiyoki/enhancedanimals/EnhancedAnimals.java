@@ -140,6 +140,7 @@ public class EnhancedAnimals {
         ModMemoryModuleTypes.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModDataSerializers.register(FMLJavaModLoadingContext.get().getModEventBus());
         ModLootConditions.register(FMLJavaModLoadingContext.get().getModEventBus());
+        ModLootNumberProviders.register(FMLJavaModLoadingContext.get().getModEventBus());
 
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setupCauldronInteractions);
     }

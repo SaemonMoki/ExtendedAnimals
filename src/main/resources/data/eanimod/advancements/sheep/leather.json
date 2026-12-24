@@ -16,7 +16,7 @@
     "hidden": false
   },
   "criteria": {
-    "killed_sheep": {
+    "killed_leather_sheep": {
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
         "entity": [
@@ -26,26 +26,23 @@
               "type": "eanimod:enhanced_sheep"
             },
             "entity": "this"
-          }
-        ]
-      }
-    },
-    "leather_sheep_0": {
-      "trigger": "minecraft:player_killed_entity",
-      "conditions": {
-        "entity": [
+          },
           {
-            "condition": "eanimod:genetics",
-            "autosomal": [
-              {"gene": 20, "alleles": [1,1]},
-              {"gene": 22, "alleles": [1,1]},
-              {"gene": 24, "alleles": [1,1]},
-              {"gene": 26, "alleles": [1,1]},
-              {"gene": 28, "alleles": [1,1]},
-              {"gene": 30, "alleles": [1,1]},
-              {"gene": 32, "alleles": [1,1]},
-              {"gene": 34, "alleles": [1,1]}
-            ]
+            "condition": "minecraft:value_check",
+            "value": {
+              "type": "eanimod:gene_count",
+              "autosomal": [
+                {"gene": 20, "alleles": [2]},
+                {"gene": 22, "alleles": [2]},
+                {"gene": 24, "alleles": [2]},
+                {"gene": 26, "alleles": [2]},
+                {"gene": 28, "alleles": [2]},
+                {"gene": 30, "alleles": [2]},
+                {"gene": 32, "alleles": [2]},
+                {"gene": 34, "alleles": [2, 2]}
+              ]
+            },
+            "range": {"max": 4}
           }
         ]
       }
@@ -53,10 +50,7 @@
   },
   "requirements": [
     [
-      "killed_sheep"
-    ],
-    [
-      "leather_sheep_0"
+      "killed_leather_sheep"
     ]
   ]
 }

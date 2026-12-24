@@ -40,8 +40,8 @@ public record GeneticsCondition(Target target, List<GenePredicate> autosomal, Li
 
     @Override
     public boolean test(LootContext context) {
-        Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
-        if (entity == null || !(this.target.find(entity) instanceof EnhancedAnimalAbstract animal)) {
+        EnhancedAnimalAbstract animal = this.target.findAnimal(context);
+        if (animal == null) {
             return false;
         }
 
@@ -52,7 +52,7 @@ public record GeneticsCondition(Target target, List<GenePredicate> autosomal, Li
                 && this.sexlinked.stream().allMatch(gene -> gene.matches(sexlinkedGenes));
     }
 
-    private static boolean hasTwoSexlinkedAlleles(EnhancedAnimalAbstract animal) {
+    static boolean hasTwoSexlinkedAlleles(EnhancedAnimalAbstract animal) {
         return !(animal instanceof EnhancedChicken && animal.getOrSetIsFemale());
     }
 
@@ -60,6 +60,12 @@ public record GeneticsCondition(Target target, List<GenePredicate> autosomal, Li
         THIS,
         VEHICLE,
         LOOKING_AT;
+
+        @Nullable
+        EnhancedAnimalAbstract findAnimal(LootContext context) {
+            Entity entity = context.getParamOrNull(LootContextParams.THIS_ENTITY);
+            return entity != null && this.find(entity) instanceof EnhancedAnimalAbstract animal ? animal : null;
+        }
 
         @Nullable
         private Entity find(Entity entity) {
@@ -81,7 +87,7 @@ public record GeneticsCondition(Target target, List<GenePredicate> autosomal, Li
             return animal;
         }
 
-        private static Target byName(String name) {
+        static Target byName(String name) {
             for (Target target : values()) {
                 if (target.serializedName().equals(name)) {
                     return target;
@@ -90,7 +96,7 @@ public record GeneticsCondition(Target target, List<GenePredicate> autosomal, Li
             throw new JsonSyntaxException("Unknown genetics target '" + name + "'");
         }
 
-        private String serializedName() {
+        String serializedName() {
             return this.name().toLowerCase(Locale.ROOT);
         }
     }

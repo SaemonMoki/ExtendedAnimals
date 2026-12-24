@@ -5,10 +5,10 @@
       "item": "minecraft:emerald_block"
     },
     "title": {
-      "translate": "eanimod.advancements.trading.title"
+      "translate": "eanimod.advancements.full_wardrobe.title"
     },
     "description": {
-      "translate": "eanimod.advancements.trading.description"
+      "translate": "eanimod.advancements.full_wardrobe.description"
     },
     "frame": "challenge",
     "show_toast": true,
@@ -16,147 +16,683 @@
     "hidden": false
   },
   "criteria": {
-    "collar_basic_cloth_ironring": {
-      "trigger": "minecraft:villager_trade",
+    "collar_basic_cloth": {
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
+              "eanimod:collar_basic_cloth"
+            ]
+          }
+        ]
+      }
+    },
+    "collar_basic_cloth_ironring": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
           "eanimod:collar_basic_cloth_ironring"
+        ]
+          }
         ]
       }
     },
     "collar_basic_cloth_goldring": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:collar_basic_cloth_goldring"
+        ]
+          }
         ]
       }
     },
     "collar_basic_cloth_diamondring": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:collar_basic_cloth_diamondring"
+        ]
+          }
+        ]
+      }
+    },"collar_basic_leather": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eanimod:collar_basic_leather"
+            ]
+          }
         ]
       }
     },
     "collar_basic_leather_ironring": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:collar_basic_leather_ironring"
+        ]
+          }
         ]
       }
     },
     "collar_basic_leather_goldring": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:collar_basic_leather_goldring"
+        ]
+          }
         ]
       }
     },
     "collar_basic_leather_diamondring": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:collar_basic_leather_diamondring"
+        ]
+          }
         ]
       }
     },
     "collar_basic_cloth_ironbell": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:collar_basic_cloth_ironbell"
+        ]
+          }
         ]
       }
     },
     "collar_basic_cloth_goldbell": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:collar_basic_cloth_goldbell"
+        ]
+          }
         ]
       }
     },
     "collar_basic_cloth_diamondbell": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:collar_basic_cloth_diamondbell"
+        ]
+          }
         ]
       }
     },
     "collar_basic_leather_ironbell": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:collar_basic_leather_ironbell"
+        ]
+          }
         ]
       }
     },
     "collar_basic_leather_goldbell": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:collar_basic_leather_goldbell"
+        ]
+          }
         ]
       }
     },
     "collar_basic_leather_diamondbell": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:collar_basic_leather_diamondbell"
+        ]
+          }
         ]
       }
     },
-    "bridle_basic_cloth_gold": {
-      "trigger": "minecraft:villager_trade",
+    "bridle_basic_cloth": {
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
-          "eanimod:bridle_basic_cloth_gold"
+          {
+            "items": [
+              "eanimod:bridle_basic_cloth"
+            ]
+          }
+        ]
+      }
+    },"bridle_basic_cloth_gold": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eanimod:bridle_basic_cloth_gold"
+            ]
+          }
         ]
       }
     },
     "bridle_basic_cloth_diamond": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:bridle_basic_cloth_diamond"
+        ]
+          }
+        ]
+      }
+    },
+    "bridle_basic_leather": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eanimod:bridle_basic_leather"
+            ]
+          }
         ]
       }
     },
     "bridle_basic_leather_gold": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:bridle_basic_leather_gold"
+        ]
+          }
         ]
       }
     },
     "bridle_basic_leather_diamond": {
-      "trigger": "minecraft:villager_trade",
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
+          {
+            "items": [
           "eanimod:bridle_basic_leather_diamond"
+        ]
+          }
         ]
       }
     },
-    "saddle": {
-      "trigger": "minecraft:villager_trade",
+    "saddle_basic_cloth": {
+      "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
-          "eanimod:basic_cloth_collar"
+          {
+            "items": [
+          "eanimod:saddle_basic_cloth"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basic_cloth_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basic_cloth_diamond"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basic_cloth_gold": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basic_cloth_gold"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basic_cloth_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basic_cloth_wood"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basic_leather": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basic_leather"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basic_leather_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basic_leather_diamond"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basic_leather_gold": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basic_leather_gold"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basic_leather_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basic_leather_wood"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basic_leatherclothseat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basic_leatherclothseat"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basic_leatherclothseat_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basic_leatherclothseat_diamond"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basic_leatherclothseat_gold": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basic_leatherclothseat_gold"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basic_leatherclothseat_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basic_leatherclothseat_wood"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_cloth": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_cloth"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_cloth_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_cloth_diamond"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_cloth_gold": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_cloth_gold"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_cloth_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_cloth_wood"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_leather": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_leather"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_leather_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_leather_diamond"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_leather_gold": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_leather_gold"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_leather_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_leather_wood"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_leatherclothseat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_leatherclothseat"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_leatherclothseat_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_leatherclothseat_diamond"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_leatherclothseat_gold": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_leatherclothseat_gold"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_basicpomel_leatherclothseat_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_basicpomel_leatherclothseat_wood"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_cloth": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_cloth"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_cloth_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_cloth_diamond"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_cloth_gold": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_cloth_gold"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_cloth_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_cloth_wood"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_leather": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_leather"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_leather_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_leather_diamond"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_leather_gold": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_leather_gold"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_leather_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_leather_wood"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_leatherclothseat": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_leatherclothseat"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_leatherclothseat_diamond": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_leatherclothseat_diamond"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_leatherclothseat_gold": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_leatherclothseat_gold"
+        ]
+          }
+        ]
+      }
+    },
+    "saddle_english_leatherclothseat_wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+          "eanimod:saddle_english_leatherclothseat_wood"
+        ]
+          }
         ]
       }
     }
   },
   "requirements": [
+    ["collar_basic_cloth"],
     ["collar_basic_cloth_ironring"],
     ["collar_basic_cloth_goldring"],
     ["collar_basic_cloth_diamondring"],
+    ["collar_basic_leather"],
     ["collar_basic_leather_ironring"],
     ["collar_basic_leather_goldring"],
     ["collar_basic_leather_diamondring"],
@@ -166,12 +702,47 @@
     ["collar_basic_leather_ironbell"],
     ["collar_basic_leather_goldbell"],
     ["collar_basic_leather_diamondbell"],
-    
+    ["bridle_basic_cloth"],
     ["bridle_basic_cloth_gold"],
     ["bridle_basic_cloth_diamond"],
+    ["bridle_basic_leather"],
     ["bridle_basic_leather_gold"],
     ["bridle_basic_leather_diamond"],
-    
-    ["bridle_basic_leather_diamond"]
+    ["saddle_basic_cloth"],
+    ["saddle_basic_cloth_diamond"],
+    ["saddle_basic_cloth_gold"],
+    ["saddle_basic_cloth_wood"],
+    ["saddle_basic_leather"],
+    ["saddle_basic_leather_diamond"],
+    ["saddle_basic_leather_gold"],
+    ["saddle_basic_leather_wood"],
+    ["saddle_basic_leatherclothseat"],
+    ["saddle_basic_leatherclothseat_diamond"],
+    ["saddle_basic_leatherclothseat_gold"],
+    ["saddle_basic_leatherclothseat_wood"],
+    ["saddle_basicpomel_cloth"],
+    ["saddle_basicpomel_cloth_diamond"],
+    ["saddle_basicpomel_cloth_gold"],
+    ["saddle_basicpomel_cloth_wood"],
+    ["saddle_basicpomel_leather"],
+    ["saddle_basicpomel_leather_diamond"],
+    ["saddle_basicpomel_leather_gold"],
+    ["saddle_basicpomel_leather_wood"],
+    ["saddle_basicpomel_leatherclothseat"],
+    ["saddle_basicpomel_leatherclothseat_diamond"],
+    ["saddle_basicpomel_leatherclothseat_gold"],
+    ["saddle_basicpomel_leatherclothseat_wood"],
+    ["saddle_english_cloth"],
+    ["saddle_english_cloth_diamond"],
+    ["saddle_english_cloth_gold"],
+    ["saddle_english_cloth_wood"],
+    ["saddle_english_leather"],
+    ["saddle_english_leather_diamond"],
+    ["saddle_english_leather_gold"],
+    ["saddle_english_leather_wood"],
+    ["saddle_english_leatherclothseat"],
+    ["saddle_english_leatherclothseat_diamond"],
+    ["saddle_english_leatherclothseat_gold"],
+    ["saddle_english_leatherclothseat_wood"]
   ]
 }

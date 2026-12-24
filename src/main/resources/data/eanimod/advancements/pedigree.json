@@ -1,0 +1,74 @@
+{
+  "parent": "eanimod:inventoried",
+  "display": {
+    "icon": {
+      "item": "minecraft:writable_book"
+    },
+    "title": {
+      "translate": "eanimod.advancements.pedigree.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.pedigree.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "opened_gui": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "player": {
+          "flags": {
+            "is_sneaking": true
+          }
+        },
+        "entity": {
+          "type": "#eanimod:genetic_animals"
+        }
+      }
+    },
+    "has_named_parents": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "player": [
+          {
+            "condition": "minecraft:inverted",
+            "term": [
+              {
+                "condition": "minecraft:alternative",
+                "terms": [
+                  {
+                    "condition": "minecraft:entity_properties",
+                    "entity": "this",
+                    "predicate": {
+                      "type": "#eanimod:genetic_animals",
+                      "nbt": "{SireName:???}"
+                    }
+                  },
+                  {
+                    "condition": "minecraft:entity_properties",
+                    "entity": "this",
+                    "predicate": {
+                      "type": "#eanimod:genetic_animals",
+                      "nbt": "{DamName:???}"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "opened_gui"
+    ],
+    [
+      "has_named_parents"
+    ]
+  ]
+}

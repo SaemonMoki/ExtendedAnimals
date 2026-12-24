@@ -18,6 +18,7 @@ import mokiyoki.enhancedanimals.entity.EnhancedTurtle;
 import mokiyoki.enhancedanimals.capability.carry.CarryCapabilityProvider;
 import mokiyoki.enhancedanimals.init.FoodSerialiser;
 import mokiyoki.enhancedanimals.init.ModBlocks;
+import mokiyoki.enhancedanimals.init.ModCriteriaTriggers;
 import mokiyoki.enhancedanimals.init.ModItems;
 import mokiyoki.enhancedanimals.init.ModTags;
 import mokiyoki.enhancedanimals.network.CarrySyncPacket;
@@ -35,7 +36,9 @@ import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.monster.Drowned;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -713,6 +716,21 @@ public class EventSubscriber {
             //a stale "carrying" render from a previous tracking session if the item was dropped while untracked
             carryingPlayer.getCapability(CarryCapabilityProvider.CARRY_CAP).ifPresent(cap ->
                     EnhancedAnimals.channel.send(PacketDistributor.PLAYER.with(() -> trackingPlayer), new CarrySyncPacket(carryingPlayer.getId(), cap.getCarried())));
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.NORMAL)
+    public void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
+        if (event.getPlayer() instanceof ServerPlayer serverPlayer && event.getInventory() instanceof CraftingContainer craftingGrid) {
+            serverPlayer.level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, craftingGrid, serverPlayer.level).ifPresent(recipe -> {
+                List<ItemStack> ingredients = new ArrayList<>();
+                for (int i = 0; i < craftingGrid.getContainerSize(); i++) {
+                    if (!craftingGrid.getItem(i).isEmpty()) {
+                        ingredients.add(craftingGrid.getItem(i));
+                    }
+                }
+                ModCriteriaTriggers.RECIPE_CRAFTED.trigger(serverPlayer, recipe.getId(), ingredients);
+            });
         }
     }
 

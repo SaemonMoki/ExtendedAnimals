@@ -134,13 +134,13 @@ public class LlamaRig extends AnimalRig {
         float freeLegs = freeLegs(pose);
         this.lastFreeLegs = freeLegs;
         float planted = 1.0F - freeLegs;
-        solveLeg(pose, rest, SHOULDER_FRONT_LEFT, UPPER_LEG_FRONT_LEFT, LOWER_LEG_FRONT_LEFT, TOE_FRONT_LEFT, FOOT_TARGET_FRONT_LEFT, TwoBoneIK.Bend.KNEE_FORWARD, this.frontLeft, planted);
-        solveLeg(pose, rest, SHOULDER_FRONT_RIGHT, UPPER_LEG_FRONT_RIGHT, LOWER_LEG_FRONT_RIGHT, TOE_FRONT_RIGHT, FOOT_TARGET_FRONT_RIGHT, TwoBoneIK.Bend.KNEE_FORWARD, this.frontRight, planted);
-        solveLeg(pose, rest, HIP_BACK_LEFT, UPPER_LEG_BACK_LEFT, LOWER_LEG_BACK_LEFT, TOE_BACK_LEFT, FOOT_TARGET_BACK_LEFT, TwoBoneIK.Bend.KNEE_BACKWARD, this.backLeft, planted);
-        solveLeg(pose, rest, HIP_BACK_RIGHT, UPPER_LEG_BACK_RIGHT, LOWER_LEG_BACK_RIGHT, TOE_BACK_RIGHT, FOOT_TARGET_BACK_RIGHT, TwoBoneIK.Bend.KNEE_BACKWARD, this.backRight, planted);
+        solveLeg(pose, rest, SHOULDER_FRONT_LEFT, UPPER_LEG_FRONT_LEFT, LOWER_LEG_FRONT_LEFT, FOOT_TARGET_FRONT_LEFT, TwoBoneIK.Bend.KNEE_FORWARD, this.frontLeft, planted);
+        solveLeg(pose, rest, SHOULDER_FRONT_RIGHT, UPPER_LEG_FRONT_RIGHT, LOWER_LEG_FRONT_RIGHT, FOOT_TARGET_FRONT_RIGHT, TwoBoneIK.Bend.KNEE_FORWARD, this.frontRight, planted);
+        solveLeg(pose, rest, HIP_BACK_LEFT, UPPER_LEG_BACK_LEFT, LOWER_LEG_BACK_LEFT, FOOT_TARGET_BACK_LEFT, TwoBoneIK.Bend.KNEE_BACKWARD, this.backLeft, planted);
+        solveLeg(pose, rest, HIP_BACK_RIGHT, UPPER_LEG_BACK_RIGHT, LOWER_LEG_BACK_RIGHT, FOOT_TARGET_BACK_RIGHT, TwoBoneIK.Bend.KNEE_BACKWARD, this.backRight, planted);
     }
 
-    private void solveLeg(Pose pose, Pose rest, Joint pivot, Joint upper, Joint lower, Joint toe, Joint target, TwoBoneIK.Bend bend, TwoBoneIK.Result result, float planted) {
+    private void solveLeg(Pose pose, Pose rest, Joint pivot, Joint upper, Joint lower, Joint target, TwoBoneIK.Bend bend, TwoBoneIK.Result result, float planted) {
         float pivotHeight = legPivotHeight(pivot);
 
         float roll = pose.zRot(ROOT);
@@ -181,8 +181,6 @@ public class LlamaRig extends AnimalRig {
         pose.set(upper, Motion.ROTATE_X, pose.xRot(upper) + (upperAngle - rest.xRot(upper)) * planted);
         pose.set(upper, Motion.ROTATE_Z, pose.zRot(upper) + splay * planted);
         pose.set(lower, Motion.ROTATE_X, pose.xRot(lower) + (kneeAngle - rest.xRot(lower)) * planted);
-        float legTilt = pitch + pose.xRot(upper) + pose.xRot(lower);
-        pose.set(toe, Motion.ROTATE_X, pose.xRot(toe) - legTilt * planted);
 
         float sideX = pose.x(pivot) + pose.x(target) + (pose.x(pivot) > 0.0F ? 1.5F : -1.5F);
         markDebugPoint(ROOT, sideX, targetY, targetZ);

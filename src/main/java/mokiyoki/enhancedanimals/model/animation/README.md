@@ -420,23 +420,21 @@ Sheep-only traits are fields on `SheepRig` (`phenotype`, `sleeping`, `grazing`, 
 
 **Model layout:** like the sheep, the legs hang from `bLlama` (`ROOT`) through shoulder and hip pivots (`bShoulderFL/FR`, `bHipBL/BR`), with each leg's pivot in the middle of the leg. The leg cubes, wool layers and toes are where they always were, so the standing llama looks the same as before. The toes (`bToe*`) are joints too.
 
-**How llamas move (what the animations are based on):** camelids walk in a lateral sequence: each hind foot is followed by the front foot on the same side. When they speed up they pace, moving both legs on one side almost together, which makes the body sway side to side. They rest in kush, lying on the chest with all four legs folded underneath. Llamas carry the head high and steady. A threatened llama holds its head up, pins its ears back and lifts its tail a little. That posture isn't animated yet.
+**How llamas move:** they use the same walk as cows, pigs and sheep, at every speed (like pigs and sheep, there is no separate run). They rest in kush, lying on the chest with all four legs folded underneath. A threatened llama holds its head up, pins its ears back and lifts its tail a little. That posture isn't animated yet.
 
 **Stride speed:** the walk's clock is vanilla's limb swing, which grows with distance walked. A wandering llama is slow (movement speed 0.175), so its real limb swing is only about 0.26 a tick, which made the stride cycle slowly and stay short. `LlamaAnimations` sets `.limbSwingScale(2.3F)` on the animator, which multiplies the real limb swing and limb swing amount (never the `/animdebug` fake swing), so a walking llama strides like `/animdebug play walk`. The scaled stride can't advance faster than 1 a tick (vanilla's own top limb swing), and the scaled amount is capped at 1, so a llama dragged on a lead strides no faster than any animal at full speed. Other animals keep the default of 1, which skips all of this.
 
-**States** (`LlamaState`): `STANDING` → `PACING` once it has moved faster than 0.12 blocks per tick for 0.15 s, with a limb swing over 0.3, while not riding anything. It goes back once it has been under 0.09 for 0.25 s, or when it gets into a boat or minecart. These are the cow's running speeds scaled by the llama's slower movement speed (0.175 against 0.23), and the extra checks avoid known issue 3. Following a caravan, panicking and being ridden fast all pace.
-`STANDING` → `ASLEEP` (after 0.5–10 s of sleeping while still). When it wakes or moves, it goes to `GETTING_UP` if it had finished lying down (`LlamaClips.LYING`, 2.8 s), or straight back to `STANDING` if it hadn't. `GETTING_UP` → `STANDING` once the get-up clip has finished (`LlamaClips.GET_UP`, 2.3 s).
+**States** (`LlamaState`): `STANDING` → `ASLEEP` (after 0.5–10 s of sleeping while still). When it wakes or moves, it goes to `GETTING_UP` if it had finished lying down (`LlamaClips.LYING`, 2.8 s), or straight back to `STANDING` if it hadn't. `GETTING_UP` → `STANDING` once the get-up clip has finished (`LlamaClips.GET_UP`, 2.3 s).
 
 **Rules, in order (later wins):**
 
 | Rule | Plays | Moves |
 |---|---|---|
-| `walk` | while moving, standing | `QuadrupedWalk` in the lateral-sequence `WALK` gait. Feet stride and lift, the body pitches and rolls a little. |
-| `pace` | while moving, in `PACING` | `QuadrupedWalk` in the `PACE` gait: both legs on one side move together, with a strong side-to-side roll (`bodyRoll` 0.12). Full stride at a limb swing of 0.7. |
+| `walk` | while moving, standing | `QuadrupedWalk` in the same `WALK` gait as the cow, pig and sheep. Feet stride and lift, the body pitches and rolls a little. |
 | `turn` | while turning on the spot, standing, added on top | `QuadrupedTurn` side steps. |
-| `look` | while the head has a look target, standing or pacing | Looking down is all neck; looking up is 85% head. The neck takes half the turn and the head the rest, up to 67.5°. |
+| `look` | while the head has a look target, standing | Looking down is all neck; looking up is 85% head. The neck takes half the turn and the head the rest, up to 67.5°. |
 | `graze` | when grazing (4.5 s) | The long neck swings down 2 s in, the neck base drops and the head reaches forward, then it bites and chews: the neck dips and the head tips. |
-| `walkHead` | while moving, standing, added on top | `HeadBob` following the `walk` rule, kept small (no `dip`, `nod` 0.6) because llamas hold the head steady. |
+| `walkHead` | while moving, standing, added on top | `HeadBob` following the `walk` rule, with a small `dip` (0.05 rad), the same as the pig and sheep. |
 | `earTwitch` | every 1.5–31.5 s, standing | One ear flicks outwards and back. |
 | `sleepEarTwitch` | every 1.5–61.5 s, asleep | The same, less often. |
 | `lieDown` (clip) | in `ASLEEP` | Into kush, front first: kneels by 1.2 s (`ROOT` down `KNEEL_DROP` and nose down 27°, front knees folded under), then lies by 2.8 s (`ROOT` down `SIT_DROP`, level again, front legs folded flat, hind legs tucked forward under the body, toes folded). Turns on `FREE_LEGS` in the first 0.4 s. Fades out over 0.6 s, which is how a llama that wakes before it has finished lying down stands back up. |
@@ -446,7 +444,7 @@ Sheep-only traits are fields on `SheepRig` (`phenotype`, `sleeping`, `grazing`, 
 **Joints** (`LlamaJoint`): `ROOT`, `BODY`, `NECK`, `HEAD`, `EAR_LEFT/RIGHT`, `SHOULDER_FRONT_LEFT/RIGHT`, `HIP_BACK_LEFT/RIGHT`,
 `UPPER_LEG_FRONT_LEFT` … `UPPER_LEG_BACK_RIGHT`, `LOWER_LEG_FRONT_LEFT` … `LOWER_LEG_BACK_RIGHT`, `TOE_FRONT_LEFT` … `TOE_BACK_RIGHT`,
 the four foot targets, `KNEE_BEND` and `FREE_LEGS`.
-Leg fitting is the sheep's, and while the feet are planted the toes are turned back by the whole leg's tilt, so the foot pads stay flat on the ground as the legs swing. With `FREE_LEGS` on, the toes only follow the rules, which is how `lieDown` and `getUp` fold them.
+Leg fitting is the sheep's. The toes swing with the legs, and only `lieDown` and `getUp` fold them.
 The ear tips (banana ears), the nose position and the chest height never animate, so `ModelEnhancedLlama.shapeFixedParts` sets them every frame.
 
 **Measurements:** `CommonMeasurement.HEIGHT` (12), `LEG_LENGTH` (12), `SIT_DROP` (9.25), `GROWTH`, and `LlamaMeasurement.KNEEL_DROP` (7.8), `RISE_DROP` (4.5).

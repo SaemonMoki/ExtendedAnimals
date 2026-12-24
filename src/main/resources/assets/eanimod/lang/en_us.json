@@ -455,7 +455,7 @@
   "eanimod.advancements.sheep.discovery.title": "Sheep",
   "eanimod.advancements.colours_to_dye_for.title": "Colours to DYE for",
   "eanimod.advancements.colours_to_dye_for.description": "Dye a sheep a new colour",
-  "eanimod.advancements.bleach.title": "Ctrl+Z",
+  "eanimod.advancements.bleach.title": "Bleach",
   "eanimod.advancements.bleach.description": "Bleach a sheep white",
   "eanimod.advancements.dream_of_rainbow_sheep.title": "Dream of Rainbow Sheep",
   "eanimod.advancements.dream_of_rainbow_sheep.description": "Dye a sheep of every colour",
@@ -471,5 +471,9 @@
   "eanimod.advancements.loose_hay.title": "Loose Hay",
   "eanimod.advancements.loose_hay.description": "Cut open a hay bale with shears, an axe or a sword so animals can eat from it",
   "eanimod.advancements.hands_full.title": "Hands Full",
-  "eanimod.advancements.hands_full.description": "Pick up an animal by pressing %s with empty hands"
+  "eanimod.advancements.hands_full.description": "Pick up an animal by pressing %s with empty hands",
+  "eanimod.advancements.trading.title": "Tack-tical Dealing",
+  "eanimod.advancements.trading.description": "Trade with a villager for equipment",
+  "eanimod.advancements.equipment_wash.title": "Ctrl+Z",
+  "eanimod.advancements.equipment_wash.description": "Wash dye off of equipment with a cauldron"
 }

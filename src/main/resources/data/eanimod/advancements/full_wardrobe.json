@@ -1,0 +1,177 @@
+{
+  "parent": "eanimod:trading",
+  "display": {
+    "icon": {
+      "item": "minecraft:emerald_block"
+    },
+    "title": {
+      "translate": "eanimod.advancements.trading.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.trading.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "collar_basic_cloth_ironring": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_cloth_ironring"
+        ]
+      }
+    },
+    "collar_basic_cloth_goldring": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_cloth_goldring"
+        ]
+      }
+    },
+    "collar_basic_cloth_diamondring": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_cloth_diamondring"
+        ]
+      }
+    },
+    "collar_basic_leather_ironring": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_leather_ironring"
+        ]
+      }
+    },
+    "collar_basic_leather_goldring": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_leather_goldring"
+        ]
+      }
+    },
+    "collar_basic_leather_diamondring": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_leather_diamondring"
+        ]
+      }
+    },
+    "collar_basic_cloth_ironbell": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_cloth_ironbell"
+        ]
+      }
+    },
+    "collar_basic_cloth_goldbell": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_cloth_goldbell"
+        ]
+      }
+    },
+    "collar_basic_cloth_diamondbell": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_cloth_diamondbell"
+        ]
+      }
+    },
+    "collar_basic_leather_ironbell": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_leather_ironbell"
+        ]
+      }
+    },
+    "collar_basic_leather_goldbell": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_leather_goldbell"
+        ]
+      }
+    },
+    "collar_basic_leather_diamondbell": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:collar_basic_leather_diamondbell"
+        ]
+      }
+    },
+    "bridle_basic_cloth_gold": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:bridle_basic_cloth_gold"
+        ]
+      }
+    },
+    "bridle_basic_cloth_diamond": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:bridle_basic_cloth_diamond"
+        ]
+      }
+    },
+    "bridle_basic_leather_gold": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:bridle_basic_leather_gold"
+        ]
+      }
+    },
+    "bridle_basic_leather_diamond": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:bridle_basic_leather_diamond"
+        ]
+      }
+    },
+    "saddle": {
+      "trigger": "minecraft:villager_trade",
+      "conditions": {
+        "items": [
+          "eanimod:basic_cloth_collar"
+        ]
+      }
+    }
+  },
+  "requirements": [
+    ["collar_basic_cloth_ironring"],
+    ["collar_basic_cloth_goldring"],
+    ["collar_basic_cloth_diamondring"],
+    ["collar_basic_leather_ironring"],
+    ["collar_basic_leather_goldring"],
+    ["collar_basic_leather_diamondring"],
+    ["collar_basic_cloth_ironbell"],
+    ["collar_basic_cloth_goldbell"],
+    ["collar_basic_cloth_diamondbell"],
+    ["collar_basic_leather_ironbell"],
+    ["collar_basic_leather_goldbell"],
+    ["collar_basic_leather_diamondbell"],
+    
+    ["bridle_basic_cloth_gold"],
+    ["bridle_basic_cloth_diamond"],
+    ["bridle_basic_leather_gold"],
+    ["bridle_basic_leather_diamond"],
+    
+    ["bridle_basic_leather_diamond"]
+  ]
+}

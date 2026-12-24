@@ -435,8 +435,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
 
     protected static boolean isChristmas() {
       LocalDate date = LocalDate.now();
-      return date.getMonth() == Month.DECEMBER;
-//      return date.getMonth() == Month.DECEMBER && date.getDayOfMonth() >= 24 && date.getDayOfMonth() <= 26;
+      return date.getMonth() == Month.DECEMBER && date.getDayOfMonth() >= 24 && date.getDayOfMonth() <= 26;
     }
 
 

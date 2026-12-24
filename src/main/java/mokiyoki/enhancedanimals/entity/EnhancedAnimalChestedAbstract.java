@@ -230,9 +230,17 @@ public abstract class EnhancedAnimalChestedAbstract extends EnhancedAnimalAbstra
             this.animalInventory.setItem(0, new ItemStack(Items.CHEST, 1));
             this.initInventory();
         }
-        ItemStack traderBlanket = new ItemStack(Items.BLUE_CARPET).setHoverName(new TextComponent("Trader's Blanket"));
-        traderBlanket.getOrCreateTagElement("tradersblanket");
-        this.animalInventory.setItem(4, traderBlanket);
+
+        boolean christmas = isChristmas();
+        ItemStack blanket = new ItemStack(christmas ? Items.GREEN_CARPET : Items.BLUE_CARPET)
+              .setHoverName(new TextComponent(christmas ? "Jolly Blanket" : "Trader's Blanket"));
+        if (christmas) {
+            blanket.getOrCreateTagElement("eanimod_equipment").putString("blanket", "jolly");
+        } else {
+            blanket.getOrCreateTagElement("tradersblanket");
+        }
+
+        this.animalInventory.setItem(4, blanket);
     }
 
     public boolean blanketAnimal(ItemStack blanketItemStack, Player player, InteractionHand hand, LivingEntity target) {

@@ -1,0 +1,41 @@
+{
+  "parent": "eanimod:equipment",
+  "display": {
+    "icon": {
+      "item": "minecraft:bell"
+    },
+    "title": {
+      "translate": "eanimod.advancements.cow_bell.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.cow_bell.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "equip_bell_collar": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "player": {
+          "flags": {
+            "is_sneaking": false
+          }
+        },
+        "item": {
+          "tag": "eanimod:bell_collars"
+        },
+        "entity": {
+          "type": "#eanimod:genetic_animals"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "equip_bell_collar"
+    ]
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "parent": "eanimod:chickens/discovery",
+  "display": {
+    "icon": {
+      "item": "eanimod:post_oak"
+    },
+    "title": {
+      "translate": "eanimod.advancements.perching.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.perching.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "north_acacia_perch": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "eanimod:post_acacia",
+        "state": {
+          "facing": "north"
+        }
+      }
+    },
+    "east_acacia_perch": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "eanimod:post_acacia",
+        "state": {
+          "facing": "east"
+        }
+      }
+    },
+    "north_dark_oak_perch": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "eanimod:post_dark_oak",
+        "state": {
+          "facing": "north"
+        }
+      }
+    },
+    "east_dark_oak_perch": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "eanimod:post_dark_oak",
+        "state": {
+          "facing": "east"
+        }
+      }
+    },
+    "north_jungle_perch": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "eanimod:post_jungle",
+        "state": {
+          "facing": "north"
+        }
+      }
+    },
+    "east_jungle_perch": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "eanimod:post_jungle",
+        "state": {
+          "facing": "east"
+        }
+      }
+    },
+    "north_oak_perch": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "eanimod:post_oak",
+        "state": {
+          "facing": "north"
+        }
+      }
+    },
+    "east_oak_perch": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "eanimod:post_oak",
+        "state": {
+          "facing": "east"
+        }
+      }
+    },
+    "north_spruce_perch": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "eanimod:post_spruce",
+        "state": {
+          "facing": "north"
+        }
+      }
+    },
+    "east_spruce_perch": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "eanimod:post_spruce",
+        "state": {
+          "facing": "east"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "north_acacia_perch","east_acacia_perch","north_dark_oak_perch","east_dark_oak_perch","north_jungle_perch","east_jungle_perch","north_oak_perch","east_oak_perch","north_spruce_perch","east_spruce_perch"
+    ]
+  ]
+}

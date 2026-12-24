@@ -1,0 +1,59 @@
+{
+  "parent": "eanimod:equipment",
+  "display": {
+    "icon": {
+      "item": "eanimod:collar_basic_cloth_goldring",
+      "nbt": "{display:{color:2664379}}"
+    },
+    "title": { "translate": "eanimod.advancements.dye_equipment.title" },
+    "description": { "translate": "eanimod.advancements.dye_equipment.description" },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "dyed_collar": {
+      "trigger": "eanimod:recipe_crafted",
+      "conditions": {
+        "recipe_id" : "minecraft:armor_dye",
+        "ingredients": [
+          {
+            "tag": "eanimod:collars"
+          },{
+            "tag": "forge:dyes"
+          }
+        ]
+      }
+    },
+    "dyed_bridle": {
+      "trigger": "eanimod:recipe_crafted",
+      "conditions": {
+        "recipe_id" : "minecraft:armor_dye",
+        "ingredients": [
+          {
+            "tag": "eanimod:bridles"
+          },{
+            "tag": "forge:dyes"
+          }
+        ]
+      }
+    },"dyed_saddle": {
+      "trigger": "eanimod:recipe_crafted",
+      "conditions": {
+        "recipe_id" : "minecraft:armor_dye",
+        "ingredients": [
+          {
+            "tag": "eanimod:saddles"
+          },{
+            "tag": "forge:dyes"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "dyed_collar","dyed_bridle","dyed_saddle"
+    ]
+  ]
+}

@@ -81,6 +81,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.server.level.ServerLevel;
 
 import org.jetbrains.annotations.Nullable;
+import java.time.LocalDate;
+import java.time.Month;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -420,6 +422,11 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
         return (int)Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, value));
     }
 
+    protected static boolean isChristmas() {
+      LocalDate date = LocalDate.now();
+      return date.getMonth() == Month.DECEMBER;
+//      return date.getMonth() == Month.DECEMBER && date.getDayOfMonth() >= 24 && date.getDayOfMonth() <= 26;
+    }
 
 
 //    private void setParent(String motherUUID) {

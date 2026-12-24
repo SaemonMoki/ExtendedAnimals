@@ -106,6 +106,7 @@ public class EnhancedLlama extends EnhancedAnimalRideableAbstract implements Ran
     protected String motherUUID = "";
 
     private boolean didSpit;
+    private boolean jollyBlanket;
 
     private int despawnDelay = -1;
     private boolean resetTexture = true;
@@ -448,9 +449,16 @@ public class EnhancedLlama extends EnhancedAnimalRideableAbstract implements Ran
     protected void playStepSound(BlockPos pos, BlockState blockIn) {
         super.playStepSound(pos, blockIn);
         this.playSound(SoundEvents.LLAMA_STEP, 0.15F, 1.0F);
-        if (!this.isSilent() && this.getBells()) {
+        if (!this.isSilent() && (this.getBells() || this.jollyBlanket)) {
             this.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.5F, 0.75F);
         }
+    }
+
+    @Override
+    protected void updateInventorySlots() {
+        super.updateInventorySlots();
+        CompoundTag equipmentTag = CustomDataHelper.getTagElement(this.animalInventory.getItem(4), "eanimod_equipment");
+        this.jollyBlanket = equipmentTag != null && equipmentTag.getString("blanket").equals("jolly");
     }
 
     protected void playChestEquipSound() {
@@ -585,11 +593,23 @@ public class EnhancedLlama extends EnhancedAnimalRideableAbstract implements Ran
     public void makeTraderLlama() {
         this.getGenes().setAutosomalGene(2, 2, 3, 2, 3, 2, 3);
         this.targetSelector.addGoal(1, new EnhancedLlama.FollowTraderGoal(this));
-        ItemStack traderBlanket = new ItemStack(Items.BLUE_CARPET);
-        traderBlanket.set(DataComponents.CUSTOM_NAME, Component.literal("Trader's Blanket"));
-        CustomDataHelper.updateTag(traderBlanket, tag -> tag.put("tradersblanket", new CompoundTag()));
-        this.animalInventory.setItem(4, traderBlanket);
+        if (isChristmas()) {
+            makeJollyLlama();
+        } else {
+            ItemStack traderBlanket = new ItemStack(Items.BLUE_CARPET);
+            traderBlanket.set(DataComponents.CUSTOM_NAME, Component.literal("Trader's Blanket"));
+            CustomDataHelper.updateTag(traderBlanket, tag -> tag.put("tradersblanket", new CompoundTag()));
+            this.animalInventory.setItem(4, traderBlanket);
+        }
+
         this.setStrengthAndInventory();
+    }
+
+    public void makeJollyLlama() {
+        ItemStack jollyBlanket = new ItemStack(Items.GREEN_CARPET);
+        jollyBlanket.set(DataComponents.CUSTOM_NAME, Component.literal("Jolly Blanket"));
+        CustomDataHelper.updateTagElement(jollyBlanket, "eanimod_equipment", tag -> tag.putString("blanket", "jolly"));
+        this.animalInventory.setItem(4, jollyBlanket);
     }
 
     private void tryDespawn() {

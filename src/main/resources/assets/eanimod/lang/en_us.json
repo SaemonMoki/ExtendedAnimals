@@ -443,8 +443,16 @@
   "eanimod.advancements.chicken.discovery.title": "Chickens",
   "eanimod.advancements.chicken.duck.title": "That's Not A Duck!",
   "eanimod.advancements.chicken.duck.description": "Chickens float... for a while",
+  "eanimod.advancements.chicken.perching.title": "Perch-fect",
+  "eanimod.advancements.chicken.perching.description": "Place a post suitable to be used as a chicken perch",
+  "eanimod.advancements.chicken.cluckin.title": "Cluck around and Find Out",
+  "eanimod.advancements.chicken.cluckin.description": "Breed a pair of chickens together",
+  "eanimod.advancements.chicken.broody.title": "Patience is Key",
+  "eanimod.advancements.chicken.broody.description": "Hens will go broody to hatch out baby chicks, just give her time",
 
   "eanimod.advancements.cow.discovery.title": "Cows",
+  "eanimod.advancements.cow.milk.title": "Got Milk?",
+  "eanimod.advancements.cow.milk.description": "Milk a cow",
 
   "eanimod.advancements.llama.discovery.title": "Llamas",
 
@@ -453,12 +461,16 @@
   "eanimod.advancements.rabbit.discovery.title": "Rabbits",
 
   "eanimod.advancements.sheep.discovery.title": "Sheep",
+  "eanimod.advancements.sheep.milk.title": "Ewe've Got Milk",
+  "eanimod.advancements.sheep.milk.description": "Milk a sheep",
   "eanimod.advancements.colours_to_dye_for.title": "Colours to DYE for",
   "eanimod.advancements.colours_to_dye_for.description": "Dye a sheep a new colour",
   "eanimod.advancements.bleach.title": "Bleach",
   "eanimod.advancements.bleach.description": "Bleach a sheep white",
   "eanimod.advancements.dream_of_rainbow_sheep.title": "Dream of Rainbow Sheep",
   "eanimod.advancements.dream_of_rainbow_sheep.description": "Dye a sheep of every colour",
+  "eanimod.advancements.sheep.leather.title": "Hide and Seek",
+  "eanimod.advancements.sheep.leather.description": "Harvest a sheep for leather",
 
   "eanimod.advancements.turtle.discovery.title": "Turtles",
 
@@ -466,8 +478,16 @@
   "eanimod.advancements.opened_gui.description": "Open a Genetic Animals GUI for the first time.",
   "eanimod.advancements.bath_time.title": "Bath Time",
   "eanimod.advancements.bath_time.description": "Give an animal a surprise bath",
+  "eanimod.advancements.equipment.title": "Stylish Pets",
+  "eanimod.advancements.equipment.description": "Obtain your first animal equipment",
+  "eanimod.advancements.cow_bell.title": "Needs More Cowbell",
+  "eanimod.advancements.cow_bell.description": "Equip an animal with a bell collar",
+  "eanimod.advancements.dye_equipment.title": "Fancy",
+  "eanimod.advancements.dye_equipment.description": "Dye some animal equipment any colour you like",
   "eanimod.advancements.ride_a_fully_tacked_animal.title": "Tacked Up",
   "eanimod.advancements.ride_a_fully_tacked_animal.description": "Put a Bridle and Saddle on a Genetic Animal and ride it",
+  "eanimod.advancements.full_wardrobe.title": "Fashionable Collector",
+  "eanimod.advancements.full_wardrobe.description": "Collect one of each animal equipment item",
   "eanimod.advancements.loose_hay.title": "Loose Hay",
   "eanimod.advancements.loose_hay.description": "Cut open a hay bale with shears, an axe or a sword so animals can eat from it",
   "eanimod.advancements.hands_full.title": "Hands Full",
@@ -475,5 +495,7 @@
   "eanimod.advancements.trading.title": "Tack-tical Dealing",
   "eanimod.advancements.trading.description": "Trade with a villager for equipment",
   "eanimod.advancements.equipment_wash.title": "Ctrl+Z",
-  "eanimod.advancements.equipment_wash.description": "Wash dye off of equipment with a cauldron"
+  "eanimod.advancements.equipment_wash.description": "Wash dye off of equipment with a cauldron",
+  "eanimod.advancements.pedigree.title": "Pedigree",
+  "eanimod.advancements.pedigree.description": "Look at the baby of two named parents to admire their pedigree!"
 }

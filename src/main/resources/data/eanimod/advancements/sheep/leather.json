@@ -52,5 +52,10 @@
     [
       "killed_leather_sheep"
     ]
-  ]
+  ],
+  "rewards": {
+    "loot": [
+      "eanimod:leather"
+    ]
+  }
 }

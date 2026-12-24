@@ -10,7 +10,7 @@
     "description": {
       "translate": "eanimod.advancements.pedigree.description"
     },
-    "frame": "task",
+    "frame": "challenge",
     "show_toast": true,
     "announce_to_chat": false,
     "hidden": false
@@ -25,39 +25,35 @@
           }
         },
         "entity": {
-          "type": "#eanimod:genetic_animals"
+          "type": "#eanimod:enhanced_animals"
         }
       }
     },
     "has_named_parents": {
       "trigger": "minecraft:player_interacted_with_entity",
       "conditions": {
-        "player": [
+        "entity": [
           {
             "condition": "minecraft:inverted",
-            "term": [
-              {
-                "condition": "minecraft:alternative",
-                "terms": [
-                  {
-                    "condition": "minecraft:entity_properties",
-                    "entity": "this",
-                    "predicate": {
-                      "type": "#eanimod:genetic_animals",
-                      "nbt": "{SireName:???}"
-                    }
-                  },
-                  {
-                    "condition": "minecraft:entity_properties",
-                    "entity": "this",
-                    "predicate": {
-                      "type": "#eanimod:genetic_animals",
-                      "nbt": "{DamName:???}"
-                    }
+            "term": {
+              "condition": "minecraft:alternative",
+              "terms": [
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{SireName:\"???\"}"
                   }
-                ]
-              }
-            ]
+                },
+                {
+                  "condition": "minecraft:entity_properties",
+                  "entity": "this",
+                  "predicate": {
+                    "nbt": "{DamName:\"???\"}"
+                  }
+                }
+              ]
+            }
           }
         ]
       }
@@ -65,9 +61,7 @@
   },
   "requirements": [
     [
-      "opened_gui"
-    ],
-    [
+      "opened_gui",
       "has_named_parents"
     ]
   ]

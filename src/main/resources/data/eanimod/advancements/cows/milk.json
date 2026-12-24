@@ -1,0 +1,46 @@
+{
+  "parent": "eanimod:cows/discovery",
+  "display": {
+    "icon": {
+      "item": "minecraft:milk_bucket"
+    },
+    "title": {
+      "translate": "eanimod.advancements.cow.milk.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.cow.milk.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "milked_cow": {
+      "trigger": "minecraft:player_interacted_with_entity",
+      "conditions": {
+        "item": {
+          "items": [
+            "minecraft:bucket",
+            "minecraft:glass_bottle",
+            "eanimod:half_milk_bottle",
+            "eanimod:fivesixths_milk_bucket",
+            "eanimod:twothirds_milk_bucket",
+            "eanimod:half_milk_bucket",
+            "eanimod:onethird_milk_bucket",
+            "eanimod:onesixth_milk_bucket"
+          ]
+        },
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_cow"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

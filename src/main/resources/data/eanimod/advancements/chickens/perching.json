@@ -5,10 +5,10 @@
       "item": "eanimod:post_oak"
     },
     "title": {
-      "translate": "eanimod.advancements.perching.title"
+      "translate": "eanimod.advancements.chicken.perching.title"
     },
     "description": {
-      "translate": "eanimod.advancements.perching.description"
+      "translate": "eanimod.advancements.chicken.perching.description"
     },
     "frame": "task",
     "show_toast": true,

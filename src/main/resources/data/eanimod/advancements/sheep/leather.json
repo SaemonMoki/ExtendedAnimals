@@ -1,0 +1,62 @@
+{
+  "parent": "eanimod:sheep/discovery",
+  "display": {
+    "icon": {
+      "item": "minecraft:leather"
+    },
+    "title": {
+      "translate": "eanimod.advancements.sheep.leather.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.sheep.leather.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed_sheep": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "minecraft:entity_properties",
+            "predicate": {
+              "type": "eanimod:enhanced_sheep"
+            },
+            "entity": "this"
+          }
+        ]
+      }
+    },
+    "leather_sheep_0": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": [
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 20, "alleles": [1,1]},
+              {"gene": 22, "alleles": [1,1]},
+              {"gene": 24, "alleles": [1,1]},
+              {"gene": 26, "alleles": [1,1]},
+              {"gene": 28, "alleles": [1,1]},
+              {"gene": 30, "alleles": [1,1]},
+              {"gene": 32, "alleles": [1,1]},
+              {"gene": 34, "alleles": [1,1]}
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed_sheep"
+    ],
+    [
+      "leather_sheep_0"
+    ]
+  ]
+}

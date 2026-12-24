@@ -1,0 +1,43 @@
+{
+  "conditions": [
+    { "type": "forge:false" }
+  ],
+  "parent": "eanimod:chickens/discovery",
+  "display": {
+    "icon": {
+      "item": "minecraft:oak_boat"
+    },
+    "title": {
+      "translate": "eanimod.advancements.duck.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.duck.description",
+      "with": [
+        {
+          "keybind": "key.eanimod.carry"
+        }
+      ]
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "holding_animal": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "eanimod:carried_animal"
+          ]
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "holding_animal"
+    ]
+  ]
+}

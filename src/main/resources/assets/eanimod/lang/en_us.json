@@ -441,8 +441,8 @@
   "eanimod.advancements.bucket_egg.description": "",
 
   "eanimod.advancements.chicken.discovery.title": "Chickens",
-  "eanimod.advancements.chicken.drop_in_water.title": "That's Not A Duck!",
-  "eanimod.advancements.chicken.drop_in_water.description": "Chickens float... for a while",
+  "eanimod.advancements.chicken.duck.title": "That's Not A Duck!",
+  "eanimod.advancements.chicken.duck.description": "Chickens float... for a while",
 
   "eanimod.advancements.cow.discovery.title": "Cows",
 
@@ -471,6 +471,5 @@
   "eanimod.advancements.loose_hay.title": "Loose Hay",
   "eanimod.advancements.loose_hay.description": "Cut open a hay bale with shears, an axe or a sword so animals can eat from it",
   "eanimod.advancements.hands_full.title": "Hands Full",
-  "eanimod.advancements.hands_full.description": "Pick up an animal by pressing %s with empty hands",
-  "eanimod.advancements.hands_full.title": "Hands Full"
+  "eanimod.advancements.hands_full.description": "Pick up an animal by pressing %s with empty hands"
 }

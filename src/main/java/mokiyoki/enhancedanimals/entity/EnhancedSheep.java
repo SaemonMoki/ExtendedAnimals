@@ -808,7 +808,6 @@ public class EnhancedSheep extends EnhancedAnimalChestedAbstract implements net.
                     }
                 }
             }
-
         }
 
         int adultAge = (int)this.getAdultAge();
@@ -1313,49 +1312,49 @@ public class EnhancedSheep extends EnhancedAnimalChestedAbstract implements net.
         int[] genes = this.genetics.getAutosomalGenes();
         int maxCoatLength = 0;
 
-        if (genes[20] == 2){
+        if (genes[20] == 2) {
             maxCoatLength = 1;
         }
-        if (genes[21] == 2){
+        if (genes[21] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[22] == 2){
+        if (genes[22] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[23] == 2){
+        if (genes[23] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[24] == 2){
+        if (genes[24] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[25] == 2){
+        if (genes[25] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[26] == 2){
+        if (genes[26] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[27] == 2){
+        if (genes[27] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[28] == 2){
+        if (genes[28] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[29] == 2){
+        if (genes[29] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[30] == 2){
+        if (genes[30] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[31] == 2){
+        if (genes[31] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[32] == 2){
+        if (genes[32] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[33] == 2){
+        if (genes[33] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
-        if (genes[34] == 2 && genes[35] == 2){
+        if (genes[34] == 2 && genes[35] == 2) {
             maxCoatLength = maxCoatLength + 1;
         }
 

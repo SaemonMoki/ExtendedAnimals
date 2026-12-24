@@ -2,7 +2,7 @@
   "conditions": [
     { "type": "forge:false" }
   ],
-  "parent": "eanimod:husbandry/root",
+  "parent": "eanimod:husbandry/equipment",
   "display": {
     "icon": {
       "item": "eanimod:collar_basic_cloth_goldring",

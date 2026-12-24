@@ -1,5 +1,5 @@
 {
-  "parent": "eanimod:husbandry/root",
+  "parent": "eanimod:husbandry/animals",
   "display": {
     "icon": {
       "item": "minecraft:spyglass"
@@ -7,9 +7,7 @@
     "title": {
       "translate": "eanimod.advancements.husbandry.sheep.discovery.title"
     },
-    "description": {
-      "translate": "eanimod.advancements.husbandry.sheep.discovery.description"
-    },
+    "description": "",
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": false,

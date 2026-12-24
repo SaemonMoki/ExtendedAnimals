@@ -1,5 +1,5 @@
 {
-  "parent": "eanimod:husbandry/colours_to_dye_for",
+  "parent": "eanimod:husbandry/equipment",
   "display": {
     "icon": {
       "item": "minecraft:bell"

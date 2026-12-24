@@ -1,5 +1,5 @@
 {
-  "parent": "eanimod:husbandry/root",
+  "parent": "eanimod:husbandry/animals",
   "display": {
     "icon": {
       "item": "minecraft:spyglass"
@@ -7,9 +7,7 @@
     "title": {
       "translate": "eanimod.advancements.husbandry.chicken.discovery.title"
     },
-    "description": {
-      "translate": "eanimod.advancements.husbandry.chicken.discovery.description"
-    },
+    "description": "",
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": false,
@@ -39,5 +37,19 @@
     [
       "chicken"
     ]
-  ]
+  ],
+  "rewards": {
+    "recipes": [
+      "eanimod:post_acacia",
+      "eanimod:post_acacia_quick",
+      "eanimod:post_dark_oak",
+      "eanimod:post_dark_oak_quick",
+      "eanimod:post_oak",
+      "eanimod:post_oak_quick",
+      "eanimod:post_spruce",
+      "eanimod:post_spruce_quick",
+      "eanimod:post_jungle",
+      "eanimod:post_jungle_quick"
+    ]
+  }
 }

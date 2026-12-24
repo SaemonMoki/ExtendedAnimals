@@ -1097,7 +1097,7 @@ public class EnhancedSheep extends EnhancedAnimalChestedAbstract implements net.
             switch (resultAmount) {
                 case 0:
                     entityPlayer.playSound(SoundEvents.SHEEP_HURT, 1.0F, 1.0F);
-                    return InteractionResult.SUCCESS;
+                    return this.level.isClientSide ? InteractionResult.SUCCESS : InteractionResult.PASS;
                 case 1:
                     if (isBottle) {
                         resultItem = new ItemStack(ModItems.HALF_MILK_BOTTLE.get());
@@ -1134,6 +1134,7 @@ public class EnhancedSheep extends EnhancedAnimalChestedAbstract implements net.
                 entityPlayer.drop(resultItem, false);
             }
 
+            return InteractionResult.SUCCESS;
         }
 
         if (!this.level.isClientSide && !hand.equals(InteractionHand.OFF_HAND)) {

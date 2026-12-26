@@ -1,0 +1,30 @@
+{
+  "parent": "eanimod:pigs/discovery",
+  "display": {
+    "icon": {
+      "item": "minecraft:porkchop"
+    },
+    "title": {
+      "translate": "eanimod.advancements.pig.ouch.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.pig.ouch.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "spat_on": {
+      "trigger": "minecraft:entity_hurt_player",
+      "conditions": {
+        "damage": {
+          "source_entity": {
+            "type": "eanimod:enhanced_pig"
+          }
+        }
+      }
+    }
+  }
+}

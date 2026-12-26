@@ -1,0 +1,37 @@
+{
+  "parent": "eanimod:rabbits/discovery",
+  "display": {
+    "icon": {
+      "item": "minecraft:light_gray_wool"
+    },
+    "title": {
+      "translate": "eanimod.advancements.rabbit.sheared.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.rabbit.sheared.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "sheared": {
+      "trigger": "minecraft:item_durability_changed",
+      "conditions": {
+        "player": {
+          "player": {
+            "looking_at": {
+              "type": "eanimod:enhanced_rabbit"
+            }
+          }
+        },
+        "item": {
+          "items": [
+            "minecraft:shears"
+          ]
+        }
+      }
+    }
+  }
+}

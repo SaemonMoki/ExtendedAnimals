@@ -455,8 +455,12 @@
   "eanimod.advancements.cow.milk.description": "Milk a cow",
 
   "eanimod.advancements.llama.discovery.title": "Llamas",
+  "eanimod.advancements.llama.gross.title": "Talk Spit get Hit",
+  "eanimod.advancements.llama.gross.description": "Get Spat on by a llama",
 
   "eanimod.advancements.pig.discovery.title": "Pigs",
+  "eanimod.advancements.pig.ouch.title": "Ouch",
+  "eanimod.advancements.pig.ouch.description": "Pigs don't like it when you hit them",
 
   "eanimod.advancements.rabbit.discovery.title": "Rabbits",
 
@@ -478,7 +482,7 @@
   "eanimod.advancements.opened_gui.description": "Open a Genetic Animals GUI for the first time.",
   "eanimod.advancements.bath_time.title": "Bath Time",
   "eanimod.advancements.bath_time.description": "Give an animal a surprise bath",
-  "eanimod.advancements.equipment.title": "Stylish Pets",
+  "eanimod.advancements.equipment.title": "Stylish",
   "eanimod.advancements.equipment.description": "Obtain your first animal equipment",
   "eanimod.advancements.cow_bell.title": "Needs More Cowbell",
   "eanimod.advancements.cow_bell.description": "Equip an animal with a bell collar",

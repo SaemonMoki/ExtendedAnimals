@@ -1,41 +1,30 @@
 {
-  "parent": "eanimod:animals",
+  "parent": "eanimod:llamas/discovery",
   "display": {
     "icon": {
-      "item": "minecraft:spyglass"
+      "item": "minecraft:slime_ball"
     },
     "title": {
-      "translate": "eanimod.advancements.llama.discovery.title"
+      "translate": "eanimod.advancements.llama.gross.title"
     },
-    "description": "",
+    "description": {
+      "translate": "eanimod.advancements.llama.gross.description"
+    },
     "frame": "task",
     "show_toast": true,
     "announce_to_chat": false,
     "hidden": true
   },
   "criteria": {
-    "llama": {
-      "trigger": "minecraft:tick",
+    "spat_on": {
+      "trigger": "minecraft:entity_hurt_player",
       "conditions": {
-        "player": [
-          {
-            "condition": "minecraft:entity_properties",
-            "predicate": {
-              "player": {
-                "looking_at": {
-                  "type": "eanimod:enhanced_llama"
-                }
-              }
-            },
-            "entity": "this"
+        "damage": {
+          "source_entity": {
+            "type": "eanimod:enhanced_llama"
           }
-        ]
+        }
       }
     }
-  },
-  "requirements": [
-    [
-      "llama"
-    ]
-  ]
+  }
 }

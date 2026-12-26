@@ -255,7 +255,7 @@ public class ChickenGeneticsInitialiser extends AbstractGeneticsInitialiser {
             sexlinkedGenes[12] = 6;
         }
         if (ThreadLocalRandom.current().nextInt(100) > WTC) {
-            sexlinkedGenes[13] = (ThreadLocalRandom.current().nextInt(6) + 1);
+            sexlinkedGenes[13] = (ThreadLocalRandom.current().nextInt(11) + 1);
         } else {
             sexlinkedGenes[13] = 6;
         }

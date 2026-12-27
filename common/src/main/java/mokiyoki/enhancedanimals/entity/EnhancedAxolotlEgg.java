@@ -275,8 +275,9 @@ public class EnhancedAxolotlEgg extends Entity {
         this.playSound(SoundEvents.SLIME_BLOCK_HIT, 1.0F, 1.0F);
         EnhancedAxolotl axolotl = ENHANCED_AXOLOTL.get().create(level());
         if (!this.getGenes().isEmpty() && !this.getGenes().equals("INFERTILE")) {
-            axolotl.setGenes(new Genes(this.getGenes()));
-            axolotl.setSharedGenes(new Genes(this.getGenes()));
+            Genes genes = new Genes(this.getGenes());
+            genes.fixGenes(1);
+            axolotl.setAndFixGenes(genes);
         } else {
             Genes genes = axolotl.createInitialBreedGenes(axolotl.getCommandSenderWorld(), axolotl.blockPosition(), "WanderingTrader");
             axolotl.setGenes(genes);

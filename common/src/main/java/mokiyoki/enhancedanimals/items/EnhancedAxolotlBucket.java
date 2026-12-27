@@ -282,13 +282,12 @@ public class EnhancedAxolotlBucket extends MobBucketItem {
             if (!genes.isValid() && genes.getNumberOfAutosomalGenes() != 0) {
                 genes.fixGenes(1);
             }
-            axolotl.setGenes(genes);
-            axolotl.setSharedGenes(genes);
+            axolotl.setAndFixGenes(genes);
 
-            genes = this.getMateGenes(stack);
-            if (genes.isValid() && genes.getSexlinkedGenes().length > 0 && genes.getAutosomalGenes().length > 0) {
+            Genes mateGenes = this.getMateGenes(stack);
+            if (mateGenes.getSexlinkedGenes().length > 0 && mateGenes.getAutosomalGenes().length > 0 && mateGenes.getAutosomalGene(0) != 0) {
                 axolotl.setMateGender(this.getMateIsFemale(stack));
-                axolotl.setMateGenes(this.getMateGenes(stack));
+                axolotl.setMateGenes(mateGenes);
                 axolotl.setHasEgg(true);
             }
         }

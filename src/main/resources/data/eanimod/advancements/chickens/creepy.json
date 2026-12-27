@@ -1,0 +1,123 @@
+{
+  "parent": "eanimod:chickens/cluckin",
+  "display": {
+    "icon": {
+      "item": "minecraft:wheat"
+    },
+    "title": {
+      "translate": "eanimod.advancements.chicken.creepy.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.chicken.creepy.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "bred": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "parent": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_chicken"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 70, "alleles": [1,2]}
+            ]
+          }
+        ],
+        "partner": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_chicken"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 70, "alleles": [1,2]}
+            ]
+          }
+        ]
+      }
+    },
+    "baby_condition": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "parent": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_chicken"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 70, "alleles": [1,2]}
+            ]
+          }
+        ],
+        "partner": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_chicken"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 70, "alleles": [1,2]}
+            ]
+          }
+        ],
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_chicken"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 70, "alleles": [2,2]}
+            ]
+          }
+        ]
+      }
+    },
+    "creepy_egg": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "eanimod:eggs"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bred"
+    ],
+    [
+      "baby_condition", "creepy_egg"
+    ]
+  ]
+}

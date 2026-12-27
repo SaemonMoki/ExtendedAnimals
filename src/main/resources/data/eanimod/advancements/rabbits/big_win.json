@@ -1,0 +1,113 @@
+{
+  "parent": "eanimod:rabbits/discovery",
+  "display": {
+    "icon": {
+      "item": "minecraft:wheat"
+    },
+    "title": {
+      "translate": "eanimod.advancements.rabbit.big_win.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.rabbit.big_win.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "bred": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "parent": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_rabbit"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 26, "alleles": [1,2]}
+            ]
+          }
+        ],
+        "partner": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_rabbit"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 26, "alleles": [1,2]}
+            ]
+          }
+        ]
+      }
+    },
+    "baby_condition": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "parent": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_rabbit"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 34, "alleles": [1,2]}
+            ]
+          }
+        ],
+        "partner": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_rabbit"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 34, "alleles": [1,2]}
+            ]
+          }
+        ],
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_rabbit"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 34, "alleles": [1,1]}
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bred"
+    ],
+    [
+      "baby_condition"
+    ]
+  ]
+}

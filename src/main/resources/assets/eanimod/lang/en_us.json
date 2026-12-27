@@ -437,8 +437,12 @@
   "eanimod.advancements.root.description": "The world is full of infinitely unique animal friends!",
 
   "eanimod.advancements.axolotl.discovery.title": "Axolotls",
-  "eanimod.advancements.bucket_egg.title": "",
-  "eanimod.advancements.bucket_egg.description": "",
+  "eanimod.advancements.axolotl.bred.title": "Something in the Water",
+  "eanimod.advancements.axolotl.bred.description": "Breed axolotls, give them seagrass or dripleaves to lay on!",
+  "eanimod.advancements.axolotl.bucket_egg.title": "Bucket List",
+  "eanimod.advancements.axolotl.bucket_egg.description": "Bucket up your first axolotl eggs",
+  "eanimod.advancements.axolotl.name_eggs.title": "Bucket of *Name*",
+  "eanimod.advancements.axolotl.name_eggs.description": "Name your egg before it hatches on an anvil",
 
   "eanimod.advancements.chicken.discovery.title": "Chickens",
   "eanimod.advancements.chicken.duck.title": "That's Not A Duck!",
@@ -451,8 +455,10 @@
   "eanimod.advancements.chicken.broody.description": "Hens will go broody to hatch out baby chicks, just give her time",
 
   "eanimod.advancements.cow.discovery.title": "Cows",
-  "eanimod.advancements.cow.milk.title": "Got Milk?",
+  "eanimod.advancements.cow.milk.title": "Udderly Fresh",
   "eanimod.advancements.cow.milk.description": "Milk a cow",
+  "eanimod.advancements.cow.short_stick.title": "Short Stick",
+  "eanimod.advancements.cow.short_stick.description": "You bred two cows with dwarfism and the calf got two copies. No baby this time.",
 
   "eanimod.advancements.llama.discovery.title": "Llamas",
   "eanimod.advancements.llama.gross.title": "Talk Spit get Hit",

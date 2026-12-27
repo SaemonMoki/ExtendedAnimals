@@ -5,10 +5,10 @@
       "item": "eanimod:enhanced_axolotl_egg_bucket"
     },
     "title": {
-      "translate": "eanimod.advancements.bucket_egg.title"
+      "translate": "eanimod.advancements.axolotl.bucket_egg.title"
     },
     "description": {
-      "translate": "eanimod.advancements.bucket_egg.description"
+      "translate": "eanimod.advancements.axolotl.bucket_egg.description"
     },
     "frame": "task",
     "show_toast": true,

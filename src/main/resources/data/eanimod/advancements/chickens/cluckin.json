@@ -16,24 +16,21 @@
     "hidden": false
   },
   "criteria": {
-    "breed_chickens": {
+    "bred": {
       "trigger": "minecraft:bred_animals",
       "conditions": {
-        "child": [
-          {
-            "condition": "minecraft:entity_properties",
-            "predicate": {
-              "type": "eanimod:enhanced_chicken"
-            },
-            "entity": "this"
-          }
-        ]
+        "parent": {
+          "type": "eanimod:enhanced_chicken"
+        },
+        "partner": {
+          "type": "eanimod:enhanced_chicken"
+        }
       }
     }
   },
   "requirements": [
     [
-      "breed_chickens"
+      "bred"
     ]
   ]
 }

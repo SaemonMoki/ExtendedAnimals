@@ -2,6 +2,7 @@ package mokiyoki.enhancedanimals.items;
 
 import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
 import mokiyoki.enhancedanimals.entity.EnhancedAxolotlEgg;
+import mokiyoki.enhancedanimals.util.Parentage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -27,12 +28,13 @@ public class EnhancedAxolotlEggBucket extends MobBucketItem {
         super(entitySupplier, fluidSupplier, soundSupplier, properties);
     }
 
-    public static void setData(ItemStack stack, String sireName, String damName, String genes, int hatchTime) {
+    public static void setData(ItemStack stack, String sireName, String damName, String genes, int hatchTime, @Nullable Parentage parentage) {
         CompoundTag data = stack.getOrCreateTagElement("display");
         data.putString("SireName", sireName);
         data.putString("DamName", damName);
         data.putInt("HatchTime", hatchTime);
         data.putString("Genetics", genes);
+        Parentage.save(data, parentage);
     }
 
     @Override
@@ -48,6 +50,7 @@ public class EnhancedAxolotlEggBucket extends MobBucketItem {
         CompoundTag data = stack.getOrCreateTagElement("display");
         axolotlEgg.setParentNames(data.getString("SireName"), data.getString("DamName"));
         axolotlEgg.setGenes(data.getString("Genetics"));
+        axolotlEgg.setParentage(Parentage.load(data));
         if (stack.hasCustomHoverName()) {
             axolotlEgg.setCustomName(stack.getHoverName());
         }

@@ -1,11 +1,13 @@
 package mokiyoki.enhancedanimals.tileentity;
 
 import mokiyoki.enhancedanimals.blocks.EnhancedChickenEggBlock;
+import mokiyoki.enhancedanimals.capability.egg.EggCapabilityProvider;
 import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
 import mokiyoki.enhancedanimals.init.ModTileEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -56,6 +58,7 @@ public class ChickenNestTileEntity extends BlockEntity implements Container {
         CompoundTag tag = new CompoundTag();
         if (!isEmpty() || resetNest) {
             ContainerHelper.saveAllItems(tag, this.items, true);
+            EggCapabilityProvider.removeParentage(tag.getList("Items", Tag.TAG_COMPOUND));
             tag.putFloat("incubation", incubationPercent());
         }
         resetNest = false;

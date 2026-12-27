@@ -1,6 +1,7 @@
 package mokiyoki.enhancedanimals.capability.nestegg;
 
 import mokiyoki.enhancedanimals.util.Genes;
+import mokiyoki.enhancedanimals.util.Parentage;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -34,8 +35,8 @@ public class NestCapabilityProvider implements INestEggCapability, ICapabilitySe
     }
 
     @Override
-    public void addNestEggPos(BlockPos blockPos, String sire, String dam, Genes genes, boolean hasParents) {
-        EggHolder egg = new EggHolder(sire, dam, genes, hasParents);
+    public void addNestEggPos(BlockPos blockPos, String sire, String dam, Genes genes, boolean hasParents, @Nullable Parentage parentage) {
+        EggHolder egg = new EggHolder(sire, dam, genes, hasParents, parentage);
         List<EggHolder> eggList = this.eggsInNests.containsKey(blockPos) ? this.eggsInNests.get(blockPos) : new ArrayList<>();
         eggList.add(egg);
         this.eggsInNests.put(blockPos, eggList);
@@ -55,7 +56,7 @@ public class NestCapabilityProvider implements INestEggCapability, ICapabilitySe
     public EggHolder removeEggFromNest(BlockPos blockPos) {
         List<EggHolder> eggsInNest = this.eggsInNests.get(blockPos);
         if (eggsInNest==null || eggsInNest.isEmpty()) {
-            return new EggHolder(null, null, null, false);
+            return new EggHolder(null, null, null, false, null);
         }
         return eggsInNest.remove(0);
     }
@@ -111,6 +112,7 @@ public class NestCapabilityProvider implements INestEggCapability, ICapabilitySe
                     nbttagcompound.putIntArray("SGenes", egg.getGenes().getSexlinkedGenes());
                     nbttagcompound.putIntArray("AGenes", egg.getGenes().getAutosomalGenes());
                     nbttagcompound.putBoolean("hasParents", egg.hasParents());
+                    Parentage.save(nbttagcompound, egg.getParentage());
 
                     nbttaglist.add(nbttagcompound);
                 }
@@ -131,7 +133,7 @@ public class NestCapabilityProvider implements INestEggCapability, ICapabilitySe
         for (int i = 0; i < nbttaglist.size(); ++i) {
             CompoundTag nbttagcompound = nbttaglist.getCompound(i);
             BlockPos blockPosOfNest = new BlockPos(nbttagcompound.getInt("X"), nbttagcompound.getInt("Y"), nbttagcompound.getInt("Z"));
-            EggHolder egg = new EggHolder(nbttagcompound.getString("SireName"), nbttagcompound.getString("DamName"), new Genes(nbttagcompound.getIntArray("SGenes"),nbttagcompound.getIntArray("AGenes")), nbttagcompound.getBoolean("hasParents"));
+            EggHolder egg = new EggHolder(nbttagcompound.getString("SireName"), nbttagcompound.getString("DamName"), new Genes(nbttagcompound.getIntArray("SGenes"),nbttagcompound.getIntArray("AGenes")), nbttagcompound.getBoolean("hasParents"), Parentage.load(nbttagcompound));
 
             if (allNestBlockPos.containsKey(blockPosOfNest)) {
                 allNestBlockPos.get(blockPosOfNest).add(egg);

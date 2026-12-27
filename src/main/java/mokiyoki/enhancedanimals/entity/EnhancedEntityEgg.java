@@ -4,9 +4,11 @@ import com.google.common.collect.Lists;
 import mokiyoki.enhancedanimals.capability.egg.EggCapabilityProvider;
 import mokiyoki.enhancedanimals.capability.nestegg.EggHolder;
 import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
+import mokiyoki.enhancedanimals.init.ModCriteriaTriggers;
 import mokiyoki.enhancedanimals.items.EnhancedEgg;
 import mokiyoki.enhancedanimals.tileentity.ChickenNestTileEntity;
 import mokiyoki.enhancedanimals.util.Genes;
+import mokiyoki.enhancedanimals.util.Parentage;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
@@ -32,6 +34,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.NetworkHooks;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 import static mokiyoki.enhancedanimals.init.ModEntities.ENHANCED_CHICKEN;
@@ -44,6 +47,8 @@ public class EnhancedEntityEgg extends ThrowableItemProjectile {
     private static final EntityDataAccessor<String> DAM = SynchedEntityData.<String>defineId(EnhancedEntityEgg.class, EntityDataSerializers.STRING);
 
     private boolean hasParents = false;
+    @Nullable
+    private Parentage parentage;
 
     public EnhancedEntityEgg(EntityType<? extends EnhancedEntityEgg> entityIn, Level worldIn) {
         super(entityIn, worldIn);
@@ -58,12 +63,13 @@ public class EnhancedEntityEgg extends ThrowableItemProjectile {
         this.setItem(new ItemStack(egg, 1));
     }
 
-    public EnhancedEntityEgg(Level worldIn, Player playerIn, Genes eggGenes, String sireName, String damName, Item egg, boolean hasParents) {
+    public EnhancedEntityEgg(Level worldIn, Player playerIn, Genes eggGenes, String sireName, String damName, Item egg, boolean hasParents, @Nullable Parentage parentage) {
         super(ENHANCED_ENTITY_EGG_ENTITY_TYPE.get(), playerIn, worldIn);
         this.setGenes(eggGenes);
         this.setParentNames(sireName, damName);
         this.setItem(new ItemStack(egg, 1));
         this.hasParents = hasParents;
+        this.parentage = parentage;
     }
 
     protected void defineSynchedData() {
@@ -116,6 +122,7 @@ public class EnhancedEntityEgg extends ThrowableItemProjectile {
         this.setGenes(eggHolder.getGenes());
         this.setParentNames(eggHolder.getSire(), eggHolder.getDam());
         this.hasParents = eggHolder.hasParents();
+        this.parentage = eggHolder.getParentage();
     }
 
     @OnlyIn(Dist.CLIENT)
@@ -144,7 +151,7 @@ public class EnhancedEntityEgg extends ThrowableItemProjectile {
             ItemStack egg = this.getItem();
             ((EnhancedEgg) egg.getItem()).setHasParents(egg, hasParents);
             if (!getGenes().equals("INFERTILE")) {
-                egg.getCapability(EggCapabilityProvider.EGG_CAP, null).orElse(new EggCapabilityProvider()).setEggData(new Genes(getGenes()), getSire(), getDam());
+                egg.getCapability(EggCapabilityProvider.EGG_CAP, null).orElse(new EggCapabilityProvider()).setEggData(new EggHolder(getSire(), getDam(), new Genes(getGenes()), hasParents, parentage));
                 CompoundTag nbtTagCompound = egg.serializeNBT();
                 egg.deserializeNBT(nbtTagCompound);
             }
@@ -192,6 +199,7 @@ public class EnhancedEntityEgg extends ThrowableItemProjectile {
                         enhancedchicken.setSireName(getSire());
                         enhancedchicken.setDamName(getDam());
                         this.level.addFreshEntity(enhancedchicken);
+                        ModCriteriaTriggers.ANIMAL_BORN.triggerHatched(enhancedchicken, this.parentage);
                     }
                 }
             }
@@ -208,6 +216,7 @@ public class EnhancedEntityEgg extends ThrowableItemProjectile {
         this.getEntityData().set(SIRE, compound.getString("SireName"));
         this.getEntityData().set(DAM, compound.getString("DamName"));
         this.hasParents = compound.getBoolean("hasParents");
+        this.parentage = Parentage.load(compound);
     }
 
     @Override
@@ -220,6 +229,7 @@ public class EnhancedEntityEgg extends ThrowableItemProjectile {
         compound.putString("SireName", this.getSire());
         compound.putString("DamName", this.getDam());
         compound.putBoolean("hasParents", this.hasParents);
+        Parentage.save(compound, this.parentage);
     }
 
     private CompoundTag makeCreeperFirework() {

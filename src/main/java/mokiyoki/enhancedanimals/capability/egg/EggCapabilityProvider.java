@@ -3,6 +3,7 @@ package mokiyoki.enhancedanimals.capability.egg;
 import mokiyoki.enhancedanimals.capability.nestegg.EggHolder;
 import mokiyoki.enhancedanimals.items.EnhancedEgg;
 import mokiyoki.enhancedanimals.util.Genes;
+import mokiyoki.enhancedanimals.util.Parentage;
 import mokiyoki.enhancedanimals.util.Reference;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -66,6 +67,20 @@ public class EggCapabilityProvider implements IEggCapability, ICapabilitySeriali
         }
     }
 
+    @Nullable
+    private Parentage parentage;
+
+    @Nullable
+    @Override
+    public Parentage getParentage() {
+        return this.parentage;
+    }
+
+    @Override
+    public void setParentage(@Nullable Parentage parentage) {
+        this.parentage = parentage;
+    }
+
     @Override
     public void setEggData(Genes chickgenes, String sireName, String damName) {
         setGenes(chickgenes);
@@ -78,6 +93,7 @@ public class EggCapabilityProvider implements IEggCapability, ICapabilitySeriali
         setGenes(eggHolder.getGenes());
         setSire(eggHolder.getSire());
         setDam(eggHolder.getDam());
+        setParentage(eggHolder.getParentage());
     }
 
     @Override
@@ -86,7 +102,18 @@ public class EggCapabilityProvider implements IEggCapability, ICapabilitySeriali
         if (stack.getItem() instanceof EnhancedEgg) {
             hasParents = ((EnhancedEgg) stack.getItem()).getHasParents(stack);
         }
-        return new EggHolder(this.sireName, this.damName, this.genes, hasParents);
+        return new EggHolder(this.sireName, this.damName, this.genes, hasParents, this.parentage);
+    }
+
+    public static void removeParentage(ListTag savedItems) {
+        for (int i = 0; i < savedItems.size(); i++) {
+            CompoundTag item = savedItems.getCompound(i);
+            if (item.contains("ForgeCaps", Tag.TAG_COMPOUND)) {
+                CompoundTag capabilities = item.getCompound("ForgeCaps").copy();
+                capabilities.getAllKeys().forEach(key -> Parentage.remove(capabilities.getCompound(key)));
+                item.put("ForgeCaps", capabilities);
+            }
+        }
     }
 
     @Nullable
@@ -116,6 +143,8 @@ public class EggCapabilityProvider implements IEggCapability, ICapabilitySeriali
             compound.putString("DamName", damName);
         }
 
+        Parentage.save(compound, this.parentage);
+
         return compound;
 
     }
@@ -123,6 +152,7 @@ public class EggCapabilityProvider implements IEggCapability, ICapabilitySeriali
     @Override
     public void deserializeNBT(Tag nbt) {
         CompoundTag compound = (CompoundTag) nbt;
+        this.setParentage(Parentage.load(compound));
 
         if (compound.contains("Genetics")) {
             CompoundTag nbtGenetics = compound.getCompound("Genetics");

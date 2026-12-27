@@ -16,45 +16,10 @@
     "hidden": true
   },
   "criteria": {
-    "bred": {
-      "trigger": "minecraft:bred_animals",
-      "conditions": {
-        "parent": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "type": "eanimod:enhanced_cow"
-            }
-          },
-          {
-            "condition": "eanimod:genetics",
-            "autosomal": [
-              {"gene": 26, "alleles": [1,2]}
-            ]
-          }
-        ],
-        "partner": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "type": "eanimod:enhanced_cow"
-            }
-          },
-          {
-            "condition": "eanimod:genetics",
-            "autosomal": [
-              {"gene": 26, "alleles": [1,2]}
-            ]
-          }
-        ]
-      }
-    },
     "baby_condition": {
-      "trigger": "minecraft:bred_animals",
+      "trigger": "eanimod:animal_born",
       "conditions": {
-        "parent": [
+        "mother": [
           {
             "condition": "minecraft:entity_properties",
             "entity": "this",
@@ -69,7 +34,7 @@
             ]
           }
         ],
-        "partner": [
+        "father": [
           {
             "condition": "minecraft:entity_properties",
             "entity": "this",
@@ -103,9 +68,6 @@
     }
   },
   "requirements": [
-    [
-      "bred"
-    ],
     [
       "baby_condition"
     ]

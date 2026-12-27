@@ -622,6 +622,7 @@ NBT read/write
             EnhancedAxolotlBucket.setEquipment(stack, this.animalInventory.getItem(1));
             if (this.hasEgg() && this.mateGenetics != null) {
                 EnhancedAxolotlBucket.setMateGenes(stack, this.mateGenetics, this.mateGender);
+                EnhancedAxolotlBucket.setBreeder(stack, this.getBreeder());
             }
             EnhancedAxolotlBucket.setAxolotlUUID(stack, this.getUUID().toString());
             EnhancedAxolotlBucket.setVariation(stack, this.getVariationSeed(), this.getOrSetIsFemale());
@@ -886,6 +887,7 @@ NBT read/write
                         EnhancedAxolotlEgg egg = ENHANCED_AXOLOTL_EGG.get().create(level);
                         egg.setParentNames(mateName, name);
                         egg.setGenes(eggGenes);
+                        egg.setParentage(this.axolotl.createParentage());
                         egg.moveTo(pos.getX()+0.125D+(ThreadLocalRandom.current().nextFloat()*0.75F), axolotl.getY(), pos.getZ()+0.125D+(ThreadLocalRandom.current().nextFloat()*0.75F), ThreadLocalRandom.current().nextInt(4)* (Mth.HALF_PI*0.5F), 0.0F);
                         level.addFreshEntity(egg);
                     }
@@ -895,6 +897,7 @@ NBT read/write
                         this.axolotl.pregnant = false;
                         this.axolotl.eggLayingTimer = -1;
                         this.axolotl.mateName = "???"; //Reset mate name
+                        this.axolotl.setBreeder(null);
                     }
 //                    this.axolotl.setInLove(600);
                 }

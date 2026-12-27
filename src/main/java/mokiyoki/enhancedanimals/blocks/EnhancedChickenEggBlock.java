@@ -3,6 +3,7 @@ package mokiyoki.enhancedanimals.blocks;
 import mokiyoki.enhancedanimals.capability.egg.EggCapabilityProvider;
 import mokiyoki.enhancedanimals.capability.nestegg.EggHolder;
 import mokiyoki.enhancedanimals.entity.EnhancedChicken;
+import mokiyoki.enhancedanimals.init.ModCriteriaTriggers;
 import mokiyoki.enhancedanimals.items.EnhancedEgg;
 import mokiyoki.enhancedanimals.tileentity.ChickenNestTileEntity;
 import mokiyoki.enhancedanimals.tileentity.EggCartonTileEntity;
@@ -169,6 +170,7 @@ public class EnhancedChickenEggBlock extends NestBlock implements EntityBlock {
                         chicken.setBirthTime();
                         chicken.moveTo((double) pos.getX() + 0.3D + (random.nextFloat()*0.4D), (double) pos.getY(), (double) pos.getZ() + 0.3D + (random.nextFloat()*0.4D), 0.0F, 0.0F);
                         level.addFreshEntity(chicken);
+                        ModCriteriaTriggers.ANIMAL_BORN.triggerHatched(chicken, egg.getParentage());
                     }
                 } else {
                     level.levelEvent(2001, pos, Block.getId(state));

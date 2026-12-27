@@ -132,6 +132,18 @@ public class EnhancedAxolotlBucket extends MobBucketItem {
         }
     }
 
+    public static void setBreeder(ItemStack stack, @Nullable UUID breeder) {
+        if (breeder != null) {
+            stack.getOrCreateTagElement("MateGenetics").putUUID("Breeder", breeder);
+        }
+    }
+
+    @Nullable
+    private UUID getBreeder(ItemStack stack) {
+        CompoundTag genetics = stack.getOrCreateTagElement("MateGenetics");
+        return genetics.hasUUID("Breeder") ? genetics.getUUID("Breeder") : null;
+    }
+
     private Genes getMateGenes(ItemStack stack) {
         CompoundTag genetics = stack.getOrCreateTagElement("MateGenetics");
         return new Genes(genetics.getIntArray("SGenes"), genetics.getIntArray("AGenes"));
@@ -299,6 +311,7 @@ public class EnhancedAxolotlBucket extends MobBucketItem {
             if (genes.isValid() && genes.getSexlinkedGenes().length > 0 && genes.getAutosomalGenes().length > 0) {
                 axolotl.setMateGender(this.getMateIsFemale(stack));
                 axolotl.setMateGenes(this.getMateGenes(stack));
+                axolotl.setBreeder(this.getBreeder(stack));
                 axolotl.setHasEgg(true);
             }
         }

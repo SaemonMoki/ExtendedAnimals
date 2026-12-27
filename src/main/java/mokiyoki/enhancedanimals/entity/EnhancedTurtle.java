@@ -715,13 +715,14 @@ public class EnhancedTurtle  extends EnhancedAnimalAbstract {
                     String name = this.turtle.hasCustomName() ? this.turtle.getName().getString() : "???";
                     for (int i = 0; i < numberOfEggs;i++) {
                         Genes eggGenes = new Genes(this.turtle.getGenes()).makeChild(true, true, this.turtle.mateGenetics);
-                        world.getCapability(NestCapabilityProvider.NEST_CAP, null).orElse(new NestCapabilityProvider()).addNestEggPos(pos, mateName,name, eggGenes, true);
+                        world.getCapability(NestCapabilityProvider.NEST_CAP, null).orElse(new NestCapabilityProvider()).addNestEggPos(pos, mateName,name, eggGenes, true, this.turtle.createParentage());
                     }
                     world.setBlock(pos, ModBlocks.TURTLE_EGG.get().defaultBlockState().setValue(EnhancedTurtleEggBlock.EGGS, Integer.valueOf(numberOfEggs)), 3);
                     this.turtle.setHasEgg(false);
                     this.turtle.setDigging(false);
 //                    this.turtle.setInLove(600);
                     this.turtle.mateName = "???"; //Reset mate name
+                    this.turtle.setBreeder(null);
                 }
 
                 if (this.turtle.isDigging()) {

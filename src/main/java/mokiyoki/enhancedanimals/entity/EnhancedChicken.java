@@ -5,6 +5,7 @@ import com.mojang.serialization.Dynamic;
 import mokiyoki.enhancedanimals.ai.brain.chicken.ChickenBrain;
 import mokiyoki.enhancedanimals.ai.general.*;
 import mokiyoki.enhancedanimals.capability.egg.EggCapabilityProvider;
+import mokiyoki.enhancedanimals.capability.nestegg.EggHolder;
 import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
 import mokiyoki.enhancedanimals.entity.genetics.ChickenGeneticsInitialiser;
 import mokiyoki.enhancedanimals.init.*;
@@ -666,6 +667,7 @@ public class EnhancedChicken extends EnhancedAnimalAbstract {
                 if (this.gestationTimer == 0) {
                     this.mateGenetics = new Genes(new int[CHICKEN_SEXLINKED_GENES_LENGTH], new int[CHICKEN_AUTOSOMAL_GENES_LENGTH]); //Empty them out
                     this.mateName = "???";
+                    this.setBreeder(null);
                 }
             }
 
@@ -727,7 +729,8 @@ public class EnhancedChicken extends EnhancedAnimalAbstract {
             if (this.getCustomName()!=null) {
                 damName = this.getCustomName().getString();
             }
-            eggItem.getCapability(EggCapabilityProvider.EGG_CAP, null).orElse(new EggCapabilityProvider()).setEggData(new Genes(this.mateGenetics).makeChild(!this.mateGender, this.genetics, !this.getOrSetIsFemale(), Genes.Species.CHICKEN), this.mateName, damName);
+            Genes eggGenes = new Genes(this.mateGenetics).makeChild(!this.mateGender, this.genetics, !this.getOrSetIsFemale(), Genes.Species.CHICKEN);
+            eggItem.getCapability(EggCapabilityProvider.EGG_CAP, null).orElse(new EggCapabilityProvider()).setEggData(new EggHolder(this.mateName, damName, eggGenes, true, this.createParentage()));
             CompoundTag nbtTagCompound = eggItem.serializeNBT();
             eggItem.deserializeNBT(nbtTagCompound);
             if (this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
@@ -864,6 +867,8 @@ public class EnhancedChicken extends EnhancedAnimalAbstract {
 
     @Override
     protected void handlePartnerBreeding(AgeableMob ageable) {
+        this.rememberBreeder((EnhancedChicken) ageable);
+        ((EnhancedChicken) ageable).rememberBreeder(this);
         if (GeneticAnimalsConfig.COMMON.omnigenders.get()) {
             this.mateGenetics = ((EnhancedChicken)ageable).getGenes();
             this.setFertile();

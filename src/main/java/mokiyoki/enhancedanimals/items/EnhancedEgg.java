@@ -40,9 +40,9 @@ public class EnhancedEgg extends Item {
             String damName = egg.getDam();
             EnhancedEntityEgg entityegg;
             if (eggGenes != null) {
-                entityegg = new EnhancedEntityEgg(level, player, eggGenes, sireName, damName, this.asItem(), this.getHasParents(itemstack));
+                entityegg = new EnhancedEntityEgg(level, player, eggGenes, sireName, damName, this.asItem(), this.getHasParents(itemstack), egg.getParentage());
             } else {
-                entityegg = new EnhancedEntityEgg(level, player, null, null, null, this.asItem(), this.getHasParents(itemstack));
+                entityegg = new EnhancedEntityEgg(level, player, null, null, null, this.asItem(), this.getHasParents(itemstack), null);
             }
 
             entityegg.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.5F, 1.0F);

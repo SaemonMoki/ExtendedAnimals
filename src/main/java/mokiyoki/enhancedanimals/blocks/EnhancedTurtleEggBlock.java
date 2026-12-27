@@ -6,6 +6,7 @@ import mokiyoki.enhancedanimals.capability.nestegg.NestCapabilityProvider;
 import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
 import mokiyoki.enhancedanimals.entity.EnhancedTurtle;
 import mokiyoki.enhancedanimals.init.ModBlocks;
+import mokiyoki.enhancedanimals.init.ModCriteriaTriggers;
 import mokiyoki.enhancedanimals.init.ModTags;
 import mokiyoki.enhancedanimals.util.Genes;
 import mokiyoki.enhancedanimals.util.Reference;
@@ -180,6 +181,7 @@ public class EnhancedTurtleEggBlock extends NestBlock {
                     turtle.setHome(pos);
                     turtle.setHasScute();
                     level.addFreshEntity(turtle);
+                    ModCriteriaTriggers.ANIMAL_BORN.triggerHatched(turtle, egg.getParentage());
                 }
             } else {
                 for (int k = 0; k < state.getValue(EGGS); k++) {

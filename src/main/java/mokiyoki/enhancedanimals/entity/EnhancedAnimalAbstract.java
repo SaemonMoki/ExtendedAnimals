@@ -11,6 +11,7 @@ import mokiyoki.enhancedanimals.entity.util.Variation;
 import mokiyoki.enhancedanimals.entity.util.VariationKeys;
 import mokiyoki.enhancedanimals.gui.EnhancedAnimalContainer;
 import mokiyoki.enhancedanimals.init.FoodSerialiser;
+import mokiyoki.enhancedanimals.init.ModCriteriaTriggers;
 import mokiyoki.enhancedanimals.init.ModItems;
 import mokiyoki.enhancedanimals.init.ModDataSerializers;
 import mokiyoki.enhancedanimals.init.ModParticles;
@@ -31,6 +32,7 @@ import mokiyoki.enhancedanimals.renderer.texture.TextureLayer;
 import mokiyoki.enhancedanimals.renderer.texture.TexturingType;
 import mokiyoki.enhancedanimals.util.EnhancedAnimalInfo;
 import mokiyoki.enhancedanimals.util.Genes;
+import mokiyoki.enhancedanimals.util.Parentage;
 import mokiyoki.enhancedanimals.util.scheduling.AnimalScheduledFunction;
 import mokiyoki.enhancedanimals.util.scheduling.Schedules;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -158,6 +160,8 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
     protected Genes genetics;
     protected Genes mateGenetics;
     protected Boolean mateGender;
+    @Nullable
+    private UUID breeder;
     protected Genes genesSplitForClient;
     protected static final int WTC = GeneticAnimalsConfig.COMMON.wildTypeChance.get();
     public String breed = "";
@@ -1286,6 +1290,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
                 }
                 resetMateName();
                 this.mateName = "???"; //reset the mate name
+                this.setBreeder(null);
 
                 if (this.level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT)) {
                     int i = 1;
@@ -1482,6 +1487,9 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
         compound.putLong("BirthTime", this.getBirthTime());
 
         compound.putString("MateName", this.mateName);
+        if (this.breeder != null) {
+            compound.putUUID("Breeder", this.breeder);
+        }
         compound.putString("SireName", this.sireName);
         compound.putString("DamName", this.damName);
 
@@ -1621,6 +1629,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
         }
 
         this.setMateName(compound.getString("MateName"));
+        this.breeder = compound.hasUUID("Breeder") ? compound.getUUID("Breeder") : null;
         this.setSireName(compound.getString("SireName"));
         this.setDamName(compound.getString("DamName"));
 
@@ -1782,6 +1791,7 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
             name = this.getCustomName().getString();
         }
         enhancedAnimalChild.setDamName(name);
+        ModCriteriaTriggers.ANIMAL_BORN.triggerBorn(enhancedAnimalChild, this, this.createParentage());
     }
 
     @Override
@@ -1829,7 +1839,30 @@ public abstract class EnhancedAnimalAbstract extends Animal implements Container
         return null;
     }
 
+    @Nullable
+    public UUID getBreeder() {
+        return this.breeder;
+    }
+
+    public void setBreeder(@Nullable UUID breeder) {
+        this.breeder = breeder;
+    }
+
+    protected void rememberBreeder(EnhancedAnimalAbstract partner) {
+        ServerPlayer player = this.getLoveCause() != null ? this.getLoveCause() : partner.getLoveCause();
+        this.setBreeder(player == null ? null : player.getUUID());
+    }
+
+    @Nullable
+    protected Parentage createParentage() {
+        if (this.breeder == null || this.mateGenetics == null) {
+            return null;
+        }
+        return new Parentage(this.breeder, this.genetics, this.getOrSetIsFemale(), this.mateGenetics, Boolean.TRUE.equals(this.mateGender));
+    }
+
     protected void handlePartnerBreeding(AgeableMob ageable) {
+        this.rememberBreeder((EnhancedAnimalAbstract) ageable);
         this.pregnant = true;
         this.mateGenetics = ((EnhancedAnimalAbstract)ageable).getGenes();
         this.mateGender = ((EnhancedAnimalAbstract)ageable).getOrSetIsFemale();

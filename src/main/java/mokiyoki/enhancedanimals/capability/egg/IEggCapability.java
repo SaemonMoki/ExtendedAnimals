@@ -2,7 +2,10 @@ package mokiyoki.enhancedanimals.capability.egg;
 
 import mokiyoki.enhancedanimals.capability.nestegg.EggHolder;
 import mokiyoki.enhancedanimals.util.Genes;
+import mokiyoki.enhancedanimals.util.Parentage;
 import net.minecraft.world.item.ItemStack;
+
+import javax.annotation.Nullable;
 
 /**
  * Created by saemon on 30/09/2018.
@@ -21,6 +24,10 @@ public interface IEggCapability {
 
     String getDam();
     void setDam(String name);
+
+    @Nullable
+    Parentage getParentage();
+    void setParentage(@Nullable Parentage parentage);
 
     EggHolder getEggHolder(ItemStack itemStack);
 }

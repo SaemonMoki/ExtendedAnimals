@@ -1,6 +1,7 @@
 package mokiyoki.enhancedanimals.entity;
 
 import mokiyoki.enhancedanimals.config.GeneticAnimalsConfig;
+import mokiyoki.enhancedanimals.init.ModCriteriaTriggers;
 import mokiyoki.enhancedanimals.init.ModItems;
 import mokiyoki.enhancedanimals.init.ModTags;
 import mokiyoki.enhancedanimals.items.EnhancedAxolotlEggBucket;
@@ -9,6 +10,7 @@ import mokiyoki.enhancedanimals.renderer.texture.TextureGrouping;
 import mokiyoki.enhancedanimals.renderer.texture.TextureLayer;
 import mokiyoki.enhancedanimals.renderer.texture.TexturingType;
 import mokiyoki.enhancedanimals.util.Genes;
+import mokiyoki.enhancedanimals.util.Parentage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
@@ -42,6 +44,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.NetworkHooks;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -58,6 +61,8 @@ public class EnhancedAxolotlEgg extends Entity {
     protected static final EntityDataAccessor<Boolean> RESET_TEXTURE = SynchedEntityData.defineId(EnhancedAxolotlEgg.class, EntityDataSerializers.BOOLEAN);
 
     private boolean hasParents = false;
+    @Nullable
+    private Parentage parentage;
     public int time;
     private boolean clockwise = this.random.nextBoolean();
 
@@ -118,6 +123,10 @@ public class EnhancedAxolotlEgg extends Entity {
         }
     }
 
+    public void setParentage(@Nullable Parentage parentage) {
+        this.parentage = parentage;
+    }
+
     public int getHatchTime() {
         return this.entityData.get(HATCH_TIME);
     }
@@ -155,7 +164,7 @@ public class EnhancedAxolotlEgg extends Entity {
             if (!itemStack.isEmpty() && itemStack.is(Items.WATER_BUCKET)) {
                 this.discard();
                 itemStack = new ItemStack(ModItems.ENHANCED_AXOLOTL_EGG_BUCKET.get());
-                EnhancedAxolotlEggBucket.setData(itemStack, this.getSire(), this.getDam(), this.getGenes(), this.getHatchTime());
+                EnhancedAxolotlEggBucket.setData(itemStack, this.getSire(), this.getDam(), this.getGenes(), this.getHatchTime(), this.parentage);
                 if (this.hasCustomName()) {
                     itemStack.setHoverName(this.getCustomName());
                 }
@@ -297,6 +306,7 @@ public class EnhancedAxolotlEgg extends Entity {
             axolotl.setCustomName(this.getCustomName());
         }
         level.addFreshEntity(axolotl);
+        ModCriteriaTriggers.ANIMAL_BORN.triggerHatched(axolotl, this.parentage);
         this.remove(RemovalReason.DISCARDED);
     }
 
@@ -316,6 +326,7 @@ public class EnhancedAxolotlEgg extends Entity {
         this.getEntityData().set(SIRE, compound.getString("SireName"));
         this.getEntityData().set(DAM, compound.getString("DamName"));
         this.hasParents = compound.getBoolean("hasParents");
+        this.parentage = Parentage.load(compound);
         this.setHatchTime(compound.contains("HatchTime") ? compound.getInt("HatchTime") : GeneticAnimalsConfig.COMMON.axolotlHatchTime.get());
     }
 
@@ -328,6 +339,7 @@ public class EnhancedAxolotlEgg extends Entity {
         compound.putString("SireName", this.getSire());
         compound.putString("DamName", this.getDam());
         compound.putBoolean("hasParents", this.hasParents);
+        Parentage.save(compound, this.parentage);
         compound.putInt("HatchTime", this.getHatchTime());
     }
 

@@ -316,6 +316,20 @@ public class EnhancedAxolotl extends EnhancedAnimalAbstract implements Bucketabl
         }
     }
 
+    public void setAndFixGenes(Genes genes) {
+        this.setGenes(genes);
+        this.geneFixer();
+        this.setSharedGenes(this.genetics);
+    }
+
+    @Override
+    public void setMateGenes(Genes genes) {
+        if (genes != null && genes.getNumberOfAutosomalGenes() < AXOLOTL_AUTOSOMAL_GENES_LENGTH) {
+            genes.setAutosomalGenes(Arrays.copyOf(genes.getAutosomalGenes(), AXOLOTL_AUTOSOMAL_GENES_LENGTH));
+        }
+        super.setMateGenes(genes);
+    }
+
     @Override
     protected boolean canBePregnant() {
         return false;

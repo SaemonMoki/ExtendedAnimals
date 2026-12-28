@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "eanimod:egg_grey",
+    "eanimod:egg_grey_spatter",
+    "eanimod:egg_grey_speckle",
+    "eanimod:egg_grey_spot",
+    "eanimod:egg_pinkgrey",
+    "eanimod:egg_pinkgrey_spatter",
+    "eanimod:egg_pinkgrey_speckle",
+    "eanimod:egg_pinkgrey_spot"
+  ]
+}

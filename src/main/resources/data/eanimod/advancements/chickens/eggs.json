@@ -1,0 +1,15 @@
+{
+  "parent": "eanimod:chickens/discovery",
+  "criteria": {
+    "has_chicken_egg": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "eanimod:eggs"
+          }
+        ]
+      }
+    }
+  }
+}

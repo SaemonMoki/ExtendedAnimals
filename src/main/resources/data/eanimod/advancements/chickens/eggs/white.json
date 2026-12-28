@@ -1,0 +1,35 @@
+{
+  "parent": "eanimod:chickens/eggs/rainbow",
+  "display": {
+    "icon": {
+      "item": "eanimod:egg_white"
+    },
+    "title": {
+      "translate": "eanimod.advancements.chicken.eggs.white.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.chicken.eggs.white.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "white": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "eanimod:eggs/white"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "white"
+    ]
+  ]
+}

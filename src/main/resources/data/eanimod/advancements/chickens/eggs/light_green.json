@@ -1,0 +1,35 @@
+{
+  "parent": "eanimod:chickens/eggs/green/rainbow",
+  "display": {
+    "icon": {
+      "item": "eanimod:egg_honeydew"
+    },
+    "title": {
+      "translate": "eanimod.advancements.chicken.eggs.light_green.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.chicken.eggs.light_green.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "light_green": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "eanimod:eggs/light_green"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "light_green"
+    ]
+  ]
+}

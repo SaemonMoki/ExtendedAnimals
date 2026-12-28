@@ -1,0 +1,35 @@
+{
+  "parent": "eanimod:chickens/eggs/green/rainbow",
+  "display": {
+    "icon": {
+      "item": "eanimod:egg_mossdark"
+    },
+    "title": {
+      "translate": "eanimod.advancements.chicken.eggs.olive.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.chicken.eggs.olive.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "olive": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "eanimod:eggs/olive"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "olive"
+    ]
+  ]
+}

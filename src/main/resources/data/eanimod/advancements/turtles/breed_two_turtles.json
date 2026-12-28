@@ -1,0 +1,36 @@
+{
+  "parent": "eanimod:turtles/discovery",
+  "display": {
+    "icon": {
+      "item": "minecraft:seagrass"
+    },
+    "title": {
+      "translate": "eanimod.advancements.turtle.bred.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.turtle.bred.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "bred": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "parent": {
+          "type": "eanimod:enhanced_turtle"
+        },
+        "partner": {
+          "type": "eanimod:enhanced_turtle"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bred"
+    ]
+  ]
+}

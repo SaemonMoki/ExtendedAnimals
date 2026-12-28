@@ -1,0 +1,113 @@
+{
+  "parent": "eanimod:sheep/discovery",
+  "display": {
+    "icon": {
+      "item": "minecraft:wheat"
+    },
+    "title": {
+      "translate": "eanimod.advancements.sheep.white_out.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.sheep.white_out.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "bred": {
+      "trigger": "minecraft:bred_animals",
+      "conditions": {
+        "parent": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_sheep"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 68, "alleles": [2]}
+            ]
+          }
+        ],
+        "partner": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_sheep"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 68, "alleles": [2]}
+            ]
+          }
+        ]
+      }
+    },
+    "baby_condition": {
+      "trigger": "eanimod:animal_born",
+      "conditions": {
+        "mother": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_sheep"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 68, "alleles": [2]}
+            ]
+          }
+        ],
+        "father": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_sheep"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 68, "alleles": [2]}
+            ]
+          }
+        ],
+        "child": [
+          {
+            "condition": "minecraft:entity_properties",
+            "entity": "this",
+            "predicate": {
+              "type": "eanimod:enhanced_sheep"
+            }
+          },
+          {
+            "condition": "eanimod:genetics",
+            "autosomal": [
+              {"gene": 68, "alleles": [2,2]}
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bred"
+    ],
+    [
+      "baby_condition"
+    ]
+  ]
+}

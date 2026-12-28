@@ -1,0 +1,46 @@
+{
+  "parent": "eanimod:turtles/breed_two_turtles",
+  "display": {
+    "icon": {
+      "item": "eanimod:turtle_egg"
+    },
+    "title": {
+      "translate": "eanimod.advancements.turtle.relocate.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.turtle.relocate.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "collected": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "eanimod:turtle_egg"
+            ]
+          }
+        ]
+      }
+    },
+    "placed": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "block": "eanimod:turtle_egg"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "collected"
+    ],
+    [
+      "placed"
+    ]
+  ]
+}

@@ -2,7 +2,7 @@
   "parent": "eanimod:chickens/cluckin",
   "display": {
     "icon": {
-      "item": "minecraft:wheat"
+      "item": "minecraft:creeper_head"
     },
     "title": {
       "translate": "eanimod.advancements.chicken.creepy.title"
@@ -30,7 +30,7 @@
           {
             "condition": "eanimod:genetics",
             "autosomal": [
-              {"gene": 70, "alleles": [1,2]}
+              {"gene": 70, "alleles": [2]}
             ]
           }
         ],
@@ -45,16 +45,16 @@
           {
             "condition": "eanimod:genetics",
             "autosomal": [
-              {"gene": 70, "alleles": [1,2]}
+              {"gene": 70, "alleles": [2]}
             ]
           }
         ]
       }
     },
     "baby_condition": {
-      "trigger": "minecraft:bred_animals",
+      "trigger": "eanimod:animal_born",
       "conditions": {
-        "parent": [
+        "mother": [
           {
             "condition": "minecraft:entity_properties",
             "entity": "this",
@@ -65,11 +65,11 @@
           {
             "condition": "eanimod:genetics",
             "autosomal": [
-              {"gene": 70, "alleles": [1,2]}
+              {"gene": 70, "alleles": [2]}
             ]
           }
         ],
-        "partner": [
+        "father": [
           {
             "condition": "minecraft:entity_properties",
             "entity": "this",
@@ -80,18 +80,11 @@
           {
             "condition": "eanimod:genetics",
             "autosomal": [
-              {"gene": 70, "alleles": [1,2]}
+              {"gene": 70, "alleles": [2]}
             ]
           }
         ],
         "child": [
-          {
-            "condition": "minecraft:entity_properties",
-            "entity": "this",
-            "predicate": {
-              "type": "eanimod:enhanced_chicken"
-            }
-          },
           {
             "condition": "eanimod:genetics",
             "autosomal": [

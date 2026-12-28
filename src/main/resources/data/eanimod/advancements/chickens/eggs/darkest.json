@@ -1,0 +1,35 @@
+{
+  "parent": "eanimod:chickens/eggs/dark_brown/rainbow",
+  "display": {
+    "icon": {
+      "item": "eanimod:egg_umber_speckle"
+    },
+    "title": {
+      "translate": "eanimod.advancements.chicken.eggs.darkest.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.chicken.eggs.darkest.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "darkest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "eanimod:eggs/darkest"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "darkest"
+    ]
+  ]
+}

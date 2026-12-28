@@ -1,18 +1,25 @@
 {
-  "parent": "eanimod:chickens/discovery",
+  "parent": "eanimod:chickens/eggs",
   "display": {
     "icon": {
-      "item": "eanimod:egg_carton"
+      "item": "eanimod:advancements/rainbow_egg"
     },
     "title": {
-      "translate": "eanimod.advancements.chicken.rainbow.title"
+      "translate": "eanimod.advancements.chicken.rainbow_eggs.title",
+      "with": [
+        {
+          "translate": "eanimod.advancements.rainbow.title"
+        }
+      ],
+      "color": "aqua"
     },
     "description": {
-      "translate": "eanimod.advancements.chicken.rainbow.description"
+      "translate": "eanimod.advancements.chicken.rainbow_eggs.description",
+      "color": "gold"
     },
-    "frame": "task",
+    "frame": "challenge",
     "show_toast": true,
-    "announce_to_chat": false,
+    "announce_to_chat": true,
     "hidden": false
   },
   "criteria": {
@@ -22,26 +29,6 @@
         "items": [
           {
             "tag": "eanimod:eggs/white"
-          }
-        ]
-      }
-    },
-    "cream": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "tag": "eanimod:eggs/yellowish"
-          }
-        ]
-      }
-    },
-    "pink": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "tag": "eanimod:eggs/pink"
           }
         ]
       }
@@ -56,6 +43,36 @@
         ]
       }
     },
+    "orange": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "eanimod:eggs/orange"
+          }
+        ]
+      }
+    },
+    "yellow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "eanimod:eggs/yellowish"
+          }
+        ]
+      }
+    },
+    "green": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "eanimod:eggs/bright_green"
+          }
+        ]
+      }
+    },
     "blue": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
@@ -66,32 +83,12 @@
         ]
       }
     },
-    "green": {
+    "purple": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "tag": "eanimod:eggs/greenish"
-          }
-        ]
-      }
-    },
-    "olive": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "tag": "eanimod:eggs/olive"
-          }
-        ]
-      }
-    },
-    "gray": {
-      "trigger": "minecraft:inventory_changed",
-      "conditions": {
-        "items": [
-          {
-            "tag": "eanimod:eggs/grayish"
+            "tag": "eanimod:eggs/purple"
           }
         ]
       }
@@ -102,25 +99,22 @@
       "white"
     ],
     [
-      "cream"
-    ],
-    [
-      "pink"
-    ],
-    [
       "red"
     ],
     [
-      "blue"
+      "orange"
+    ],
+    [
+      "yellow"
     ],
     [
       "green"
     ],
     [
-      "olive"
+      "blue"
     ],
     [
-      "gray"
+      "purple"
     ]
   ]
 }

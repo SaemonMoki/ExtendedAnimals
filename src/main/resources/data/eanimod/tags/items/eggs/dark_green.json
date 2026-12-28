@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "eanimod:egg_asparagus",
+    "eanimod:egg_asparagus_spatter",
+    "eanimod:egg_asparagus_speckle",
+    "eanimod:egg_asparagus_spot",
+    "eanimod:egg_greendark",
+    "eanimod:egg_greendark_spatter",
+    "eanimod:egg_greendark_speckle",
+    "eanimod:egg_greendark_spot",
+    "eanimod:egg_olivelight",
+    "eanimod:egg_olivelight_spatter",
+    "eanimod:egg_olivelight_speckle",
+    "eanimod:egg_olivelight_spot",
+    "eanimod:egg_olive",
+    "eanimod:egg_olive_spatter",
+    "eanimod:egg_olive_speckle",
+    "eanimod:egg_olive_spot",
+    "eanimod:egg_pine",
+    "eanimod:egg_pine_spatter",
+    "eanimod:egg_pine_speckle",
+    "eanimod:egg_pine_spot"
+  ]
+}

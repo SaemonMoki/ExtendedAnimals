@@ -2,10 +2,15 @@
   "parent": "eanimod:sheep/colours_to_dye_for",
   "display": {
     "icon": {
-      "item": "minecraft:red_dye"
+      "item": "eanimod:advancements/rainbow_wool"
     },
     "title": {
-      "translate": "eanimod.advancements.dream_of_rainbow_sheep.title"
+      "translate": "eanimod.advancements.dream_of_rainbow_sheep.title",
+      "with": [
+        {
+          "translate": "eanimod.advancements.rainbow.title"
+        }
+      ]
     },
     "description": {
       "translate": "eanimod.advancements.dream_of_rainbow_sheep.description"

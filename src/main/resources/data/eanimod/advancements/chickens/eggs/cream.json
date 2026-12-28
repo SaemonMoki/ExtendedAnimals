@@ -1,0 +1,35 @@
+{
+  "parent": "eanimod:chickens/eggs/brown/rainbow",
+  "display": {
+    "icon": {
+      "item": "eanimod:egg_cream"
+    },
+    "title": {
+      "translate": "eanimod.advancements.chicken.eggs.cream.title"
+    },
+    "description": {
+      "translate": "eanimod.advancements.chicken.eggs.cream.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "cream": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "eanimod:eggs/yellowish"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cream"
+    ]
+  ]
+}

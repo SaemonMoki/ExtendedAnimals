@@ -453,6 +453,9 @@
   "eanimod.advancements.chicken.cluckin.description": "Breed a pair of chickens together",
   "eanimod.advancements.chicken.broody.title": "Patience is Key",
   "eanimod.advancements.chicken.broody.description": "Hens will go broody to hatch out baby chicks, just give her time",
+  "eanimod.advancements.chicken.rainbow_eggs.title": "A Whole %s of Eggs",
+  "eanimod.advancements.chicken.rainbow_eggs.description": "Collect the spectrum!",
+
 
   "eanimod.advancements.cow.discovery.title": "Cows",
   "eanimod.advancements.cow.milk.title": "Udderly Fresh",
@@ -477,7 +480,7 @@
   "eanimod.advancements.colours_to_dye_for.description": "Dye a sheep a new colour",
   "eanimod.advancements.bleach.title": "Bleach",
   "eanimod.advancements.bleach.description": "Bleach a sheep white",
-  "eanimod.advancements.dream_of_rainbow_sheep.title": "Dream of Rainbow Sheep",
+  "eanimod.advancements.dream_of_rainbow_sheep.title": "Dream of %s Sheep",
   "eanimod.advancements.dream_of_rainbow_sheep.description": "Dye a sheep of every colour",
   "eanimod.advancements.sheep.leather.title": "Hide and Seek",
   "eanimod.advancements.sheep.leather.description": "Harvest a sheep for leather",
@@ -507,5 +510,7 @@
   "eanimod.advancements.equipment_wash.title": "Ctrl+Z",
   "eanimod.advancements.equipment_wash.description": "Wash dye off of equipment with a cauldron",
   "eanimod.advancements.pedigree.title": "Pedigree",
-  "eanimod.advancements.pedigree.description": "Look at the baby of two named parents to admire their pedigree!"
+  "eanimod.advancements.pedigree.description": "Look at the baby of two named parents to admire their pedigree!",
+
+  "eanimod.advancements.rainbow.title": "§c§lR§r§r§6§la§r§r§e§li§r§r§a§ln§r§r§3§lb§r§r§9§lo§r§r§5§lw§r§r"
 }

@@ -17,19 +17,20 @@
   },
   "criteria": {
     "sheared": {
-      "trigger": "minecraft:item_durability_changed",
+      "trigger": "minecraft:player_interacted_with_entity",
       "conditions": {
         "player": {
-          "player": {
-            "looking_at": {
-              "type": "eanimod:enhanced_rabbit"
-            }
+          "flags": {
+            "is_sneaking": false
           }
         },
         "item": {
           "items": [
             "minecraft:shears"
           ]
+        },
+        "entity": {
+          "type": "eanimod:enhanced_rabbit"
         }
       }
     }

@@ -51,7 +51,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.ShearsItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -301,16 +300,6 @@ public class EnhancedLlama extends EnhancedAnimalRideableAbstract implements Ran
             return super.mobInteract(entityPlayer, hand);
         }
 
-        if (!this.level.isClientSide && !hand.equals(InteractionHand.OFF_HAND)) {
-            if (item instanceof ShearsItem) {
-                List<ItemStack> woolToDrop = onSheared(entityPlayer, itemStack, null, null, 0);
-                java.util.Random rand = new java.util.Random();
-                woolToDrop.forEach(d -> {
-                    net.minecraft.world.entity.item.ItemEntity ent = this.spawnAtLocation(d, 1.0F);
-                    ent.setDeltaMovement(ent.getDeltaMovement().add((double) ((rand.nextFloat() - rand.nextFloat()) * 0.1F), (double) (rand.nextFloat() * 0.05F), (double) ((rand.nextFloat() - rand.nextFloat()) * 0.1F)));
-                });
-            }
-        }
         return super.mobInteract(entityPlayer, hand);
     }
 
@@ -481,7 +470,7 @@ public class EnhancedLlama extends EnhancedAnimalRideableAbstract implements Ran
         if (!this.level.isClientSide && !isBaby()) {
             if (currentCoatLength == 1) {
                 int i = this.random.nextInt(4);
-                if (i>3){
+                if (i==0){
                     ret.add(new ItemStack(getWoolBlocks(genes)));
                 }
             } else if (currentCoatLength == 2) {

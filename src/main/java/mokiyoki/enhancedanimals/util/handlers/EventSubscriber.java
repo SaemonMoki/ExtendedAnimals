@@ -30,6 +30,7 @@ import mokiyoki.enhancedanimals.util.Genes;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.TickTask;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
@@ -69,6 +70,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -85,6 +87,7 @@ import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.NaturalSpawner;
+import net.minecraftforge.common.IForgeShearable;
 import net.minecraftforge.common.util.LogicalSidedProvider;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.entity.EntityJoinWorldEvent;
@@ -916,6 +919,21 @@ public class EventSubscriber {
         }
     }
 
+    @SubscribeEvent
+    public void onShearAnimal(PlayerInteractEvent.EntityInteract event) {
+        if (event.getWorld().isClientSide() || event.getPlayer().isSecondaryUseActive()) {
+            return;
+        }
+
+        ItemStack stack = event.getItemStack();
+        if (stack.getItem() instanceof ShearsItem
+                && event.getTarget() instanceof EnhancedAnimalAbstract animal
+                && animal instanceof IForgeShearable shearable
+                && !shearable.isShearable(stack, animal.level, animal.blockPosition())) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+        }
+    }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public void onLivingHurtEvent(LivingHurtEvent event) {

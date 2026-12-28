@@ -23,7 +23,7 @@
                   "count": 2
                 }
               ],
-              "name": "minecraft:grass"
+              "name": "minecraft:short_grass"
             },
             {
               "type": "minecraft:item",
@@ -85,7 +85,7 @@
                   "count": 2
                 }
               ],
-              "name": "minecraft:grass"
+              "name": "minecraft:short_grass"
             },
             {
               "type": "minecraft:item",

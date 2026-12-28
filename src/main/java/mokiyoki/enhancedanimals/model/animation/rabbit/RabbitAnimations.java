@@ -22,8 +22,9 @@ public class RabbitAnimations {
 
     private static StateMachine<RabbitRig> states() {
         return StateMachine.<RabbitRig, RabbitState>startIn(STANDING)
-                .from(STANDING).to(SITTING_UP).when(RabbitAnimations::idle).after(15.0F, 45.0F)
+                .from(STANDING).to(SITTING_UP).when((body, status) -> !body.sleeping && idle(body, status)).after(15.0F, 45.0F)
                 .from(SITTING_UP).to(STANDING).when((body, status) -> !idle(body, status))
+                .from(SITTING_UP).to(SETTLING_DOWN).when((body, status) -> body.sleeping)
                 .from(SITTING_UP).to(SETTLING_DOWN).when((body, status) -> true).after(4.0F, 8.0F)
                 .from(SETTLING_DOWN).to(STANDING).when((body, status) -> !idle(body, status) || status.secondsInState() > RabbitMoves.SETTLE_SECONDS)
                 .build();

@@ -503,7 +503,7 @@ One fix from the old code: lying still on land set the left legs and then overwr
 
 **No walk.** Rabbits only move by hopping, and the hop is driven by the entity's own jump progress (`EnhancedRabbit.getJumpCompletion`), not the limb swing.
 
-**States** (`RabbitState`): `STANDING` → `SITTING_UP` once the rabbit has been idle for a random 15–45 s. Idle means not moving, not mid-hop, on the ground, not in water and not hurt. After a random 4–8 s it moves on to `SETTLING_DOWN`, eases back down over `RabbitMoves.SETTLE_SECONDS` (0.6 s), then returns to `STANDING`. If it stops being idle at any point, for example by hopping or being hurt, it cancels straight to `STANDING`. The `sitUp` rule then fades out in only 0.15 s, so a rabbit that hops off doesn't hop while still half sitting up.
+**States** (`RabbitState`): `STANDING` → `SITTING_UP` once the rabbit has been awake and idle for a random 15–45 s. Idle means not moving, not mid-hop, on the ground, not in water and not hurt. After a random 4–8 s it moves on to `SETTLING_DOWN`, eases back down over `RabbitMoves.SETTLE_SECONDS` (0.6 s), then returns to `STANDING`. If it falls asleep while sitting up, it settles down straight away. If it stops being idle at any point, for example by hopping or being hurt, it cancels straight to `STANDING`. The `sitUp` rule then fades out in only 0.15 s, so a rabbit that hops off doesn't hop while still half sitting up.
 
 **Rules, in order (later wins):**
 

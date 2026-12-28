@@ -20,6 +20,7 @@ public class RabbitRig extends AnimalRig {
     public RabbitPhenotype phenotype;
     public float growth;
     public boolean noAi;
+    public boolean sleeping;
     public float hop;
     public boolean falling;
     public boolean inWater;
@@ -37,6 +38,7 @@ public class RabbitRig extends AnimalRig {
         this.phenotype = phenotype;
         this.growth = data.growthAmount;
         this.noAi = rabbit.isNoAi();
+        this.sleeping = data.sleeping;
         this.hop = Mth.sin(rabbit.getJumpCompletion(ageInTicks - (int) ageInTicks) * Mth.PI);
         this.falling = rabbit.getY() < rabbit.yOld;
         this.inWater = rabbit.isInWater();
@@ -87,6 +89,6 @@ public class RabbitRig extends AnimalRig {
         RabbitPhenotype r = this.phenotype;
         return List.of(
                 String.format("ears lop L%s %.2f R%s %.2f  %s  mane %s", r.lop[0], r.lopL, r.lop[1], r.lopR, r.dwarf ? "dwarf" : "normal", r.lionsMane),
-                String.format("growth %.2f  hop %.2f  falling %s  nose %.2f", this.growth, this.hop, this.falling, this.noseTwitch));
+                String.format("growth %.2f  hop %.2f  falling %s  sleeping %s  nose %.2f", this.growth, this.hop, this.falling, this.sleeping, this.noseTwitch));
     }
 }
